@@ -1,6 +1,8 @@
 # Soul Sandbox
 
-A 2D pixel sandbox where every villager has a soul, and you can be one of them. People make friends, marry, age and die, villages grow into kingdoms, and the ground under them burns, floods and caves in. The whole game is one HTML file that runs in a browser.
+A 2D pixel sandbox where every villager has a soul, and you can be one of them. People make friends, marry, age and die, villages grow into kingdoms, and the ground under them burns, caves in and hides worse things the deeper you go. The whole game is one HTML file that runs in a browser.
+
+![The same meadow in spring, summer, autumn and winter](pictures/seasons.png)
 
 ## Play
 
@@ -15,7 +17,7 @@ The game saves your worlds in the browser about once a minute. You can also down
 
 ### Play together
 
-One Windows PC hosts and the others join from a browser on the same home network. Unzip `play-together/soul-sandbox-play-together.zip` and follow the text file inside. This is new and hasn't been tested between two real PCs yet.
+One Windows PC hosts and the others join from a browser on the same home network. Unzip `play-together/soul-sandbox-play-together.zip` and follow the text file inside. Each player has a PVP switch, which starts off, and can pick a team color. Two players can only hurt each other when both have PVP on and they aren't on the same team.
 
 ## Controls
 
@@ -34,8 +36,8 @@ These are the keys while you are in a body.
 | E | Pick up, use, talk |
 | Q | Throw |
 | X | Tip out a container |
-| Tab | Open the bag |
-| B | Building menu |
+| Tab | Open the bag. Click an item to wear or wield it, or drag it to its place |
+| B | Building menu (R turns a piece) |
 | Z | Magic |
 | F, V | Cast, next spell |
 | M | Map (Survival) |
@@ -46,20 +48,26 @@ There are touch controls for phones too.
 ## What's in the game
 
 - **World:** nine regions from the Western Sea to the Eastern Sea, with caves, dens and an underworld with a lava sea. Danger grows with depth.
-- **Elements:** 141 of them, with more than 100 reactions, plus air pressure, gas pockets and cave-ins.
+- **Seasons and weather:** four seasons, rain and snow, thunderstorms, fog, strong wind, sandstorms, blizzards and heat waves. Rainwater soaks away instead of flooding the land.
+- **World events:** traders, festivals, wild herds and falling stars, but also nights of the dead, slime tides and earthquakes.
+- **Elements:** more than 140 of them, with more than 100 reactions, plus air pressure, gas pockets and cave-ins.
 - **Peoples:** humans, dwarfs, elves, orcs, androids, aliens and zombies.
-- **Souls:** traits, needs, moods, memories, friendships, families and four languages.
+- **Souls:** traits, needs, friendships, families and four languages. You can see why someone feels as they do, and their core memories, scars, fears and family tree.
 - **Villages:** rulers, borders, trade, alliances, wars, discoveries and public buildings.
-- **Creatures:** 20 kinds of monster and 8 kinds of animal.
+- **Creatures:** more than 20 kinds of monster and 10 kinds of animal. Spiders climb walls and ceilings and spin webs.
 - **Combat:** no single health bar. Ten body parts can be hurt or lost, wounds bleed, and lost limbs can be replaced.
-- **Weapons and armor:** 34 weapons and five kinds of body armor, each better against some kinds of damage than others.
-- **Crafting and building:** basics by hand, the rest at a workbench, and a building menu with ladders, ropes and furniture.
-- **Darkness and mining:** torches, safety lamps and mining helmets. An open flame can set gas alight.
-- **Magic:** elements, healing and gifts learned by study, from books or from friends, and forbidden tomes hidden deep underground.
+- **Weapons and gear:** more than 30 weapons, each with strengths and weaknesses, and nine places to wear things, from helm to rings. Old gear can be recycled at a workbench.
+- **Crafting and building:** basics by hand, the rest at a workbench, and a building menu with ladders, ropes and furniture. You can make a thing at once, or work on it by hand in a mini-game for a better one.
+- **Farming and food:** fields, wild herbs and spices, leather, wool and cooking. You have three food slots, and each food gives a bonus for 6 to 24 minutes.
+- **Trees:** cut a notch, and the tree falls away from you and hurts whoever it lands on. Chop the trunk into logs, and the stump grows back.
+- **Mining, oil and gas:** torches, safety lamps and mining helmets for the dark. Oil pumps, a motor drill, a gas heater and fire bombs. An open flame can set gas alight.
+- **Magic:** elements, healing and gifts, learned by study, from books or from friends. Five forbidden tomes lie deep underground, each with its own guardian.
 
-## Planned
+![A tree is cut, falls on a zombie and lies on the ground](pictures/trees.png)
 
-Seasons, uses for oil and natural gas, electric light underground, and deeper souls with reasons behind their moods and a family tree.
+![The five tome guardians: Lich, vampire, black daemon, phase stalker and plague bearer](pictures/tome-guardians.png)
+
+![Spiders and their webs in a dark cave](pictures/spiders.png)
 
 ## What's in this repository
 
@@ -71,6 +79,7 @@ Seasons, uses for oil and natural gas, electric light underground, and deeper so
 | `originals/` | Earlier versions. The build starts from `soul-sandbox_uploaded_2026-12-29.html` |
 | `play-together/` | The zip for playing on a home network |
 | `art/from-grok/` | Grok's pictures of people |
+| `pictures/` | Screenshots |
 | `people-models.md` | How to load your own pictures of people |
 
 ## Build

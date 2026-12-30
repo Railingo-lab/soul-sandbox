@@ -14,7 +14,7 @@ const LAN={port:8321,every:3,      /* send every 3rd step, 20 times a second */
   ease:.34,snap:260,               /* how others glide to where they are, and when they jump instead */
   lag:40};                         /* wait for a slow computer after this many unanswered messages */
 {
-const N=NET;N.V=1;N.me=null;N.port=LAN.port;N.stats={out:0,in:0,ms:0,n:0,patch:{}};
+const N=NET;N.V=17;N.me=null;N.port=LAN.port;N.stats={out:0,in:0,ms:0,n:0,patch:{}};
 const te=new TextEncoder(),td=new TextDecoder();
 let ws=null,peers=new Map(),reg_=new Map(),ids=new WeakMap(),nextId=1,SEQ=1,tickNo=0,stepNo=0,SH=null,slabY=0,joinNo=0,fxSeen=new WeakSet(),turn=0,who=[],myNid=0,myM=null,mail=[],hostNews='',addresses=[],uidStep=1e6;
 /* every kind of thing that is shared: how to get the list and put it back */
@@ -22,10 +22,10 @@ const LISTS={c:[()=>chars,v=>chars=v],f:[()=>foes,v=>foes=v],o:[()=>objs,v=>objs
   h:[()=>homes,v=>homes=v],t:[()=>trees,v=>trees=v],w:[()=>towns,v=>towns=v],m:[()=>mines,v=>mines=v],r:[()=>realms,v=>realms=v]};
 const FLY={d:1,s:1,k:1},SLOW={h:1,t:1,w:1,m:1,r:1};
 /* smaller tables, sent whole when they change */
-const WHOLE=['raids','links','villages','zones','shafts','ruins','dens','rels','laws','propped'];
+const WHOLE=['raids','links','villages','zones','shafts','ruins','dens','rels','laws','propped','happen','webs','timber'];
 /* what never needs to travel */
 const S_=(...a)=>new Set(a.join(' ').split(' '));
-const SKIP={c:S_('memory inv hcd digT scan trek warm heatT heat stuck path pushT nextT hungT typeT tooT seenDead ax0 hinted boom lx'),f:S_('p tr look cd ph fl bond memory need trait age life bag hvy'),o:S_('still ground heat pop claim lift'),d:S_('hit'),s:S_('hit'),k:S_('hit'),h:S_('bangT homeT'),t:S_('gt y'),w:S_('zz'),m:S_('zz'),r:S_('zz'),
+const SKIP={c:S_('memory why ties inv hcd digT scan trek warm heatT heat stuck path pushT nextT hungT typeT tooT seenDead ax0 hinted boom lx'),f:S_('p tr look cd ph fl bond memory need trait age life bag hvy grip go spin jam off spit rest pw bk call hx hy tome lord'),o:S_('still ground heat pop claim lift'),d:S_('hit'),s:S_('hit'),k:S_('hit'),h:S_('bangT homeT'),t:S_('gt y'),w:S_('zz'),m:S_('zz'),r:S_('zz'),
   mine:S_('net player scan trek warm heatT digT hcd boom')};
 /* small clocks: sent in halves, so that they do not change on every step */
 const CLOCK=S_('sayT limp burn frozen web venom hitT wait hurt atk ward allyT tm lost castT sham swing fuse busy left run_ sick bleed alt air');
@@ -122,7 +122,10 @@ function hostSend(p){const o=p.out;let n='',u='';
     if(!SLOW[m.kind]&&!FLY[m.kind]&&!near2(p,e)&&(m.n+tickNo)%LAN.turns!==0)continue;const f=fieldsFor(m,seen);if(f)u+=(u?',':'')+'"'+m.id+'":'+f;p.seen.set(m.id,m.last)}
   let s='{"k":'+tickNo+',"t":'+Math.round(time*1000)/1000;if(n)s+=',"n":['+n+']';if(u)s+=',"u":{'+u+'}';if(o.d.length)s+=',"d":'+JSON.stringify(o.d);if(o.fx.length)s+=',"fx":'+JSON.stringify(o.fx);if(o.sd.length)s+=',"sd":'+JSON.stringify(o.sd);if(o.lg.length)s+=',"lg":'+JSON.stringify(o.lg);
   if(Object.keys(o.g).length)s+=',"g":'+JSON.stringify(o.g);if(o.who)s+=',"who":'+JSON.stringify(whoList());if(p.fix){s+=',"fix":'+JSON.stringify(p.fix);p.fix=null}if(p.push){s+=',"push":'+JSON.stringify(p.push);p.push=null}if(p.calls.length){s+=',"r":'+JSON.stringify(p.calls);p.calls=[]}
-  p.out=freshOut();p.out.who=0;say_(p.slot,s+'}');if(tickNo%10===0)airTo(p)}
+  p.out=freshOut();p.out.who=0;say_(p.slot,s+'}');if(tickNo%10===0)airTo(p);if((tickNo+p.slot*7)%90===0)tally(p)}
+/* now and then a list of what stands around: whatever a player is missing, or has wrong, is sent again */
+function tally(p){const l=[];for(const m of reg_.values()){const e=m.e;if(m.kind!=='o'||e.holder&&e.holder===p.c||!p.seen.has(m.id))continue;if(e.fixed||near2(p,e))l.push(e.fixed?[m.id,e.type,Math.round(e.x),Math.round(e.y),e.holder?1:0]:m.id)}tell_(p,'tally',l)}
+RUN.set('again',(p,l)=>{if(!Array.isArray(l))return;for(const id of l.slice(0,400))if(reg_.has(id))p.seen.delete(id);N.stats.again=(N.stats.again||0)+l.length});
 /* the air around a player: how much to breathe, and how hard it presses */
 function airTo(p){const a=cl(Math.floor(p.x/CS/4)-26,0,PW-52),b=cl(Math.floor(p.y/CS/4)-18,0,PHT-36),m=new Uint8Array(4+52*36*2);m[0]=a&255;m[1]=a>>8;m[2]=b&255;m[3]=b>>8;let q=4;for(let y=0;y<36;y++)for(let x=0;x<52;x++){const i=(b+y)*PW+a+x;m[q++]=cl(Math.round(O2[i]*200),0,255);m[q++]=cl(Math.round(AP[i]*3)+128,0,255)}post(p.slot,13,m)}
 function airIn(m){const a=m[0]|m[1]<<8,b=m[2]|m[3]<<8;let q=4;for(let y=0;y<36;y++)for(let x=0;x<52;x++){const i=(b+y)*PW+a+x;O2[i]=m[q++]/200;AP[i]=(m[q++]-128)/3}}
@@ -144,6 +147,8 @@ RUN.set('claim',(p,o)=>{o=o||{};let c=null;const ok=q=>q&&chars.includes(q)&&!q.
   if(!c){const sp=PEOPLES.includes(o.species)?o.species:'human',h=N.me||hero;let x=h&&!h.ghost&&Math.abs(h.fl-surfaceY(h.x))<260?h.x+rnd(-70,70):villages[0]?villages[0].x+rnd(-150,150):cam.x;x=cl(x,LX0+60,LX1-60);c=addBeing(sp,x,surfaceY(x)-150);c.arr=0;if(young(c)||aged(c))c.age=18+R()*8;c.sz=c.sz&&c.sz<.8?1:c.sz;c.name=p.name;const t=towns.slice().sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];if(t&&Math.abs(t.x-x)<1800)c.town=t.id;census();log(p.name+' has arrived.','#4f8a5b',true)}
   give(p,c)});
 RUN.set('free',p=>freePuppet(p));
+RUN.set('snip',(p,id,k)=>{if(p.c)snipWeb(id,k>=1?1:SPIN.cut.fists)});N.snip=(id,k)=>call('snip',id,k);
+RUN.set('hew',(p,w,id,k,r)=>{if(p.c)hew(p.c,w,id,Math.min(8,+k||1),r)});N.hew=(...a)=>call('hew',...a);RUN.set('log+',(p,id)=>{const o=TIMBER.logs.find(q=>q.id===id);if(!o||!p.c)return;TIMBER.logs=TIMBER.logs.filter(q=>q!==o);tell_(p,'wood',o.n)});N.takeLog=id=>call('log+',id);
 RUN.set('died',(p,by)=>{const c=p.c;if(!c)return;p.c=null;delete c.net;delete c.player;c.inv=null;c.hold=null;const m=metaOf(c);if(m){p.seen.set(m.id,0);m.tx=m.tf=m.tp=null}c.hp=Math.min(c.hp,0);c.dead=false;die(c,by&&by.p?by:null)});
 /* what a player did to someone, played as if it happened here */
 function asPlayer(c,ax,ay,f){if(N.me)return f();const h=hero,x=aimX,y=aimY;N.me=h||{};hero=c;aimX=ax;aimY=ay;try{return f()}finally{hero=h;aimX=x;aimY=y;N.me=null}}
@@ -156,6 +161,9 @@ RUN.set('beast',(p,c,by,s,...a)=>{if(!isThing(c)||!p.c)return;asPlayer(p.c,p.ax,
 RUN.set('knock',(p,c,...a)=>{if(isThing(c)&&c.p)knock(c,...a)});
 RUN.set('bang',(p,...a)=>bang(...a));
 RUN.set('cast',(p,kind,w,x,y,k)=>{if(!p.c||typeof kind!=='string')return;const was=POW.k;asPlayer(p.c,p.ax,p.ay,()=>{POW.k=cl(+k||1,0,4);try{cast(kind,p.c,w,x,y)}finally{POW.k=was}})});
+RUN.set('flora',(p,i,s)=>{if(!Number.isInteger(i)||!flora[i]||!(s>0))return;s=Math.min(s,900);plantGone0(i,s);for(const q of peers.values())if(q!==p)tell_(q,'flora',i,s)});
+RUN.set('well',(p,o,w)=>{if(p.c&&isThing(o)&&(o.type==='oil pump'||o.type==='gas heater')&&(w==='take'||w==='fuel'))wellAsk(p.c,o,w)});
+RUN.set('feed',(p,o)=>{if(p.c&&isThing(o)&&GRAZE.includes(o.type)&&Math.hypot(o.x-p.c.x,o.y-p.c.fl)<260)feedIt(p.c,o)});
 RUN.set('mem',(p,c,s)=>{if(c&&c.memory)remember(c,s)});
 RUN.set('let',(p,c)=>{if(c&&c.p&&!c.net)release(c)});
 RUN.set('log',(p,s,col,loud)=>log(s,col,loud));
@@ -193,22 +201,28 @@ function fill(m,f){for(const k of Object.keys(f)){if(k==='__proto__')continue;if
 let patches={},gone_=new Map();
 const patchable=(m,k)=>!FLY[m.kind]&&!ANIM.has(k)&&!SKIP[m.kind].has(k)&&k!=='net'&&!(m.kind==='r'||m.kind==='m'),patch=(m,k,o)=>{const p=patches[m.id]||(patches[m.id]={}),w=p[k];if(w&&w[0]==='+'&&o[0]==='+')w[1]+=o[1];else if(w&&w[0]==='d'&&o[0]==='d')for(const q in o[1])w[1][q]=(w[1][q]||0)+o[1][q];else p[k]=o;const s=N.stats.patch;s[m.kind+'.'+k]=(s[m.kind+'.'+k]||0)+1};
 /* a thing we thought we had is with someone else */
-function lose(o){const c=hero;if(!c||!c.inv)return;const i=c.inv.findIndex(s=>s&&s.o===o);if(i>=0){const s=c.inv[i];if(s.n>1){s.n--;s.o=newItem(o.type)}else c.inv[i]=null}else{const s=c.inv.find(s=>s&&s.o&&s.o.type===o.type&&s.n>1);if(s)s.n--}if(c.hold===o)c.hold=null;hudSig=''}
+function lose(o){const c=hero;if(!c||!c.inv)return;const i=c.inv.findIndex(s=>s&&s.o===o);if(i>=0){const s=c.inv[i];if(s.n>1){s.n--;s.o=twin(o)}else c.inv[i]=null}else{const s=c.inv.find(s=>s&&s.o&&s.o.type===o.type&&s.n>1);if(s)s.n--}if(c.hold===o)c.hold=null;hudSig=''}
 function fromHost(j){if(j.no){farewell(j.no);return}if(j.ids){N.pre_=j;return}N.k=j.k;if(j.t!=null){if(Math.abs(j.t-time)>.4)time=j.t;else time+=(j.t-time)*.1}
   if(j.who)who=j.who;for(const id of j.d||[]){const m=reg_.get(id);if(!m||m===myM)continue;const g_=LISTS[m.kind];g_[1](g_[0]().filter(e=>e!==m.e));if(hero&&hero.hold===m.e)lose(m.e);untrack(m)}
-  if(j.n){const l=[];for(const [kind,id,f] of j.n){if(reg_.has(id)){fill(reg_.get(id),f);continue}const m=track(kind,shell(kind),id);l.push([m,f])}for(const [m,f] of l)fill(m,f);for(const [m] of l)LISTS[m.kind][0]().push(m.e)}
-  for(const id in j.u||{}){const m=reg_.get(+id);if(!m||m===myM)continue;if(FLY[m.kind]){const q=m.e,f=j.u[id];if(f.x!=null&&Math.hypot(f.x-q.x,(f.y??q.y)-q.y)<60){delete f.x;delete f.y}for(const k in f)setField(q,k,f[k]);continue}if(m.own){continue}fill(m,j.u[id])}
+  if(j.n){const l=[];for(const [kind,id,f] of j.n){if(reg_.has(id)){fill(reg_.get(id),f);continue}const m=track(kind,shell(kind),id);l.push([m,f])}for(const [m,f] of l)try{fill(m,f)}catch(x){console.error('lan',m.kind,x)}for(const [m] of l)LISTS[m.kind][0]().push(m.e)}
+  for(const id in j.u||{}){const m=reg_.get(+id);if(!m||m===myM)continue;if(FLY[m.kind]){const q=m.e,f=j.u[id];if(f.x!=null&&Math.hypot(f.x-q.x,(f.y??q.y)-q.y)<60){delete f.x;delete f.y}for(const k in f)setField(q,k,f[k]);continue}if(m.own){continue}try{fill(m,j.u[id])}catch(x){console.error('lan',m.kind,x)}}
   for(const k in j.g||{})if(WHOLE.includes(k)&&KEEPS[k])KEEPS[k][1](dec(j.g[k]));
   for(const f of j.fx||[]){fx.push(f);fxSeen.add(f)}if(typeof SND==='object'&&SND.raw)for(const s of j.sd||[])SND.raw(s[0],s[1],s[2],s[3]||{});for(const l of j.lg||[])log0(...l);
   const c=myM&&hero===myM.e?hero:null;if(c){for(const k in j.fix||{})obey(c,k,j.fix[k]);if(j.push){const [x,y]=j.push;c.x+=x;c.fl+=y;for(const k of P){const q=c.p[k];q.x+=x;q.px+=x;q.y+=y;q.py+=y}}if(c.hp<=0&&!c.dead)die(c,null)}
   for(const a of j.r||[]){const f=TOLD[a[0]];if(f)try{f(...(a[0]==='yours'?a.slice(1):a.slice(1).map(dec)))}catch(x){console.error('lan',a[0],x)}}}
-const TOLD={
+const TOLD={wood(n){if(hero)gotWood(hero,n)},tree(id,L){if(L&&L[id]){lineage=L;drawTree(id)}},
   yours(id,f){const m=reg_.get(id);if(!m)return;const c=m.e;for(const k of Object.keys(f)){if(k==='p'){m.tp=f.p;continue}setField(c,k,f[k])}m.tx=f.x;m.tf=f.fl;snapTo(m);m.k=Object.create(null);myM=m;myNid=id;if(c.hold){const h=metaOf(c.hold);if(h)h.own=1}delete c.net;if(!c.memory)c.memory=[];
     if(survival()){if(!seenT)seenT=new Uint8Array(N_);const G=hero&&hero.ghost;if(me&&N.host_){Object.assign(me,{own:!!N.baby,host:c.id,since:time,strain:0,slip:0});if(N.baby)me.name=c.name}else me={name:c.name,own:true,host:c.id,since:time,strain:0,slip:0,bodies:[],deaths:0};if(G)hero=null}
     wearSoul(c,true);if(N.baby)showCard('A new life','Your ghost faded away, and somewhere far off a child opened their eyes. You are '+c.name+' now.',[['Begin again',null,1]]);else if(N.host_)note('You are '+c.name+' now. The body remembers its own friends.');N.host_=N.baby=false;asking=-1e9;joinBox.hidden=true;for(const k in keys)keys[k]=false},
   pick(){asking=-1e9;picker()},refused(s){asking=-1e9;N.host_=N.baby=false;note(s||'That did not work.');if(!hero)picker()},
-  wound(c,by,s,...a){if(c&&c===hero&&!c.dead)blow([...s,c],()=>wound0(c,by,...a))},knock(c,...a){if(c&&c===hero&&!c.dead)knock0(c,...a)},mem(c,s){if(c&&c===hero)remember0(c,s)},say(c,s,t){if(c===hero)say(c,s,t)},note(s){note(s)},die(by){if(hero&&!hero.dead&&!hero.ghost)die(hero,by)},
+  wound(c,by,s,...a){if(c&&c===hero&&!c.dead&&!pals(by,c))blow([...s,c],()=>wound0(c,by,...a))},knock(c,...a){if(c&&c===hero&&!c.dead)knock0(c,...a)},mem(c,s){if(c&&c===hero)remember0(c,s)},say(c,s,t){if(c===hero)say(c,s,t)},note(s){note(s)},die(by){if(hero&&!hero.dead&&!hero.ghost)die(hero,by)},
+  flora(i,s){plantGone0(i,s)},
   rung(X,Y,v){rung0(X,Y,v)},prop(i,on){if(on)PROPPED.add(i);else PROPPED.delete(i)},
+  tally(l){const bad=[],there=new Set(),have=new Set(objs);for(const q of l){const full=Array.isArray(q),id=full?q[0]:q,m=reg_.get(id);there.add(id);if(!m){if(!gone_.has(id)||gone_.get(id).lost_===1)bad.push(id);else gone_.get(id).lost_=1;continue}m.sure=1;const e=m.e;if(!have.has(e)){untrack(m);bad.push(id);continue}
+      if(full&&!m.own&&(e.type!==q[1]||!!e.holder!==!!q[4]||!q[4]&&Math.hypot((m.tx??e.x)-q[2],(m.ty??e.y)-q[3])>60)){m.off=(m.off||0)+1;if(m.off>1){m.off=0;bad.push(id)}}else m.off=0}
+    /* standing things that only we have: tell the host about them once more, or let them go */
+    for(const m of [...reg_.values()])if(m.kind==='o'&&m.e.fixed&&!m.e.holder&&!m.own&&!there.has(m.id)){m.odd=(m.odd||0)+1;if(m.odd<3)continue;untrack(m);if(m.sure||m.id<N.base_||m.id>=N.base_+1e8)objs=objs.filter(o=>o!==m.e)}else m.odd=0;
+    if(bad.length)call('again',bad)},
   deny(id){const o=gone_.get(id)||(reg_.get(id)||{}).e;gone_.delete(id);if(o)lose(o)}};
 let asking=-1e9,uTick=0;
 const claim=o=>{if(asking>performance.now()-4000)return;asking=performance.now();call('claim',o)};
@@ -244,7 +258,7 @@ if(typeof SND==='object')SND.tap=(n,x,y,o)=>{if(!N.on||LOCALSND.test(n)||!Number
 
 /* ---- the same verbs on both sides: a blow goes to whoever runs the one that is hit ---- */
 const wound0=wound,foe0=hurtFoe,beast0=hurtBeast,knock0=knock,bang0=bang,cast0=cast,remember0=remember,release0=release,log0=log,die0=die,rung0=setRung,door0=useDoor,gone0=removeBeing,note0=note;
-wound=function(c,by,...a){if(N.client){if(c===hero||c===(myM&&myM.e))return wound0(c,by,...a);return call('wound',c,by,blowNow(c),...a)}if(N.host){const p=owner(c);if(p)return tell_(p,'wound',c,by,blowNow(c),...a);const q=owner(by);if(q&&!N.me)return asPlayer(by,q.ax,q.ay,()=>wound0(c,by,...a))}return wound0(c,by,...a)};
+wound=function(c,by,...a){if(pals(by,c))return;if(N.client){if(c===hero||c===(myM&&myM.e))return wound0(c,by,...a);return call('wound',c,by,blowNow(c),...a)}if(N.host){const p=owner(c);if(p)return tell_(p,'wound',c,by,blowNow(c),...a);const q=owner(by);if(q&&!N.me)return asPlayer(by,q.ax,q.ay,()=>wound0(c,by,...a))}return wound0(c,by,...a)};
 hurtFoe=function(c,by,...a){if(N.client)return call('foe',c,by,blowNow(c),...a);const q=owner(by);if(q&&!N.me)return asPlayer(by,q.ax,q.ay,()=>foe0(c,by,...a));return foe0(c,by,...a)};
 hurtBeast=function(c,by,...a){if(N.client)return call('beast',c,by,blowNow(c),...a);const q=owner(by);if(q&&!N.me)return asPlayer(by,q.ax,q.ay,()=>beast0(c,by,...a));return beast0(c,by,...a)};
 knock=function(c,...a){if(N.client&&c!==hero)return call('knock',c,...a);const p=owner(c);if(p)return tell_(p,'knock',c,...a);return knock0(c,...a)};
@@ -255,6 +269,7 @@ release=function(c){if(N.client&&c!==hero&&ids.has(c)&&N.ready){call('let',c);c.
 log=function(s,col,loud){if(N.client){call('log',s,col,loud);return}if(N.host)for(const p of peers.values())if(p.ready)p.out.lg.push([s,col,!!loud]);return log0(s,col,loud)};
 note=function(s){if(N.host&&N.me){const p=owner_(hero);if(p){tell_(p,'note',s);return}}return note0(s)};
 const owner_=c=>c&&c.net>0?peers.get(c.net):null;
+const plantGone0=plantGone;plantGone=function(i,s){plantGone0(i,s);s=Math.round(s);if(N.client)call('flora',i,s);else if(N.host)for(const p of peers.values())tell_(p,'flora',i,s)};N.feed=o=>call('feed',o);N.well=(o,w)=>call('well',o,w);N.tree=id=>call('tree',id);N.deal=(w,i)=>call('deal',w,i);RUN.set('deal',(p,w,i)=>{const e=happening('merchant'),q=e&&(w==='stock'||w==='wants')&&e[w][i];if(!p.c||!q)return;if(w==='stock')q.n=Math.max(0,q.n-1);else q.left=Math.max(0,q.left-1)});RUN.set('tree',(p,id)=>{if(!Number.isInteger(id))return;bookAll();tell_(p,'tree',id,treePart(id))});
 setRung=function(X,Y,v){rung0(X,Y,v);if(N.client)call('rung',X,Y,v);else if(N.host)for(const p of peers.values())tell_(p,'rung',X,Y,v)};
 useDoor=function(c){const was=N.on?new Set(PROPPED):null,r=door0(c);if(was){const out=(i,on)=>{if(N.client)call('prop',i,on);else for(const p of peers.values())tell_(p,'prop',i,on)};for(const i of PROPPED)if(!was.has(i))out(i,1);for(const i of was)if(!PROPPED.has(i))out(i,0)}return r};
 removeBeing=function(c){if(c&&c.net>0&&owner(c))return;return gone0(c)};
@@ -286,12 +301,13 @@ function startHost(ok,bad){link('host',()=>{N.on=N.host=true;N.slot=0;reg_=new M
 function stopHost(close=true){for(const p of peers.values())freePuppet(p);peers=new Map();N.on=N.host=false;N.me=null;const w=ws;ws=null;if(close&&w)w.close();SH=null;reg_=new Map();ids=new WeakMap();kidsOf()}
 N.stop=stopHost;N.start=startHost;N.peers=()=>peers;N.link=()=>ws;N.reg=()=>reg_;N.idOf=e=>ids.get(e);
 /* a player gets the world */
-async function load(b){try{joinSay('Opening the world…');const s=await openSave(new Blob([b]));const j=N.pre_;useSave(s);SH=T.slice();reg_=new Map();ids=new WeakMap();N.base_=j.base;for(const k in LISTS){const l=LISTS[k][0]();l.forEach((e,i)=>{if(j.ids[k][i])track(k,e,j.ids[k][i])})}for(const m of reg_.values()){scan(m,SKIP[m.kind]);if(!FLY[m.kind]&&!SLOW[m.kind]){m.tx=m.e.x;m.ty=m.kind==='c'?null:m.e.y;m.tf=m.kind==='c'?m.e.fl:null;m.lx=m.e.x;m.ly=m.kind==='c'?m.e.fl:m.e.y}m.at=0}
+async function load(b){try{joinSay('Opening the world…');const s=await openSave(new Blob([b]));const j=N.pre_,L0={c:'chars',f:'foes',o:'objs',d:'darts',s:'shots',k:'blackShots',h:'homes',t:'trees',w:'towns',m:'mines',r:'realms'},was_={};for(const k in LISTS)was_[k]=Array.isArray(s.state[L0[k]])?[...s.state[L0[k]]]:null;useSave(s);SH=T.slice();reg_=new Map();ids=new WeakMap();N.base_=j.base;for(const k in LISTS){const l=LISTS[k][0](),a=was_[k]&&(!l.length||l.some(e=>was_[k].includes(e)))?was_[k]:l,here=new Set(l);a.forEach((e,i)=>{if(j.ids[k][i]&&here.has(e))track(k,e,j.ids[k][i])})}for(const m of reg_.values()){scan(m,SKIP[m.kind]);if(!FLY[m.kind]&&!SLOW[m.kind]){m.tx=m.e.x;m.ty=m.kind==='c'?null:m.e.y;m.tf=m.kind==='c'?m.e.fl:null;m.lx=m.e.x;m.ly=m.kind==='c'?m.e.fl:m.e.y}m.at=0}
     N.name=j.name;uid=j.uid;nextId=1;me=null;world={id:'lan',name:j.world||'A shared world',created:0,rev:0};R=Math.random;undoB.hidden=true;setBars(false);const h=who[0];if(villages[0]){cam.x=villages[0].x;cam.y=surfaceY(cam.x)-80}cam.z=1;N.ready=true;goPlay();raw(0,10,te.encode('{"ready":1}'));call('claim',{old:1});asking=performance.now()}catch(x){console.error(x);farewell('The world could not be opened. '+(x&&x.message||''))}}
 const setBars=on=>{for(const q of[bar,panel,zoomer,hint,undoB])if(q)q.classList.toggle('off',!on)};
 
+N.isHost=c=>{const w=who.find(q=>q[0]===0);return!!w&&!!c&&w[2]>0&&ids.get(c)===w[2]};
 /* ---- names over the heads of players ---- */
-{const draw0=draw;draw=function(){draw0();if(!N.on||onScreen)return;const d=devicePixelRatio||1,z=d*cam.z;g.save();g.setTransform(z,0,0,z,d*(innerWidth/2)-cam.x*z,d*viewH()/2-cam.y*z);g.globalAlpha=1;g.textAlign='center';g.font='700 14px "Segoe UI",sans-serif';for(const [slot,name,id] of N.host?whoList():who){const m=reg_.get(id),c=m&&m.e;if(!c||c===hero||c.dead||!c.p||hero&&!inSight(c.p.hip.x,c.p.hip.y))continue;const y=c.p.head.y-34,w=g.measureText(name).width+16;g.fillStyle='rgba(20,34,38,.8)';g.beginPath();g.roundRect(c.p.head.x-w/2,y-15,w,21,6);g.fill();g.fillStyle='#a6e3ff';g.fillText(name,c.p.head.x,y)}g.restore()}}
+{const draw0=draw;draw=function(){draw0();if(!N.on||onScreen)return;const d=devicePixelRatio||1,z=d*cam.z;g.save();g.setTransform(z,0,0,z,d*(innerWidth/2)-cam.x*z,d*viewH()/2-cam.y*z);g.globalAlpha=1;g.textAlign='center';g.font='700 14px "Segoe UI",sans-serif';for(const [slot,name,id] of N.host?whoList():who){const m=reg_.get(id),c=m&&m.e;if(!c||c===hero||c.dead||!c.p||hero&&!inSight(c.p.hip.x,c.p.hip.y))continue;const y=c.p.head.y-34,w=g.measureText(name).width+16;g.fillStyle='rgba(20,34,38,.8)';g.beginPath();g.roundRect(c.p.head.x-w/2,y-15,w,21,6);g.fill();g.fillStyle=(TEAMS[c.side]||TEAMS[0])[1];g.fillText(name,c.p.head.x,y);if(c.pvp){const x=c.p.head.x+w/2+9;g.strokeStyle='#ffb3a8';g.lineWidth=2.4;g.lineCap='round';g.beginPath();g.moveTo(x-5,y-10);g.lineTo(x+5,y);g.moveTo(x+5,y-10);g.lineTo(x-5,y);g.stroke()}}g.restore()}}
 
 /* ---- the rest of the game while playing together ---- */
 {const pause0=setPause,save0=saveWorld,make0=makeWorld,use0=useSave,open0=openWorlds,leave0=leaveSoul,menu0=pauseMenu,take0=takeOver,enter0=enterHost,fade0=fadeOut,undo0=unsnap,can0=setTool;
@@ -337,3 +353,12 @@ const lanB=el('button','Play together',tabs);lanB.className='quiet';lanB.title='
 /* a page that came from the host program is always a guest */
 const boot0=bootGame;bootGame=async function(){if(location.protocol==='http:'&&!/seed=/.test(location.hash)){try{const r=await(await fetch('/lan',{cache:'no-store'})).json();if(r&&r.game==='soul-sandbox'){openTab('Beings');joinPage();return}}catch{}}return boot0()};
 }
+
+/* ---- PVP and teams: everyone sets their own ---- */
+document.head.appendChild(document.createElement('style')).textContent='#hud .side{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:8px}#hud .side button{font-size:13px}#hud .side .t{width:22px;height:22px;min-width:0;padding:0;border-radius:50%;border:2px solid transparent;margin:0}#hud .side .t[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 1px #16201f}';
+{const hud10=drawHud,tick10=hudTick;let was='';const sig=()=>NET.on&&hero&&!hero.ghost?hero.id+'/'+!!hero.pvp+'/'+(hero.side||0):'';
+  const box=()=>{was=sig();const o=hud.querySelector('.side');if(o)o.remove();if(!was)return;const me_=hud.querySelector('.me');if(!me_)return;const c=hero,d=el('div',null,me_);d.className='side';
+    const b=el('button',c.pvp?'PVP: on':'PVP: off',d);b.setAttribute('aria-pressed',!!c.pvp);b.title='You and another player can only hurt each other when you both have PVP on and are not on the same team';if(c.pvp)b.style.background='#8b3a32';b.onclick=()=>{c.pvp=!c.pvp;b.blur();box();note(c.pvp?'PVP is on. Players who also have it on can hurt you, unless you share a team.':'PVP is off. Other players cannot hurt you.')};
+    TEAMS.forEach(([n,col],i)=>{const t=el('button','',d);t.className='t';t.style.background=i?col:'#59686c';t.title=i?n+' team':n;t.setAttribute('aria-label',t.title);t.setAttribute('aria-pressed',(c.side||0)===i);t.onclick=()=>{c.side=i;t.blur();box()}})};
+  drawHud=function(){hud10.apply(this,arguments);box()};
+  hudTick=function(){tick10.apply(this,arguments);if(sig()!==was)box()}}

@@ -33,4 +33,4 @@ function tidyDead(){const dead=chars.filter(c=>c.dead);let n=dead.length;
   die=function(c,by){const was=c.dead;const r=die1(c,by);if(!was&&c.dead)c.deadAt=time;return r};
   drawBeing=function(c){if(c.dead&&boneAge(c)>boneSpan(c)[0])return drawRemains(c);draw1(c)};
   /* worlds saved before this: whoever was already dead is put away at once */
-  AFTERLOAD.push(()=>{for(const c of chars.filter(c=>c.dead&&c.deadAt==null&&!(c.rise>0))){if(c.town&&alive(c)&&Math.abs(c.fl-surfaceY(c.x))<200)bury(c);else crumble(c)}for(const o of objs)if(o.type==='limb')o.until=Math.min(o.until||0,time+5)})}
+  AFTERLOAD.push(()=>{if(NET.client)return;for(const c of chars.filter(c=>c.dead&&c.deadAt==null&&!(c.rise>0))){if(c.town&&alive(c)&&Math.abs(c.fl-surfaceY(c.x))<200)bury(c);else crumble(c)}for(const o of objs)if(o.type==='limb')o.until=Math.min(o.until||0,time+5)})}

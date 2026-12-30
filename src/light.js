@@ -26,7 +26,7 @@ const burnsGas=t=>GAS(t)&&t!==4&&t!==M.oxygen&&FUEL[t]>.5;
 function flameAt(x,y,q){if(FLUID(at_(x,y))&&!HOT_(at_(x,y)))return 0;const i=airAt(x,y);if(i<0||i>=PW*PHT)return 0;return q.s*cl((O2[i]-.12)/.3)}
 const lampOut=c=>c.net>0&&c!==hero?c.lampOut:c===hero&&c.lampOut;
 function lightOf(c){if(!c.p||c.dead||c.ghost)return null;const h=LAMPS[c.gear&&c.gear.head],o=c.hold&&LAMPS[c.hold.type],hs=h&&!(h.coal&&lampOut(c))?flameAt(c.p.head.x,c.p.head.y,h):0,ox=c.hold?c.hold.x:0,oy=c.hold?c.hold.y-6:0,os=o&&!(o.coal&&lampOut(c))?flameAt(ox,oy,o):0;
-  if(!hs&&!os){/* people of the villages carry a small safety lamp on the belt when they go down */if(c!==hero&&!c.net&&alive(c)&&c.species!=='android'&&!young(c)&&c.fl>surfaceY(c.x)+130)return{x:c.p.hip.x+c.face*7,y:c.p.hip.y+2,s:15,col:LAMPS['safety lamp'].col,belt:1};return null}
+  if(!hs&&!os){/* people of the villages carry a small safety lamp on the belt when they go down */if(c!==hero&&!c.net&&alive(c)&&c.species!=='android'&&!young(c)&&c.fl>surfaceY(c.x)+130)return{x:c.p.hip.x+c.face*7,y:c.p.hip.y+2,s:18,col:LAMPS['safety lamp'].col,belt:1};return null}
   return os>=hs?{x:ox,y:oy,s:os,col:o.col,q:o}:{x:c.p.head.x+c.face*8,y:c.p.head.y-10,s:hs,col:h.col,q:h}}
 /* every light near the window */
 let lampsNow=[];
@@ -37,22 +37,27 @@ function lampsNear(x0,y0,x1,y1){const l=[],put_=(x,y,s,col,q)=>{if(s>1&&x>x0&&x<
   for(const q of shots)put_(q.x,q.y,q.kind==='fire'?22:12,q.kind==='fire'?[255,170,80]:[160,220,255]);for(const q of blackShots)put_(q.x,q.y,12,[150,90,220]);return l}
 
 /* ---- the light field ---- */
-const LMAR=24;let litG=new Float32Array(1),litW=0,litH=0,litX=0,litY=0,eyeG=new Uint8Array(1),lightT=0;
+const LMAR=24;let litG=new Float32Array(1),litP=new Float32Array(1),litW=0,litH=0,litX=0,litY=0,eyeG=new Uint8Array(1),lightT=0;
 const COSTL=new Float32Array(256);for(let t=0;t<256;t++)COSTL[t]=!t?LIGHT.air:t===DOOR_?9:SOLT[t]&&!CLEAR[t]&&t!==M.leaves&&t!==M.platform?LIGHT.rock:PH[t]===2?LIGHT.water:LIGHT.air;
 const SHINE=new Float32Array(256);for(let t=1;t<256;t++)if(PH[t]&&DEF[t])SHINE[t]=t===4?15:HOT_(t)?17:GLOWS[t]?9:0;
-function lightField(c){const hh=viewH()/2/cam.z,hw=innerWidth/2/cam.z,w=Math.ceil(hw*2/CS)+5+LMAR*2,h=Math.ceil(hh*2/CS)+5+LMAR*2;litX=Math.floor((cam.x-hw)/CS)-2-LMAR;litY=Math.floor((cam.y-hh)/CS)-2-LMAR;if(litG.length!==w*h)litG=new Float32Array(w*h);const F=litG;litW=w;litH=h;F.fill(0);
+function lightField(c){const hh=viewH()/2/cam.z,hw=innerWidth/2/cam.z,w=Math.ceil(hw*2/CS)+5+LMAR*2,h=Math.ceil(hh*2/CS)+5+LMAR*2;const pX=litX,pY=litY,pW=litW,pH=litH;[litP,litG]=[litG,litP];litX=Math.floor((cam.x-hw)/CS)-2-LMAR;litY=Math.floor((cam.y-hh)/CS)-2-LMAR;if(litG.length!==w*h)litG=new Float32Array(w*h);const F=litG;litW=w;litH=h;F.fill(0);
   const nt=night(),sky=LIGHT.day*(1-nt)+LIGHT.moon*nt;
   for(let a=0;a<w;a++){const gx=a+litX;if(gx<0||gx>=CW)continue;const top=surf[gx]/CS;for(let b=0;b<h;b++){const gy=b+litY;if(gy<0||gy>=CH)continue;const t=T[gy*CW+gx];F[b*w+a]=gy<top?sky:SHINE[t]}}
-  lampsNow=lampsNear(litX*CS,litY*CS,(litX+w)*CS,(litY+h)*CS);const seed=(x,y,s)=>{const a=Math.floor(x/CS)-litX,b=Math.floor(y/CS)-litY;if(a>=0&&b>=0&&a<w&&b<h&&F[b*w+a]<s)F[b*w+a]=s};for(const q of lampsNow)seed(q.x,q.y,q.s);
+  lampsNow=lampsNear(litX*CS,litY*CS,(litX+w)*CS,(litY+h)*CS);/* measured from the flame itself, not from its square, so that light glides along instead of jumping a square at a time */
+  const seed=(x,y,s)=>{const X=x/CS-litX,Y=y/CS-litY,A=Math.floor(X),B=Math.floor(Y);for(let b=B-1;b<=B+1;b++)for(let a=A-1;a<=A+1;a++){if(a<0||b<0||a>=w||b>=h)continue;const own=a===A&&b===B;if(!own&&SOLID(T[(b+litY)*CW+a+litX]))continue;const v=s-Math.hypot(a+.5-X,b+.5-Y);if(v>F[b*w+a])F[b*w+a]=v}};for(const q of lampsNow)seed(q.x,q.y,q.s);
   const cost=(a,b)=>{const gx=a+litX,gy=b+litY;return gx<0||gy<0||gx>=CW||gy>=CH?50:COSTL[T[gy*CW+gx]]};
   /* twice there and back is enough for light to go round corners */
   for(let n=0;n<2;n++){for(let b=1;b<h;b++)for(let a=1;a<w-1;a++){const i=b*w+a,m=Math.max(F[i-1]-1,F[i-w]-1,F[i-w-1]-1.41,F[i-w+1]-1.41);if(m>F[i]){const v=m+1-cost(a,b);if(v>F[i])F[i]=v}}
     for(let b=h-2;b>=0;b--)for(let a=w-2;a>0;a--){const i=b*w+a,m=Math.max(F[i+1]-1,F[i+w]-1,F[i+w+1]-1.41,F[i+w-1]-1.41);if(m>F[i]){const v=m+1-cost(a,b);if(v>F[i])F[i]=v}}}
   /* eyes that are used to the dark */
-  const s=LIGHT.eyes[c.species]||7,ex=c.p.head.x/CS-litX,ey=c.p.neck.y/CS-litY;for(let b=Math.max(0,Math.floor(ey-s));b<Math.min(h,ey+s);b++)for(let a=Math.max(0,Math.floor(ex-s));a<Math.min(w,ex+s);a++){const v=(s-Math.hypot(a-ex,b-ey))*1.3;if(v>F[b*w+a])F[b*w+a]=v}}
+  const s=LIGHT.eyes[c.species]||7,ex=c.p.head.x/CS-litX,ey=c.p.neck.y/CS-litY;for(let b=Math.max(0,Math.floor(ey-s));b<Math.min(h,ey+s);b++)for(let a=Math.max(0,Math.floor(ex-s));a<Math.min(w,ex+s);a++){const v=(s-Math.hypot(a-ex,b-ey))*1.3;if(v>F[b*w+a])F[b*w+a]=v}
+  /* eyes take a moment: blend with what was there just before */
+  if(pW>0&&Math.abs(pX-litX)<w&&Math.abs(pY-litY)<h&&litP.length===pW*pH)for(let b=0;b<h;b++){const q=b+litY-pY;if(q<0||q>=pH)continue;for(let a=0;a<w;a++){const k=a+litX-pX;if(k<0||k>=pW)continue;const i=b*w+a,o=litP[q*pW+k],d=F[i]-o;if(d<9&&d>-9)F[i]=o+d*.35}}}
 const litAt=(gx,gy)=>{const a=gx-litX,b=gy-litY;return a<0||b<0||a>=litW||b>=litH?0:litG[b*litW+a]};
 /* what the eye does not get: 0 is clear, 255 is black */
 function dimAt(gx,gy,into){const v=litAt(gx,gy)/LIGHT.bright;const a=gx-sx0,b=gy-sy0;if(!(into>2.7)&&a>=0&&b>=0&&a<sw&&b<sh_)eyeG[b*sw+a]=1;return v>=1?0:Math.round((1-v)*(1-v*.35)*255)}
+/* what is right at your eyes is always in view, as far as there is light */
+function eyesHere(X,Y,up){const c=hero;if(!c||c.ghost)return;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const gx=(X|0)+a,gy=(Y|0)+b,x=gx-sx0,y=gy-sy0;if(x<0||y<0||x>=sw||y>=sh_||SOLID(T[gy*CW+gx]))continue;const v=up&&gy*CS<surf[gx]?0:dimAt(gx,gy);if(v<sight[y*sw+x])sight[y*sw+x]=v}}
 /* hands find what is in front of them, also in the dark */
 function feels(x,y){if(inSight(x,y))return true;const a=Math.floor(x/CS)-sx0,b=Math.floor(y/CS)-sy0;return a>=0&&b>=0&&a<sw&&b<sh_&&!!eyeG[b*sw+a]}
 const nightDim=(gx,gy)=>{const nt=night();if(nt<=0)return 0;const v=cl((litAt(gx,gy)-LIGHT.moon+3)/15);return Math.round(LIGHT.night*nt*(1-v))};
@@ -77,7 +82,7 @@ function flameStep(dt){const every=gridT%6===0,h=hero&&!hero.ghost&&!hero.dead&&
   if(!h)return;if(gridT%60===0)torchKit(h);const o=h.hold,hold=o&&LAMPS[o.type],hat=LAMPS[h.gear.head],q=lightOf(h),free=!survival();
   /* what you carry burns up */
   if(!free&&hold&&o.type==='torch'&&q){o.left=(o.left??LIGHT.torch)-dt;if(o.left<=0){const s=cur(h);if(s&&s.o===o){spend(h);o.left=LIGHT.torch;handOn(h);hudSig='';say(h,s.n>0&&h.inv[h.at]?'That one is burnt out. Next.':'My torch is burnt out.',2.4)}}}
-  if(hold&&hold.coal||hat&&hat.coal){if(free)h.lampOut=0;else if(!h.lampOut){h.lampT=(h.lampT??LIGHT.coal)-dt;if(h.lampT<=0)fillLamp(h)}else if(every&&(h.bag.coal||0)>=1)fillLamp(h)}
+  if(hold&&hold.coal||hat&&hat.coal){if(free)h.lampOut=0;else if(!h.lampOut){h.lampT=(h.lampT??LIGHT.coal)-dt;if(h.lampT<=0)fillLamp(h)}else if(every&&((h.bag.coal||0)>=1||invHas(h,'oil can')>0))fillLamp(h)}
   if(!every||!q||!q.q)return;
   if(q.q.open){if(touchOff(q.x,q.y)){h.sayT=0;say(h,'Gas!',1.5)}else if(gasNear(q.x,q.y)){fx.push({x:q.x,y:q.y-6,vx:rnd(-.4,.4),vy:-1.8,t:.6,col:'#ffd27a',float:1});if(!(h.gasSaid>time)){h.gasSaid=time+9;say(h,'The flame is jumping. There is gas here!',3)}}}
   else if(gasNear(q.x,q.y)&&!(h.gasSaid>time)){h.gasSaid=time+14;say(h,'My lamp burns blue. There is gas here.',3)}

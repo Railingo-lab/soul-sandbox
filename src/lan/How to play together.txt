@@ -1,0 +1,25 @@
+SOUL SANDBOX: PLAY TOGETHER ON YOUR HOME NETWORK
+
+HOSTING (the PC that keeps the world)
+1. Unzip the whole folder first. Do not run it from inside the zip.
+2. Double-click "Play together (host).bat". A small window opens, and then the game.
+   If Windows shows a blue warning, choose More info, then Run anyway.
+   If the firewall asks, choose Allow for private networks.
+3. In the game, open the world you want to share, then press "Play together" and "Open my world".
+   If the browser asks to reach devices on your network, allow it.
+4. The game shows an address, for example http://192.168.1.20:8321. Give it to the others.
+Keep the small window and the game open while you play.
+
+JOINING (every other PC, on the same network)
+1. Open a browser and type that address, with the http:// in front.
+2. Type a name, press Join, choose who to be, and press Begin.
+Nothing has to be installed. Use the same name next time to get the same person back.
+
+PVP AND TEAMS
+Each player has a PVP button and team colors in the panel at the top left. Two players can only hurt
+each other when both have PVP on and they are not on the same team. Everyone starts with PVP off.
+
+IF IT DOES NOT CONNECT
+- Both PCs must be on the same network (a guest Wi-Fi usually keeps them apart).
+- On the host PC, check that Windows treats your network as Private, not Public.
+- Open "Play together (host).bat" before pressing "Open my world".

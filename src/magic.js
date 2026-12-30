@@ -25,7 +25,7 @@ CASTING.swap={far:240};CASTING.mind={far:460,pull:11};
 const SPELLSAY={swap:'Trade bodies with whoever you point at. Your bag and your magic come with you.',ward:'Blocks a blow, then gathers itself again. Lasts '+CHARMS.ward+' seconds.',swift:'Run much faster for '+CHARMS.swift+' seconds.',strong:'Hit, dig and jump harder for '+CHARMS.strong+' seconds.',flight:'Hold jump to rise into the air. Lasts '+CHARMS.flight+' seconds.',mind:'Pulls what you point at to you, or throws an enemy back.',fire:'A ball of fire that bursts and burns.',frost:'Cold that freezes whoever it hits.',bolt:'Lightning strikes whoever you point at.',force:'Pushes everyone away, throws arrows back and blows gas and flames out.',mend:'Heals whoever you point at, or you.',revive:'Calls back the soul of a body.',
   drain:'Pulls blood out of someone and into you.',raise:'A body stands up and fights for you for a while.',soulfire:'A great burst that hits friends too.',between:'You vanish and appear at the pointer, even through rock.',wither:'Someone rots slowly. When they die it leaps to the next.'};
 /* the prices that last. They belong to the body that read the tome */
-const PRICE={drain:'You will get hungry twice as fast.',raise:'People will find it harder to love you.',soulfire:'Your mana will come back more slowly.',between:'A fifth of your stamina will stay behind.',wither:'Your blood will come back at half the speed.'};
+const PRICE={drain:'Food will last you half as long.',raise:'People will find it harder to love you.',soulfire:'Your mana will come back more slowly.',between:'A fifth of your stamina will stay behind.',wither:'Your blood will come back at half the speed.'};
 const TOLL={food:2,love:.5,sour:.3,mana:.6,breath:.8,heal:.5};
 const FORBID={'tome of thirst':'drain','tome of bones':'raise','tome of black fire':'soulfire','tome of the between':'between','tome of rot':'wither'},STUDYBOOK={'fire tome':'fire','cold tome':'frost','storm tome':'bolt','force tome':'force'};
 const TOMETIP={book:': click to read'},POW={k:1},HEXCOL={force:'#cdd8ff',drain:'#c23a4a',raise:'#7fd8b0',soulfire:'#8d5cf0',between:'#b39cff',wither:'#93a83c'};
@@ -75,7 +75,7 @@ function studyStep(c,dt){const on=(keys.g||studying.on)&&!(c.limp>0)&&!opened&&!
 
 /* ---- casting ---- */
 const midAt=o=>o.type&&!o.p?[o.x,o.y]:o.dead||o.limp>0&&!o.foe?[(o.p.neck.x+o.p.hip.x)/2,Math.min(o.p.neck.y,o.p.hip.y)-6]:[o.p.neck.x,o.p.neck.y+18];
-const targetsOf=c=>[...everyone().filter(o=>o!==c&&!o.dead&&!o.taken&&!o.eaten),...beasts()];
+const targetsOf=c=>[...everyone().filter(o=>o!==c&&!o.dead&&!pals(c,o)&&!o.taken&&!o.eaten),...beasts()];
 function smite(o,by,d,type,ux){const [x,y]=midAt(o);SPELLT=type;try{o.beast?hurtBeast(o,by,d,ux,x,y,'magic'):wound(o,by,d,ux,x,y,'magic')}finally{SPELLT=null}}
 function pointedAt(c,far,list){let b=null,bd=1e9;const sx=c.p.neck.x,sy=c.p.neck.y+10;for(const o of list){const [x,y]=midAt(o),r=CASTING.point+(o.foe?o.K.r:0);let d=Math.hypot(x-aimX,y-aimY);if(o.p&&!o.foe)d=Math.min(d,Math.hypot(o.p.head.x-aimX,o.p.head.y-aimY),Math.hypot(o.p.hip.x-aimX,o.p.hip.y-aimY));if(d<r&&d<bd&&Math.hypot(x-sx,y-sy)<far&&(o.K&&o.K.dig||clear_(sx,sy,x,y))){bd=d;b=o}}return b}
 function wayTo(c){const n=c.p.neck,x=aimX-n.x,y=aimY-n.y-10,l=Math.hypot(x,y);return l>4?[x/l,y/l]:[c.face,0]}
@@ -93,7 +93,7 @@ function heroCast(c,staff){if(!c||c.ghost||c.dead||c.limp>0||c.hcd>0&&!staff)ret
   else if(k==='between'&&!stepSpot(c)){grouse(c,'There is no room there.');return false}
   c.mana-=MANA[k];c.castT=time+MANA.rest;c.hcd=CASTING.rest+(staffed?0:.15);c.face=Math.sign(x-c.x)||c.face;c.reach={x:n.x+ux*34,y:n.y+10+uy*34};if(blood){c.hp-=blood;number(c.x,c.p.head.y-10,blood)}
   POW.k=1+CASTING.rank*(rank-1);
-  if(k==='fire'||k==='frost')shots.push({kind:k,by:c,who:marked(c),pet:beasts().find(o=>aimedAt(c,o)),boost:(staffed?1.2:1)*POW.k,d:k==='frost'?WEP.staff.d*(staffed?1:.6):0,x:n.x+ux*40,y:n.y+10+uy*40,vx:ux*10,vy:uy*10,t:3});else cast(k,c,w,x,y);
+  if(k==='fire'||k==='frost')shots.push({kind:k,by:c,who:marked(c),on:pointOn(c),pet:petOn(c),boost:(staffed?1.2:1)*POW.k,d:k==='frost'?WEP.staff.d*(staffed?1:.6):0,x:n.x+ux*40,y:n.y+10+uy*40,vx:ux*10,vy:uy*10,t:3});else cast(k,c,w,x,y);
   POW.k=1;if(c.lore||c.spells.includes(k)){const s=c.sayT;if(ELEMENT[k])gainLore(c,k,CASTING.practice);c.sayT=Math.max(s,c.sayT)}return true}
 const cast8=cast;
 cast=function(kind,by,w,x,y){if(!HEXES[kind])return cast8(kind,by,w,x,y);const boost=(by&&by.hold&&by.hold.type==='staff'?1.5:1)*POW.k;if(!by&&!w)w=foes.find(f=>Math.hypot(f.p.hip.x-x,f.p.hip.y-(y||0))<Math.max(50,f.K.r))||null;
@@ -154,7 +154,7 @@ const WAKING={
   raise(c){for(let i=0;i<3;i++){const s=nearSpot(c,60,260)||[c.x,c.fl];bones.push({x:s[0],y:floorAt(s[0],s[1]-20),t:1+i*1.2,free:false,k:i===2?'archer':'skeleton'})}return'The floor is full of hands.'},
   soulfire(c){for(const u of[-1,1])paint(4,c.x+u*70,c.fl-20,3,.8);const k=['handB','handA'].find(k=>!gone(c,k));if(k)harm(c,k,.62,'burn',null,0);c.burn=Math.max(c.burn||0,.8);return'The page burns your hand black.'},
   between(c){const s=nearSpot(c,350,1300);if(s)shiftBody(c,s[0],s[1]);guardAt('wraith',c,-c.face);return'You are somewhere else. You are not alone.'},
-  wither(c){for(const u of[-1,0,1])paint(M['poison gas'],c.x+u*60,c.fl-50,3,.9);c.venom=Math.max(c.venom||0,7);return'The pages breathe out. Do not breathe in.'}};
+  wither(c){for(const u of[-1,0,1])paint(M['bloater gas'],c.x+u*60,c.fl-50,3,.9);c.venom=Math.max(c.venom||0,7);return'The pages breathe out. Do not breathe in.'}};
 function guardAt(kind,c,u){for(const d of[130,90,60,30]){const x=c.x+u*d,y=FOES[kind].fly?c.fl-60:floorAt(x,c.fl-40);if(!SOLID(at_(x,y-20))){const f=addFoe(kind,x,y,false);f.t=c;f.lost=6;f.cd=1.5;return f}}}
 function openTome(c,s,k){const i=c.inv.indexOf(s);if(hero!==c||c.dead||i<0||c.spells.includes(k))return;c.at=i;handOn(c);spend(c);c.spells.push(k);c.spell=k;remember(c,'Read a forbidden tome and learned '+SPELLS[k].n);feel(c,-.1);if(k==='raise')for(const o of chars)if(o!==c&&o.bond[c.id]>0)o.bond[c.id]=Math.max(0,o.bond[c.id]-TOLL.sour);
   ring(c.x,c.p.neck.y,HEXCOL[k],160);noise_('dark',c.x,c.fl-50,{r:.6,v:1.4});const t=WAKING[k](c);hudSig='';note('You learned '+SPELLS[k].n+'. '+PRICE[k]);say(c,pick(['What have I done?','It is in my head now.','I should not have read that.']),3);log(c.name+' opened a forbidden tome. '+t,'#7d4fb0')}
@@ -208,7 +208,7 @@ function spellChip(c){if(!hb.spell)return;const k=spellNow(c),t=k?SPELLS[k].n+(t
   addEventListener('keydown',e=>{if((hero?hero.ghost:survival())||onScreen||!card.hidden||e.repeat||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(k==='z')magicBox.hidden?openMagic():closeMagic();else if(hero&&k==='f')tapF=time+.5;else if(hero&&k==='v')nextSpell(hero,e.shiftKey?-1:1);else if(k==='escape'&&!magicBox.hidden){e.stopImmediatePropagation();closeMagic()}},true);
   step=function(){const c=hero&&!hero.ghost&&!hero.dead&&hero.need?hero:null;if(c){f0=c.need.food;m0=c.mana;h0=c.hp}const r=step9.apply(this,arguments);hexStep(1/60);if(pulled.length)pullStep(1/60);
     if(c&&c===hero&&!c.dead){const S=c.spells;/* the prices that last */
-      if(S.includes('drain')){const d=c.need.food-f0;if(d<0&&d>-.01)c.need.food=cl(c.need.food+d*(TOLL.food-1))}if(S.includes('soulfire')){const d=c.mana-m0;if(d>0&&d<.01)c.mana=m0+d*TOLL.mana}if(S.includes('wither')){const d=c.hp-h0;if(d>0&&d<.01)c.hp=h0+d*TOLL.heal}if(S.includes('between'))c.need.energy=Math.min(TOLL.breath,c.need.energy);
+      if(S.includes('soulfire')){const d=c.mana-m0;if(d>0&&d<.01)c.mana=m0+d*TOLL.mana}if(S.includes('wither')){const d=c.hp-h0;if(d>0&&d<.01)c.hp=h0+d*TOLL.heal}if(S.includes('between'))c.need.energy=Math.min(TOLL.breath,c.need.energy);
       if(c.hp<h0-.01)c.hurtBy_=time+1;studyStep(c,1/60);if((keys.f||tapF>time)&&card.hidden&&!onScreen&&!opened&&!builderOn()&&!(c.hcd>0)){tapF=0;heroCast(c)}listenFor(c)}return r};
   hudTick=function(){tick9();const c=hero;if(!c&&!survival()){if(!magicBox.hidden&&magicSig!==(tool&&tool.id||''))drawGodMagic();return}if(!c||c.ghost){if(!magicBox.hidden)closeMagic();return}spellChip(c);if(!magicBox.hidden){if(magicKey(c)!==magicSig)drawMagic();else studyBars()}};
   drawHud=function(){hud9();const c=hero;delete hb.spell;if(!c||c.ghost)return;const o=hb.bag;if(!o||!o.isConnected)return;const d=el('div');d.className='spell';hb.spell=el('button','Magic',d);hb.spell.title='Spells and study (Z)';hb.spell.onclick=()=>{magicBox.hidden?openMagic():closeMagic();hb.spell.blur()};if(touchy){const b=el('button','Cast',d);b.onclick=()=>{const e=targetsOf(c).filter(o=>!(o.beast||spared(c,o)||o.ally!=null)&&Math.hypot(midAt(o)[0]-c.x,midAt(o)[1]-c.fl+50)<420).sort((a,b)=>Math.abs(a.x-c.x)-Math.abs(b.x-c.x))[0];if(e)[aimX,aimY]=midAt(e);heroCast(c)}}o.after(d);spellChip(c)};

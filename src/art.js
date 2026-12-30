@@ -23,7 +23,7 @@ function artTorso(o,n,r,rc){if(!rc||rc[0]!=='#')return null;const key=n+rc;if(o.
   if(!s)return o.sash[key]=null;const to=artRgb(rc);for(let i=0;i<d.length;i+=4)if(gap([d[i],d[i+1],d[i+2]],s)<36){d[i]=to[0];d[i+1]=to[1];d[i+2]=to[2]}x.putImageData(D,0,0);return o.sash[key]=q}
 /* the look's own colours, for when the game draws the person */
 {const look1=chrLook;chrLook=function(c){const L=artLook(c);if(!L||chrPreview.get(c.p))return look1(c);const key=L[0]+c.species;let q=ARTAS.get(c);if(!q||q.artKey!==key){q=Object.create(c,{skin:{value:L[2]},hair:{value:L[3]||null},hairStyle:{value:L[4]},cloth:{value:L[5]},id:{value:L[6]},artKey:{value:key}});ARTAS.set(c,q);chrLooks.delete(c.p)}const K=look1(q);K.look=L;return K}}
-function artFor(c,K,lod){if(!K.look||lod<2||K.kid||K.elder||K.arm||K.boot||K.st||c.gold>0)return null;for(const k in c.lost)return null;return artSheet(c.species)}
+function artFor(c,K,lod){if(!K.look||lod<2||K.kid||K.elder||K.arm||K.boot||K.wear!=='|||'||K.st||c.gold>0)return null;for(const k in c.lost)return null;return artSheet(c.species)}
 const artPart=(c,K,i)=>ART[c.species].r[K.look[7][i]],artOwn=(c,K,i)=>{const m=MODEL[c.species];return m&&m[K.look[0]]&&m[K.look[0]][ARTPARTS[i]]};
 function artBone(c,K,o,i,a,b,far){cg.save();cg.translate(a.x,a.y);cg.rotate(Math.atan2(b.y-a.y,b.x-a.x)-1.5708);cg.scale(c.face,1);artPut(o,artPart(c,K,i),far,artOwn(c,K,i));cg.restore()}
 function artArm(c,K,p,far){const o=K.art,n=p.neck,e=far?p.elA:p.elB,h=far?p.haA:p.haB,a={x:n.x+(e.x-n.x)*.08,y:n.y+(e.y-n.y)*.08};artBone(c,K,o,4,e,h,far);artBone(c,K,o,3,a,e,far);if(K.O.joints)chrDot(e.x,e.y,K.aw*.7,K.eye)}

@@ -78,6 +78,10 @@ const SOUND={
   soul:[1,.5,()=>{const b=blank(1.7);[0,7,12,15].forEach((s,i)=>tone(b,{at:i*.05,len:1.5,f:196*2**(s/12),g:220*2**(s/12),a:.5,atk:.4,dec:.35,vib:.006}));return hiss(b,{len:1.4,f:500,g:3000,q:3,a:.25,atk:.6,dec:.2})}],
   ward:[1,.45,()=>metal(blank(.9),880,.9)],
   boom:[3,1.25,()=>{const b=tone(blank(1.1),{len:.6,f:95,g:30,a:2,dec:.16});hiss(b,{len:.3,f:2200,g:400,kind:'lp',q:.7,a:2,atk:.001,dec:.06});hiss(b,{at:.03,len:1,f:500,g:90,kind:'lp',q:.7,a:1.6,dec:.25});return bits(b,12,{from:.15,to:.9,f:[300,1600],a:.5})}],
+  thunder:[3,1.1,()=>{const b=hiss(blank(4.6),{len:4.4,f:260,g:60,kind:'lp',q:.7,a:2.4,atk:.25,dec:1.5,flut:.75,fr:5});return hiss(b,{at:.3,len:3.6,f:110,g:40,kind:'lp',q:.8,a:3,atk:.3,dec:1.4,flut:.6,fr:3})}],
+  creak:[3,.7,()=>{const b=blank(1.3);for(let i=0;i<26;i++)hiss(b,{at:1.2*(1-Math.pow(1-i/26,.6)),len:.03,f:rr(320,700),g:rr(260,520),q:9,a:rr(.4,1),dec:.012});tone(b,{len:1.1,f:120,g:85,a:.25,atk:.3,dec:.4,vib:.08,vr:11});return b}],
+  treefall:[2,1.3,()=>{const b=hitBody(blank(1.6),62,1.9);hiss(b,{len:.5,f:900,g:180,kind:'lp',q:.7,a:2,atk:.001,dec:.12});hiss(b,{at:.05,len:1.4,f:3200,g:1500,q:.7,a:.7,atk:.03,dec:.35,flut:.8,fr:30});return bits(b,16,{from:.01,to:.5,f:[500,2200],a:.8})}],
+  thunderclap:[2,1.6,()=>{const b=hiss(blank(4),{len:.35,f:5200,g:900,q:.5,a:2.6,atk:.0008,dec:.07,flut:.8,fr:50});hiss(b,{at:.03,len:1,f:900,g:120,kind:'lp',q:.7,a:3,atk:.002,dec:.3,flut:.5,fr:14});return hiss(b,{at:.15,len:3.7,f:300,g:50,kind:'lp',q:.7,a:2.6,atk:.05,dec:1.2,flut:.7,fr:6})}],
   bigboom:[2,1.6,()=>{const b=tone(blank(2.6),{len:1.4,f:70,g:22,a:2.6,dec:.42});hiss(b,{len:.6,f:1800,g:200,kind:'lp',q:.7,a:2.4,atk:.002,dec:.14});hiss(b,{at:.05,len:2.5,f:300,g:50,kind:'lp',q:.7,a:2.8,dec:.65,flut:.3,fr:9});return bits(b,30,{from:.3,to:2.3,f:[200,1500],a:.45})}],
   fuse:[2,.22,()=>hiss(blank(.32),{len:.32,f:4200,q:1.4,atk:.02,dec:.4,flut:.7,fr:47})],
   /* feet, one kind for each floor */
@@ -118,6 +122,8 @@ const SOUND={
   meow:[3,.3,()=>call(rr(.4,.6),{f:rr(520,600),g:rr(400,470),v:'i',w:'a',k:1.4,air:.06,vib:.03})],
   yowl:[2,.45,()=>call(.55,{f:640,g:900,v:'a',w:'i',k:1.35,rough:.14,air:.2})],
   bleat:[3,.4,()=>call(rr(.5,.75),{f:rr(270,330),g:250,v:'e',w:'a',k:1.05,buzz:rr(14,18),air:.1})],
+  moo:[3,.42,()=>call(rr(.9,1.3),{f:rr(125,150),g:rr(95,115),v:'u',w:'o',k:.72,air:.08,buzz:rr(8,11)})],
+  neigh:[3,.4,()=>call(rr(.8,1.1),{f:rr(700,820),g:rr(330,400),v:'i',w:'a',k:.95,air:.22,rough:.16,vib:.09,vr:13})],
   deer:[2,.36,()=>call(.42,{f:190,g:130,v:'o',w:'a',k:.9,air:.35,rough:.12})],
   yap:[3,.36,()=>{const b=blank(.55);for(const at of[0,.18,.35])mouth(b,{at,len:.11,f:rr(560,640),g:430,v:'a',w:'e',k:1.35,air:.2,rough:.08,atk:.008});return b}],
   squeak:[2,.26,()=>tone(blank(.18),{len:.16,f:1900,g:2500,a:.8,atk:.02,dec:.06,vib:.06,vr:32})],
@@ -159,6 +165,7 @@ const SOUND={
   b_leaves:[1,.17,()=>loop(bed(8,[{f:2600,q:.6,gust:1.3,lo:.12},{f:1200,q:.7,a:.5,gust:1.8,lo:.1}]))],
   b_snow:[1,.24,()=>loop(bed(8,[{f:480,q:3.2,gust:1.6,lo:.1},{f:1150,q:7,a:.7,gust:1.1,lo:0}]))],
   b_surf:[1,.34,()=>loop(bed(9,[{f:480,q:.5,gust:1.9,lo:.12},{f:2100,q:.5,a:.4,gust:1.9,lo:0}]))],
+  b_rain:[1,.3,()=>{const b=bed(7,[{f:3200,q:.4,gust:.5,lo:.55},{f:1100,q:.5,a:.5,gust:.8,lo:.4}]);return loop(bits(b,260,{to:6.6,f:[1400,5200],q:3,len:[.004,.014]}))}],
   b_night:[1,.1,()=>{const b=blank(7);for(const [f,r,p] of[[4300,2.6,0],[4650,2.1,.2],[3900,3.2,.4]])for(let t=p;t<6.8;t+=1/r)for(let i=0;i<3;i++)tone(b,{at:t+i*.028,len:.022,f:f*rr(.995,1.005),a:rr(.5,.8),atk:.006,dec:.01});return loop(b,.4)}],
   b_jungle:[1,.14,()=>{const b=bed(7,[{f:3600,q:3,gust:.35,lo:.3},{f:5200,q:6,a:.8,gust:.2,lo:.1}]);for(let i=0;i<22;i++){const f=rr(1200,2600);tone(b,{at:rr(0,6.6),len:.09,f,g:f*1.25,a:rr(.05,.16),atk:.02,dec:.03})}return loop(b)}],
   b_cave:[1,.3,()=>loop(bed(8,[{f:95,q:2.5,gust:2.2,lo:.4},{f:210,q:5,a:.5,gust:1.7,lo:.1}]))],
@@ -235,7 +242,7 @@ const FLOOR={};for(const [k,s] of Object.entries({grass:'leaves|vine|seeds|spong
 const DUG={grass:'soil',dirt:'soil',sand:'sand',snow:'snow',stone:'stone',wood:'wood',metal:'metal',glass:'glass',water:'soil'};
 const heavy=c=>(c.species==='orc'?1.35:c.species==='dwarf'?1.15:c.species==='elf'?.75:c.species==='android'?1.25:1)*(young(c)?.6:1);
 function stepSound(c,k=1){const u=at_(c.x,c.fl-14),t=BODY[u]==='water'?u:at_(c.x,c.fl+4)||at_(c.x,c.fl+12),f=floorKind(t),v=k*(c===hero?1:.6)*heavy(c)*(c.duck?.35:1)*(c.run?1.35:1);play('s_'+f,c.x,c.fl,{v,r:1/Math.sqrt(heavy(c)),gap:c===hero?.05:.03,key:c===hero?'mystep':'step'+f,many:c===hero?5:4,range:c===hero?1:.6});if(c.species==='android'&&f!=='water')play('s_metal',c.x,c.fl,{v:v*.4,range:.5,gap:.1})}
-const MON={blue:['blob',1.35],bat:['bat',1],slime:['blob',1],spider:['chitter',1],skeleton:['rattle',1],archer:['rattle',1.15],ghoul:['ghoul',1],dissolver:['blob',.6],wraith:['moan',1],king:['king',1],daemon:['growl',1],grub:['scrape',1.3],worm:['scrape',.7],wyrm:['roar',.85],stalker:['clicks',1],golem:['grind',1],imp:['cackle',1],devourer:['roar',.6],saucer:['hum',1]};
+const MON={blue:['blob',1.35],bat:['bat',1],slime:['blob',1],spider:['chitter',1],skeleton:['rattle',1],archer:['rattle',1.15],ghoul:['ghoul',1],dissolver:['blob',.6],wraith:['moan',1],king:['king',1],daemon:['growl',1],grub:['scrape',1.3],worm:['scrape',.7],wyrm:['roar',.85],stalker:['clicks',1],golem:['grind',1],imp:['cackle',1],devourer:['roar',.6],saucer:['hum',1],lich:['king',1.2],vampire:['moan',1.3],blackdaemon:['growl',.75],phaser:['clicks',.7],plague:['ghoul',.6],hound:['rattle',1.4]};
 const cry=(f,o={})=>{const m=MON[f.kind];if(m)play(m[0],f.x,f.y-f.K.h*.5,{...o,r:m[1]*(o.r||1)*(f.size<1?1.3:1),range:(f.K.th>3?1.6:1)*(o.range||1)})};
 /* a people speaks: a few syllables, never words */
 let talk=[];const spoke=new WeakMap(),pitch=c=>{const h=Math.sin(c.id*12.9898)*43758.5453;return(.84+.36*(h-Math.floor(h)))*(young(c)?1.45:c.age/c.life>.85?.92:1)};
@@ -258,7 +265,7 @@ slay=wrap(slay,null,(r,m,f)=>cry(f,{r:.78,v:1.3,gap:.02}));
 hurtBeast=wrap(hurtBeast,(o,by,d)=>{if(!(d>0))return;blow(o,by,d,o.x,o.y,'hit');beastCry(o,true)});
 die=wrap(die,c=>!!c.dead,(r,was,c)=>{if(was||!c.dead)return;if(alive(c))speak(c,'Aaaah!',1.4);else play('zombie',c.x,c.fl-60,{r:.75,v:1.2});play('land',c.x,c.fl,{wait:.35,v:.8,gap:.1})});
 sever=wrap(sever,(c,k)=>gone(c,k),(r,was,c)=>{if(!was)play(c.species==='android'?'clang':'gush',c.x,c.fl-50,{gap:.1})});
-const CRY={dog:['bark','whine'],cat:['meow','yowl'],sheep:['bleat','bleat'],deer:['deer','deer'],fox:['yap','yap'],bird:['chirp','flap'],rabbit:['squeak','squeak']};
+const CRY={cow:['moo','moo'],horse:['neigh','neigh'],dog:['bark','whine'],cat:['meow','yowl'],sheep:['bleat','bleat'],deer:['deer','deer'],fox:['yap','yap'],bird:['chirp','flap'],rabbit:['squeak','squeak']};
 function beastCry(o,hurt){const c=CRY[o.type];if(c)play(c[hurt?1:0],o.x,o.y,{r:(hurt?1.12:1)*(o.size<.7?1.4:1),v:hurt?1.2:1,gap:hurt?.2:.35,range:.85})}
 fire=wrap(fire,null,(r,m,o,by)=>{const x=o.x,y=o.y;play(r===false?'empty':'shot',x,y,{gap:.05,range:r===false?.5:2.2})});
 cast=wrap(cast,(kind,by,w,x,y)=>{if(kind==='bolt')play('zap',w?w.x:x,w?w.p.head.y:S.ear.y,{gap:.1,range:2})});
@@ -272,7 +279,7 @@ tillAt=wrap(tillAt,null,(r,m,c)=>play('d_soil',c.x+c.face*30,c.fl,{gap:.15,v:.6}
 setSquare=wrap(setSquare,null,(r,m,X,Y,t)=>{if(t)play(['sand','snow'].includes(floorKind(t))?'d_'+floorKind(t):'place',X*CS,Y*CS,{gap:.06,r:floorKind(t)==='wood'?1.2:1})});
 spill=wrap(spill,()=>hero&&{...hero.bag},(r,m)=>{if(hero&&m&&Object.keys(m).some(k=>hero.bag[k]<m[k]))play('d_sand',hero.x,hero.fl-40,{v:.8})});
 poundDoor=wrap(poundDoor,(c,h,u)=>{const k=c.x+u*16<h.x?'dl':'dr';play('pound',c.x+u*20,c.fl-60,{gap:rr(.38,.6),key:'pound'+h.x,range:1.4});return[k,h[k]??1]},(r,m,c,h)=>{if(m[1]>0&&h[m[0]]<=0)play('crack',c.x,c.fl-60,{range:1.5})});
-useItem=wrap(useItem,(c,s)=>[s.o&&s.o.type,s.n,c.inv&&c.inv[c.at]===s],(r,m,c,s)=>{const [t,n]=m,used=s.n!==n||c.inv[c.at]!==s;if(!used)return;const k=/apple|bread|meat/.test(t)?'eat':/medicine|potion/.test(t)?'drink':t==='bomb'?'swish':'place';play(k,c.x,c.fl-80)});
+useItem=wrap(useItem,(c,s)=>[s.o&&s.o.type,s.n,c.inv&&c.inv[c.at]===s],(r,m,c,s)=>{const [t,n]=m,used=s.n!==n||c.inv[c.at]!==s;if(!used)return;const k=/apple|bread|meat|roast|stew/.test(t)?'eat':/medicine|potion|tea/.test(t)?'drink':t==='bomb'?'swish':'place';play(k,c.x,c.fl-80)});
 stash=wrap(stash,null,(r,m,c)=>{if(r&&c===hero)play('pick',c.x,c.fl-60,{gap:.08})});
 ownPay=wrap(ownPay,null,(r,m)=>{if(hero)play('craft',hero.x,hero.fl-50,{gap:.3})});
 takeOver=wrap(takeOver,()=>hero,(r,was,c)=>{if(hero===c&&was!==c)play('soul',c.x,c.fl-60,{v:1})});
@@ -324,6 +331,8 @@ function scan(){const e=S.ear,H=Math.round(Math.min(700,e.range*.7)/CS),step_=Ma
 function places(){const e=S.ear;listen();if(!mats||!world&&!chars.length||onScreen){for(const n in N.beds)bedOn(n,0);return}
   const day=1-night(),R_=PLACE[reg[cl(Math.floor(e.x/CS),0,CW-1)]]||PLACE[0],open=(1-e.under)*(1-e.wet),w={};
   for(const k in R_.bed)w[k]=R_.bed[k]*open*(e.roof?.35:1);if(!R_.still)w.b_night=(1-day)*open*(e.roof?.4:1);if(e.high)w.b_wind=Math.max(w.b_wind||0,e.high*open*1.3);
+  {const r=wetNow(),f=r>0?fallsAt(e.x):0;if(f===1)w.b_rain=r*open*(e.roof?.45:1);else if(f===2)w.b_snow=Math.max(w.b_snow||0,r*.7*open);if(r>.2||ofYear([0,0,0,1])>.5&&FOURS[reg[cl(Math.floor(e.x/CS),0,CW-1)]])w.b_night=(w.b_night||0)*.15}
+  {const v=Math.abs(windAt(e.x))*open*(e.roof?.4:1);if(v>.05)w.b_wind=Math.max(w.b_wind||0,v*2.1)}
   w.b_cave=e.under*(1-e.hell)*(1-e.wet);w.b_hell=e.hell*(1-e.wet);w.b_deepwater=e.wet;
   if(scanT--<=0){scanT=4;scan()}for(const [k,q,m] of[['fire',.9,14],['lava',.8,24],['stream',.8,10]]){const [a,s]=S.near[k];w['b_'+k]=a>0?q*Math.min(1,Math.sqrt(a/m))*e.loud:0;w['p_'+k]=a?cl(s/a,-.8,.8):0}
   const all=new Set([...Object.keys(want),...Object.keys(w)]);for(const k of all)if(k[0]==='b'){const hot=k==='b_fire'||k==='b_lava'||k==='b_stream';bedOn(k,(w[k]||0)*(hot?1:cl(e.loud+.25,.4,1)),hot?w['p_'+k.slice(2)]||0:0,e.roof&&!hot?1100:18000)}want=w;

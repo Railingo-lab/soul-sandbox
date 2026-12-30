@@ -172,3 +172,116 @@ hook("if(!under&&gy*CS<surf[gx])v=sight[j]=0;","if(!under&&gy*CS<surf[gx]){sight
 hook("if(o.wall){const b=at_(o.x,o.y);","if(o.stuck){o.vx=o.vy=0;continue}if(o.wall){const b=at_(o.x,o.y);")
 hook("if(c.gear.head!=='helmet')wound(c,null,.18,0,c.x,c.p.head.y,'rock','head')","if(!HARDHAT.has(c.gear.head))wound(c,null,.18,0,c.x,c.p.head.y,'rock','head')")
 hook("if(!s.ok||!inSight(s.X*CS+10,s.Y*CS+10))return;","if(!s.ok||!feels(s.X*CS+10,s.Y*CS+10))return;")
+
+# standing in moving air: small, restless pushes from steam and gas cancel out; a steady gale or a blast still carries you
+hook("if(w>1.5&&c.hitT<=0&&!c.buried){","const gu=gustOf(c,vx,vy),gw=Math.hypot(gu.x,gu.y);if((w>AIRPUSH.blast||gw>AIRPUSH.gale)&&c.hitT<=0&&!c.buried){")
+hook("else if(w>.25&&c.limp<=0&&!c.climb&&!c.buried){const n=c.x+vx*1.6;","else if(gw>AIRPUSH.calm&&c.limp<=0&&!c.climb&&!c.buried){const n=c.x+gu.x*(1-AIRPUSH.calm/gw)*AIRPUSH.push;")
+hook("if(x*x+y*y>.2){o.vx+=x*.5;o.vy+=y*.5}","if(x*x+y*y>AIRPUSH.things){o.vx+=x*.5;o.vy+=y*.5}")
+
+# the squares right at the eyes were often missed by every ray, so your own face kept vanishing into the dark
+hook("  const D=fogI.data;for(let b=0;b<sh_;b++)","  eyesHere(X,Y,!under);\n  const D=fogI.data;for(let b=0;b<sh_;b++)")
+
+# teams and PVP: a friend's bomb and a friend's throw do nothing to you
+hook("for(const c of everyone()){const d=Math.hypot(c.p.hip.x-X,c.p.hip.y-Y);if(d>150)continue;","for(const c of everyone()){const d=Math.hypot(c.p.hip.x-X,c.p.hip.y-Y);if(d>150||pals(o.thrower,c))continue;")
+hook("if(c===o.thrower&&o.air||c.hitT>0||c.limp>0)continue;","if(c===o.thrower&&o.air||c.hitT>0||c.limp>0||pals(o.thrower,c))continue;")
+
+# leather, wool, ground plants and cooking
+hook("v+' '+STUFF[k]).join(', ');\nconst canPay=","v+' '+(STUFF[k]||k)).join(', ');\nconst canPay=")
+hook("return Object.entries(q).every(([k,v])=>(c.bag[k]||0)+(t?t.res[k]:0)>=v)}","if(!c.inv)q=VILLAGECOST.get(q)||q;return Object.entries(q).every(([k,v])=>(STUFF[k]?(c.bag[k]||0)+(t?t.res[k]:0):invHas(c,k))>=v)}")
+hook("for(const k in q){const own=Math.min(c.bag[k]||0,q[k]);","if(!c.inv)q=VILLAGECOST.get(q)||q;for(const k in q){if(!STUFF[k]){invTake(c,k,q[k]);continue}const own=Math.min(c.bag[k]||0,q[k]);")
+hook("  if(reap(c))return;\n","  if(reap(c)||gather(c,1))return;\n")
+hook("  if(useDoor(c))return;\n","  if(useDoor(c)||gather(c))return;if(hearthNear(c)&&c.inv&&!opened){toggleInv();return}\n")
+hook("for(const o of objs)if(o.furn&&!o.holder&&seen(o.x,o.y))drawThing(o);","drawFlora(s0,s1,seen);for(const o of objs)if(o.furn&&!o.holder&&seen(o.x,o.y))drawThing(o);")
+hook("saved_.rungs=KEEPS.rungs[0]();","saved_.rungs=KEEPS.rungs[0]();saved_.flora=flora;",2)
+hook("if(saved_.rungs)KEEPS.rungs[1](saved_.rungs);","if(saved_.rungs)KEEPS.rungs[1](saved_.rungs);if(saved_.flora)flora=saved_.flora;")
+
+# what you wear, the character screen, recycling
+hook("function wear(c,o){const old=c.gear[o.slot];","function wear(c,o,at){const sl=at||slotOf(c,o),old=c.gear[sl];")
+hook("objs=objs.filter(x=>x!==o);c.gear[o.slot]=o.type;","objs=objs.filter(x=>x!==o);c.gear[sl]=o.type;")
+hook("boots:'Fast feet!'}[o.type]);","boots:'Fast feet!'}[o.type]||'That fits.');")
+hook("o=>o.slot&&!c.gear[o.slot])","o=>o.slot&&!c.gear[slotOf(c,o)])")
+hook("case'equip':if(c.gear[o.slot])","case'equip':if(c.gear[slotOf(c,o)])")
+hook("if(o.slot&&!c.gear[o.slot]){wear","if(o.slot&&!c.gear[slotOf(c,o)]){wear")
+i=s.index("  if(o.slot){c.inv[c.at]=null;c.hold=null;"); j=s.index("\n",i); s=s[:i]+"  if(o.slot)wearFrom(c,c.inv.indexOf(s));"+s[j:]
+hook("for(const [k,n] of[['head','Head'],['body','Body'],['feet','Feet']])","for(const [k,n] of WORN)")
+hook("b.title=t?'Take off: '+t:","b.title=t?nameOf({type:t})+suitText(t)+'. Click to take it off':")
+hook("for(const k of['head','body','feet']){const b=el('button',null,top);b.className='cell';b.onclick=()=>{takeOff(k);b.blur()};hb.gear[k]=b}hb.help=","hb.help=")
+hook("'Click a thing, then the slot it should go to. Click worn things to take them off.',top);","'',top);buildWorn(top);")
+hook("'Click a thing to put it away.':'Click a thing, then the slot it should go to. Click worn things to take them off.'","'Click or drag a thing to put it away.':'Click to wear or wield. Drag to move, or to the trash. Right click to eat or drink.'")
+hook("'Now choose where it goes':'Choose something to move'","'Now choose where it goes':'Click to equip, drag to move'")
+hook("might=c=>(hungry(c)?.65:1)*","might=c=>boon(c,'hit')*(hungry(c)?.65:1)*")
+hook("wound(o,c,W_.d*might(c)*rnd(","wound(o,c,W_.d*might(c)*(W_.how==='punch'?boon(c,'punch'):1)*rnd(")
+hook("*(hungry(c)?1.4:1)}if(!c.arc)","*(hungry(c)?1.4:1)*boon(c,'dig')}if(!c.arc)")
+hook("K.boot===boot&&K.hat===hat&&","K.boot===boot&&K.hat===hat&&K.wear===wearKey(c)&&")
+hook("  K={seed,race,","  K={wear:wearKey(c),worn:WO,seed,race,")
+hook("let pants=chrPick(R_.pants,seed+5),","const WO=wornOf(c);let pants=WO.legs||chrPick(R_.pants,seed+5),")
+hook("const leg=O.legs==='skin'?sk:","const leg=O.legs==='skin'&&!K.worn.legs?sk:")
+hook("const hd=O.hands?","const hd=K.worn.hands?K.tint(far?chrSh(K.worn.hands,.9):K.worn.hands):O.hands?")
+hook("  if(K.arm)suitOn(L,K,tw,hw);","  if(K.arm)suitOn(L,K,tw,hw);if(K.worn.belt||K.worn.neck)trimOn(L,K,tw,hw);")
+hook("{addThing(a.item,h.x+rnd(-20,50),h.y-50);","{willFade(addThing(a.item,h.x+rnd(-20,50),h.y-50),LITTER.made);")
+hook("if(w&&!job&&objs.length<900&&!(time-(t.craft||-99)<35))","if(w&&!job&&objs.length<900&&!(time-(t.craft||-99)<35)&&loose(t.x,surfaceY(t.x)).length<LITTER.most)")
+
+# three foods instead of hunger
+hook("const hungry=c=>c===hero&&EATS(c)&&c.need.food<.2,starving=c=>c===hero&&EATS(c)&&c.need.food<=0,FLOOR=.35;","const hungry=c=>false,starving=c=>false,FLOOR=.35;")
+hook("function hunger(c,dt){if(!hungry(c)){c.hungT=0;return}","function hunger(c,dt){return;")
+hook("&&!hungry(c)&&c.need.energy>.06","&&fed(c)&&c.need.energy>.06")
+hook("e.onclick=()=>{t.res.food-=2;c.need.food=1;say(c,'That hit the spot.');drawStore()}","e.onclick=()=>{if(eatMeal(c,'bread'))t.res.food-=2;drawStore()}")
+hook("*suitPace(c)*(wet?.6:1)","*suitPace(c)*boon(c,'speed')*(wet?.6:1)")
+hook("+(c.sick>0?', infected':'')+(starving(c)?', starving':hungry(c)?', hungry':'')","+(c.sick>0?', infected':'')+(fed(c)?'':', hungry')")
+
+# things made well keep it: every place that copies or stacks an item
+hook("const stacks=o=>","const twin=o=>newItem(o.type,o.fine?{fine:o.fine}:undefined),sameKind=(a,b)=>a.type===b.type&&(a.fine||0)===(b.fine||0),stacks=o=>")
+hook("s&&s.o&&s.o.type===o.type&&stacks(s.o)&&s.n<PILE","s&&s.o&&sameKind(s.o,o)&&stacks(s.o)&&s.n<PILE")
+hook("a.o&&b.o&&a.o.type===b.o.type&&","a.o&&b.o&&sameKind(a.o,b.o)&&")
+hook("q.o&&q.o.type===s.o.type&&stacks(q.o)&&stacks(s.o))","q.o&&sameKind(q.o,s.o)&&stacks(q.o)&&stacks(s.o))",2)
+hook("newItem(s.o.type)","twin(s.o)",3)
+hook("const q=newItem(o.type);return q}","const q=twin(o);return q}")
+hook("delete c.gear[k];stash(c,newItem(t));","const w=wornItem(c,k);delete c.gear[k];stash(c,w);")
+hook("for(const k in c.gear)addThing(c.gear[k],c.x+rnd(-20,20),c.fl-50)","for(const k in c.gear){const f=wornFine(c,k),q=addThing(c.gear[k],c.x+rnd(-20,20),c.fl-50);if(f)q.fine=f}")
+hook("{const o=addThing(q.drop,q.x-q.vx,q.y-q.vy);o.pop=0}","{const o=addThing(q.drop,q.x-q.vx,q.y-q.vy);o.pop=0;if(q.fine)o.fine=q.fine}")
+hook("s.o.type+s.n+(s.o.ammo??'')).join()+'|'+Object.values(c.gear).join()","s.o.type+(s.o.fine||'')+s.n+(s.o.ammo??'')).join()+'|'+Object.values(c.gear).join()+JSON.stringify(c.fineW||0)")
+hook("const nameOf=o=>","let nameOf=o=>")
+hook("const about=s=>","let about=s=>")
+hook("el('em',n,b);b.title=t?nameOf({type:t})+suitText(t)+'. Click","el('em',n,b);const F=t?wornFine(c,k):0;if(F)el('u','\u2605'.repeat(F),b);b.title=t?nameOf({type:t,fine:F})+suitText(t)+(F?', '+fineSay({type:t,fine:F}):'')+'. Click")
+
+# the seasons
+hook("else{t=(CLIME[reg[cl(Math.floor(c.x/CS),0,CW-1)]]||0)-.22*nt;","else{const X0=cl(Math.floor(c.x/CS),0,CW-1);t=(CLIME[reg[X0]]||0)-.22*nt;{const d_=coldOf(X0);t=d_<0?Math.min(t,Math.max(t+d_,SEASON.floor)):t+d_}")
+hook("climeAt=X=>(CLIME[reg[X]]||0)-.22*night()-highCold(surf[X])","climeAt=X=>(CLIME[reg[X]]||0)-.22*night()-highCold(surf[X])+coldOf(X)")
+hook("if(!t){px[k+3]=0;fp[k+3]=0;continue}let v=","if(!t||t===M.leaves&&bareAt(x,b)){px[k+3]=0;fp[k+3]=0;continue}let v=")
+hook("fp[k+3]=q[3]*.45}else fp[k+3]=0}}gx.putImageData","fp[k+3]=q[3]*.45}else fp[k+3]=0}}snowCaps(x0,b0,w,h,s,IW);gx.putImageData")
+hook("o.g=Math.min(1,(o.g||0)+1/75)","o.g=Math.min(1,(o.g||0)+cropPace(o.x)/75)")
+hook("  drawHexes();for(const q of shots)","  drawFalling();drawHexes();for(const q of shots)")
+hook("else if(ISCOLD[q]&&!ISCOLD[t]){if(COLDP[t])AW[kk]=KEEP_;if(COLDP[t]&&R()<COLDP[t]){","else if(ISCOLD[q]&&!ISCOLD[t]){const cz=COLDP[t]&&!(t===M.water&&q===M.ice&&skinOnly(i));if(cz)AW[kk]=KEEP_;if(cz&&R()<COLDP[t]){")
+# a skin of ice: no second layer on top of the first, and ice under water thaws too
+hook("if(t===M.water){if(t0<-.5&&R()<.5)put(i,M.ice)}else if(t===M.ice)","if(t===M.water){if(t0<-.5){if(T[i+CW]!==M.ice&&T[i+2*CW]!==M.ice&&T[i+3*CW]!==M.ice&&R()<.5)put(i,M.ice)}else if(t0>-.36)for(let k=1;k<24;k++){const u=T[i+k*CW];if(u===M.ice){if(R()<.6)put(i+k*CW,M.water);break}if(u!==M.water)break}}else if(t===M.ice)")
+hook("ACT[M.ice]=(i,x,y,nb)=>{eachNear(nb,(j,q)=>{if(q===2){","ACT[M.ice]=(i,x,y,nb)=>{eachNear(nb,(j,q)=>{if(q===2&&!skinOnly(j)){")
+
+# oil and gas
+hook("const power=c=>{","let power=c=>{")
+hook("if(q.k==='axe'||q.k==='javelin')drawFlying(q)","if(q.k==='axe'||q.k==='javelin'||q.k==='firebomb')drawFlying(q)")
+# rainwater: runs like water, soaks in or dries up (sky.js)
+hook("for(let i=1;i<DEF.length;i++){const o=DEF[i].o;if(o.hot){","E('Rainwater','Liquids',Q_,[78,140,190,150],{d:3,c:1,hot:['Steam',.25],body:'water'},'Fallen from the sky. Soaks into the ground or dries up.');E('Bloater gas','Gases',G_,[160,200,60,125],{haz:1,body:'toxic',life:[200,45]},'Spreads along the ground, then drifts up and thins out.');\nfor(let i=1;i<DEF.length;i++){const o=DEF[i].o;if(o.hot){")
+
+# the gas a bloater leaves spreads, lifts and is gone (air.js)
+hook("paint(M['poison gas'],c.x,c.fl-50,4,.7)","paint(M['bloater gas'],c.x,c.fl-50,4,.7)")
+hook("g.fillStyle=h<.62?'#f7dc8a':'#eceadb'","g.fillStyle=h<.62?'#f7dc8a':typeof happening==='function'&&happening('dead')?'#c8392e':'#eceadb'")
+# spiders on walls and ceilings, webs (crawl.js)
+hook("else if(K.dig)burrow(f,c,d,dt);","else if(f.kind==='spider')crawl(f,c,dx,dy,d);else if(K.dig)burrow(f,c,d,dt);")
+hook("eye=(x,y,r,col='#ff4a30')=>lit(f.x+x*f.face*z,f.y+y*z,r*z,col);","eye=(x,y,r,col='#ff4a30')=>{let X=x*f.face*z,Y=y*z;if(f.tilt){const s=Math.sin(f.tilt),k=Math.cos(f.tilt),v=Y+14*z;[X,Y]=[X*k-v*s,X*s+v*k-14*z]}lit(f.x+X,f.y+Y,r*z,col)};")
+hook("g.restore();return}\n  g.scale(f.face*z,z);","g.restore();return}\n  if(f.tilt){g.translate(0,-14*z);g.rotate(f.tilt);g.translate(0,14*z)}g.scale(f.face*z,z);")
+hook("for(const f of foes)if(seen(f.x,f.y))drawFoe(f);drawDarts();","drawWebs(seen);for(const f of foes)if(seen(f.x,f.y))drawFoe(f);drawDarts();")
+hook("wound(c,q.by,q.d,Math.sign(q.vx),q.x,q.y,S.fire||","if(q.k==='silk')say(c,pick(['Webs! On me!','It spat silk at me!','My legs are stuck!']));else wound(c,q.by,q.d,Math.sign(q.vx),q.x,q.y,S.fire||")
+# felling trees (timber.js)
+hook("t.H=Math.round((t.H+R()*(t.kind==='jungle'?26:14))*.6);","t.H=Math.round((t.H+R()*(t.kind==='jungle'?26:14))*.8);t.z=1;")
+hook("w=t.s>3&&K!=='cactus'&&K!=='palm'?1:0;fell(t)","w=t.s>3&&K!=='cactus'&&K!=='palm'?t.H>=34&&t.s>7&&K!=='pine'?2:1:0;fell(t)")
+hook("q=Math.max(.2,k)*.6,own=t.L","q=Math.max(.2,k)*(t.z?.76:.6),own=t.L")
+hook("case'gather':{const t=a.tree;t.by=c;","case'gather':if(typeof hewing==='function'){hewing(c,a,dt);break}{const t=a.tree;t.by=c;")
+hook("drawWebs(seen);for(const f of foes)","drawTimber(seen);drawWebs(seen);for(const f of foes)")
+# the guardians of the forbidden tomes (guard.js)
+hook("  saucer:{n:'Saucer',","""  lich:{n:'Lich',a:'the Lich',r:22,h:118,hp:5.5,v:1,dmg:.26,rate:1.5,reach:58,see:800,shot:'grave',undead:1,guard:1,th:4.4,m:3,col:'#7dffb0',d:[1e9,1e9],why:'It guards the tome of raising the dead, and practises. Its servants shield it, and fall when it does.'},
+  vampire:{n:'Vampire',a:'the vampire',r:18,h:112,hp:4,v:2.9,dmg:.2,rate:.75,reach:50,see:800,undead:1,guard:1,th:4,m:1.4,col:'#c23a3a',d:[1e9,1e9],why:'It guards the tome of draining life. It heals on your blood, and crosses a room as a cloud of bats.'},
+  blackdaemon:{n:'Black daemon',a:'the black daemon',r:32,h:142,hp:6,v:1.6,dmg:.36,rate:1.3,reach:66,see:800,hot:1,shot:'black',push:9,guard:1,th:4.6,m:4,col:'#7a4fe0',d:[1e9,1e9],why:'It guards the tome of black fire. When it raises both arms, get away.'},
+  phaser:{n:'Phase stalker',a:'the phase stalker',r:20,h:148,hp:3.5,v:2,dmg:.27,rate:1,reach:58,see:800,guard:1,th:4,m:1.4,col:'#b98cff',d:[1e9,1e9],why:'It guards the tome of the step between. When it fades, look behind you.'},
+  plague:{n:'Plague bearer',a:'the plague bearer',r:36,h:124,hp:6.5,v:.95,dmg:.26,rate:1.5,reach:64,see:760,shot:'spew',guard:1,th:4.2,m:4.5,col:'#8d9a45',d:[1e9,1e9],why:'It guards the tome of withering. Slow, and nothing near it stays healthy. It burns well.'},
+  hound:{n:'Bone hound',a:'a bone hound',r:18,h:48,hp:.6,v:3.5,dmg:.11,rate:.8,reach:44,see:620,climb:1,undead:1,th:1.2,m:.7,col:'#e4dfcb',d:[1e9,1e9],why:'Someone called it, and it came.'},
+  saucer:{n:'Saucer',""")

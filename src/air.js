@@ -22,3 +22,20 @@ function ventMine(m){if(!(m.depth>m.y0+20))return;const X=Math.floor(m.x/CS);let
 function fleeGas(c,t){if(PH[t]!==3||t===4||c===hero||c.fl<=surfaceY(c.x)+60)return false;const m=c.shaft||mineOf(c);if(!m)return false;leave(c,m);m.gasSeen=1;if(!m.gasT)m.gasT=time;return true}
 {const step2=step;step=function(){step2();if(!mines||!mats||NET.client)return;const n=gridT%VENT.every;for(let i=0;i<mines.length;i++)if(i%VENT.every===n)ventMine(mines[i]);
     /* a hole you dug yourself */if(hero&&!hero.ghost&&!hero.dead&&n===90&&hero.fl>surfaceY(hero.x)+60){const X=Math.floor(hero.x/CS),Y=Math.floor((hero.fl-50)/CS);if(Y<surf[X]/CS+320)airOut(X,surf[X]/CS-12,Y+35,X,Y,VENT.clear)}}}
+
+/* how moving air pushes people. calm: slower winds than this do nothing, gale: a steady wind this strong knocks you over, blast: so does one hard gust,
+   push: how fast the rest carries you, slow: how quickly a person takes up a wind (small is slower, so a restless one evens out), things: when loose things start to move */
+const AIRPUSH={calm:.5,gale:1.6,blast:2.6,push:1.3,slow:.045,things:.5},GUSTS=new WeakMap();
+function gustOf(c,x,y){let q=GUSTS.get(c);if(!q)GUSTS.set(c,q={x:0,y:0});q.x+=(x-q.x)*AIRPUSH.slow;q.y+=(y-q.y)*AIRPUSH.slow;return q}
+
+/* ---- a bloater's gas ----
+   It spreads along the ground first, then lifts, thins out and is gone. L is how much life a square of it has left */
+const REEK={low:175,spread:.36,rise:.36,climb:.17};
+ACT[M['bloater gas']]=(i,x,y)=>{const l=L[i],w=reekWind();if(l>REEK.low){if(R()<REEK.spread)L[i]--;const s=R()<.5+w*.2?1:-1;let c=i;for(let n=0;n<3;n++){const e=c+s;if((e%CW)===0||e%CW===CW-1||T[e])break;c=e;if(R()<.3&&c+CW<N_&&!T[c+CW])c+=CW}if(c!==i)swp(i,c);else if(i-CW>=0&&!T[i-CW]&&R()<.05)swp(i,i-CW);return true}
+  if(R()<REEK.rise){if(l<=1){put(i,0);return true}L[i]--}
+  if(R()<REEK.climb){const s=R()<.5+w*.35?1:-1,up=i-CW>=0&&!T[i-CW],a=x+s>0&&x+s<CW-1&&!T[i+s];if(up&&(R()<.6||!a))swp(i,i-CW);else if(a)swp(i,i+s)}return true};
+let reekT=-1,reekW=0;function reekWind(){if(reekT!==gridT){reekT=gridT;reekW=windAt(cam.x)}return reekW}
+FEAR['bloater gas']=FEAR['poison gas']||FEAR.acid;
+/* harmful gas left lying about on the surface of a survival world, also in older worlds, thins out by itself. Pockets deep in the rock stay */
+const THIN={per:.13};let fumeX=0;
+{const step3=step;step=function(){step3.apply(this,arguments);if(!mats||NET.client||typeof MODE!=='string'||MODE!=='survival')return;for(let n=0;n<140;n++){fumeX=(fumeX+1)%CW;const s=Math.floor(surf[fumeX]/CS),e=Math.min(CH-2,s+16);for(let b=Math.max(1,s-60);b<e;b++){const i=b*CW+fumeX,t=T[i];if(t&&badGas(t)&&!LIFE[t]&&R()<THIN.per)put(i,0)}}}}

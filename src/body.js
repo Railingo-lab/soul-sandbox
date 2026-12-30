@@ -60,7 +60,7 @@ wound=function(c,by,d,ux,x,y,how='hurt',part='body'){if(c.foe)return hurtFoe(c,b
   splash(x,y,BLOODNOW(c),Math.round((c.dead?4:10)*Math.max(bloody(),.15)),ux);if(!c.dead&&alive(c)&&c.sayT<=0&&d<c.hp&&R()<.4)say(c,fresh(OUCH[c.species]||OUCH.human),1.4);
   if(c.dead){HITM=1;for(const q of P)c.p[q].px-=ux*2;return}
   if(by&&by===hero)number(x,y,d);HITM=1;
-  c.lastPart=k;c.bledBy=by&&by.name?{name:by.name,foe:by.foe||0}:null;const blast=type==='blast',who=by?by.name:how==='rock'?'Falling rocks':'A giant hand';let dead=false;
+  c.lastPart=k;c.bledBy=by&&by.name?{name:by.name,foe:by.foe||0}:null;const blast=type==='blast',who=by?by.name:BLAME?BLAME:how==='rock'?'Falling rocks':'A giant hand';let dead=false;
   if(blast){const n=d>.7?3:d>.35?2:1;dead=harm(c,'torso',d*.7,type,by,ux);for(let i=0;i<n;i++)dead=harm(c,anyPart(c),d*rnd(.45,.8),type,by,ux)||dead}else dead=harm(c,k,d,type,by,ux);
   const z=c.species==='zombie';c.hp-=d*(z?.4:FLESH.shock*(k==='head'?1.3:1));
   if(!z&&R()<(FLESH.opens[type]??.3))c.bleed=Math.min(FLESH.most,(c.bleed||0)+d*(FLESH.bleed[type]||0)*((strikeWith(by)||{}).bleed||1)*(c.species==='elf'?1.25:1));
@@ -143,7 +143,7 @@ var ITEMART={bandage(){box_('#d9cfb4',-9,-7,18,14,5);box_('#f5efdf',-8,-6,16,12,
   hook(){box_('#5a3a20',-7,-12,14,9,3);box_('#7a5230',-6,-11,12,7,2);g.lineCap='round';for(const [c,w] of[['#3a4448',5],['#c5d0d6',2.8]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(0,-3);g.lineTo(0,2);g.arc(-4,4,6,-.3,2.6);g.stroke()}},
   'metal arm'(){lineTo_('#3a4448',8,-12,0,2,0,12,-5);lineTo_('#aebcc4',5,-12,0,2,0,12,-5);box_('#5fd6c8',0,-2,4,4,2)},
   'metal leg'(){lineTo_('#3a4448',8,-3,-12,-3,8,6,9);lineTo_('#aebcc4',5,-3,-12,-3,8,6,9);box_('#5fd6c8',-5,-3,4,4,2)}};
-const thing0=drawThing;drawThing=function(o){const f=ITEMART[o.type];if(!f&&o.type!=='limb')return thing0(o);if(o.type==='limb'&&!bloody())return;g.save();g.translate(o.x,o.y);if(o.pop>0){const k=-o.pop/.4,z=Math.max(.01,1+2.7*k*k*k+1.7*k*k);g.scale(z,z)}g.rotate(o.a||0);if(o.z>1&&o.holder)g.scale(o.z,o.z);if(o.type==='limb'){const left=o.until-time;if(left<4)g.globalAlpha=cl(left/4);drawLimb(o)}else{if(o.holder&&WEP[o.type]&&(AIMED.includes(o.type)?o.dir||1:o.holder.arc&&o.holder.arc.f||o.holder.face)<0)g.scale(-1,1);f()}g.restore()}}
+const thing0=drawThing;drawThing=function(o){const f=ITEMART[o.type];if(!f&&o.type!=='limb')return thing0(o);if(o.type==='limb'&&!bloody())return;g.save();g.translate(o.x,o.y);if(o.pop>0){const k=-o.pop/.4,z=Math.max(.01,1+2.7*k*k*k+1.7*k*k);g.scale(z,z)}g.rotate(o.a||0);if(o.z>1&&o.holder)g.scale(o.z,o.z);if(o.type==='limb'){const left=o.until-time;if(left<4)g.globalAlpha=cl(left/4);drawLimb(o)}else{if(o.holder&&WEP[o.type]&&(AIMED.includes(o.type)?o.dir||1:o.holder.arc&&o.holder.arc.f||o.holder.face)<0)g.scale(-1,1);f(o)}g.restore()}}
 
 /* ---- drawing ----
    Lost parts are left out and a stump or a replacement is drawn instead. The limb itself is
