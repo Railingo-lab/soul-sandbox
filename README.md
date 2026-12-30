@@ -1,1 +1,80 @@
-# soul-sandbox
+# Soul Sandbox
+
+A 2D pixel sandbox where every villager has a soul, and you can be one of them. People make friends, marry, age and die, villages grow into kingdoms, and the ground under them burns, floods and caves in. The whole game is one HTML file that runs in a browser.
+
+## Play
+
+1. Download `soul-sandbox.html`: open the file here on GitHub and press the download button.
+2. Open it in a browser on your computer. Nothing needs installing.
+3. Choose Creative or Survival.
+
+The game saves your worlds in the browser about once a minute. You can also download a world as a file and load it later.
+
+- **Creative** gives you the whole map, every power, and any body you want to take over.
+- **Survival** gives you one body, and you see only what it sees. If you die, you become a ghost for about two minutes and can look for a new host.
+
+### Play together
+
+One Windows PC hosts and the others join from a browser on the same home network. Unzip `play-together/soul-sandbox-play-together.zip` and follow the text file inside. This is new and hasn't been tested between two real PCs yet.
+
+## Controls
+
+These are the keys while you are in a body.
+
+| Key | What it does |
+| --- | --- |
+| A, D | Move |
+| Shift | Sprint |
+| W | Jump, climb |
+| S | Crouch, climb down, drop through planks |
+| C | Crouch, also on planks |
+| Click | Use or swing what you hold |
+| Right click | Place |
+| 1 to 0 | Choose a quick slot |
+| E | Pick up, use, talk |
+| Q | Throw |
+| X | Tip out a container |
+| Tab | Open the bag |
+| B | Building menu |
+| Z | Magic |
+| F, V | Cast, next spell |
+| M | Map (Survival) |
+| Esc | Menu, or leave the body in Creative |
+
+There are touch controls for phones too.
+
+## What's in the game
+
+- **World:** nine regions from the Western Sea to the Eastern Sea, with caves, dens and an underworld with a lava sea. Danger grows with depth.
+- **Elements:** 141 of them, with more than 100 reactions, plus air pressure, gas pockets and cave-ins.
+- **Peoples:** humans, dwarfs, elves, orcs, androids, aliens and zombies.
+- **Souls:** traits, needs, moods, memories, friendships, families and four languages.
+- **Villages:** rulers, borders, trade, alliances, wars, discoveries and public buildings.
+- **Creatures:** 20 kinds of monster and 8 kinds of animal.
+- **Combat:** no single health bar. Ten body parts can be hurt or lost, wounds bleed, and lost limbs can be replaced.
+- **Weapons and armor:** 34 weapons and five kinds of body armor, each better against some kinds of damage than others.
+- **Crafting and building:** basics by hand, the rest at a workbench, and a building menu with ladders, ropes and furniture.
+- **Darkness and mining:** torches, safety lamps and mining helmets. An open flame can set gas alight.
+- **Magic:** elements, healing and gifts learned by study, from books or from friends, and forbidden tomes hidden deep underground.
+
+## Planned
+
+Seasons, uses for oil and natural gas, electric light underground, and deeper souls with reasons behind their moods and a family tree.
+
+## What's in this repository
+
+| Path | What it is |
+| --- | --- |
+| `soul-sandbox.html` | The current game |
+| `src/` | The added parts of the game and the build scripts |
+| `src/lan/` | The host program for playing together |
+| `originals/` | Earlier versions. The build starts from `soul-sandbox_uploaded_2026-12-29.html` |
+| `play-together/` | The zip for playing on a home network |
+| `art/from-grok/` | Grok's pictures of people |
+| `people-models.md` | How to load your own pictures of people |
+
+## Build
+
+Change the files in `src/`, then run `./build.sh`. It needs Python 3 and rewrites `soul-sandbox.html`. The play-together zip has its own copy of the game, so update that too.
+
+`src/pack_art.py` turns the pictures into `src/artdata.js`. Set `ART` to the `art/from-grok/` folder, with a slash at the end, before running it.
