@@ -21,7 +21,7 @@ Object.assign(SEE.human,{'oil can':'Heavy. And it stinks.','gas can':'No flames 
 /* ---- where the oil lies ---- */
 let wells=false;KEEPS.wells=[()=>wells,v=>{wells=!!v},()=>false];
 function hideOil(){wells=true;const r=seeded(worldSeed+' oil'),rr_=(a,b)=>a+r()*(b-a),hard=t=>PH[t]===4&&SOLT[t]||PH[t]===1,L=[];
-  for(let n=0;n<9000&&L.length<WELL.fields;n++){const X=Math.floor(rr_(520,CW-520)),top=surf[X],Y=Math.floor((top+rr_(WELL.from,WELL.to)*(reg[X]===2?.75:1))/CS),rx=Math.floor(rr_(16,32)),ry=Math.floor(rr_(5,10));if(Y>HELL-80||L.some(q=>Math.abs(q[0]-X)<rx+q[2]+8&&Math.abs(q[1]-Y)<40))continue;
+  for(let n=0;n<9000&&L.length<WELL.fields;n++){const X=Math.floor(rr_(GA+520,GB-520)),top=surf[X],Y=Math.floor((top+rr_(WELL.from,WELL.to)*(reg[X]===2?.75:1))/CS),rx=Math.floor(rr_(16,32)),ry=Math.floor(rr_(5,10));if(Y>HELL-80||L.some(q=>Math.abs(q[0]-X)<rx+q[2]+8&&Math.abs(q[1]-Y)<40))continue;
     let ok=!mines.some(m=>Math.abs(m.x-X*CS)<(rx+12)*CS&&Y*CS<(m.depth||0)+700);for(let b=-ry-3;b<=ry+3&&ok;b+=2)for(let a=-rx-3;a<=rx+3;a+=2){const i=(Y+b)*CW+X+a,t=T[i];if(!hard(t)||L[i]||built(X+a,Y+b)||seenT&&seenT[i]){ok=false;break}}if(!ok)continue;
     const cap=r()<.55?Math.floor(ry*.7):0,p1=r()*9;for(let b=-ry;b<=ry;b++)for(let a=-rx;a<=rx;a++){const e=(a*a)/(rx*rx)+(b*b)/(ry*ry);if(e*(1+.35*(1+Math.sin(Math.atan2(b,a)*3+p1))*.5)>1)continue;const i=(Y+b)*CW+X+a;T[i]=b<-ry+cap?M['natural gas']:M.oil;const q=airOf(i);O2[q]=0;AP[q]=Math.max(AP[q],2)}
     L.push([X,Y,rx])}mats=1;return L.length}

@@ -28,12 +28,13 @@ These are the keys while you are in a body.
 | A, D | Move |
 | Shift | Sprint |
 | W | Jump, climb |
-| S | Crouch, climb down, drop through planks |
+| S | Crouch, climb down, drop through planks, dive |
 | C | Crouch, also on planks |
 | Click | Use or swing what you hold |
 | Right click | Place |
 | 1 to 0 | Choose a quick slot |
-| E | Pick up, use, talk, open a village market |
+| E | Pick up, use, talk, open a village market, feed or ride an animal, board or leave a boat |
+| H | Whistle for your animals |
 | Q | Throw |
 | X | Tip out a container |
 | Tab | Open the bag. Click an item to wear or wield it, or drag it to its place |
@@ -48,24 +49,33 @@ There are touch controls for phones too.
 
 ## What's in the game
 
-- **World:** nine regions from the Western Sea to the Eastern Sea, with caves, dens and an underworld with a lava sea. Danger grows with depth.
+- **World:** nine regions with caves, dens and an underworld with a lava sea, and beyond them an open sea as wide as all the land, with islands, wrecks and treasure chests. Danger grows with depth.
+- **Boats:** a raft, rowboat, sailboat and motorboat. Passengers and animals can come along.
 - **Seasons and weather:** four seasons, rain and snow, thunderstorms, fog, strong wind, sandstorms, blizzards and heat waves. Rainwater soaks away instead of flooding the land.
 - **World events:** traders, festivals, wild herds and falling stars, but also nights of the dead, slime tides and earthquakes.
 - **Materials:** about 250 of them, including all 118 elements of the periodic table. They burn, melt, corrode, glow and decay, with air pressure, gas pockets and cave-ins on top. Most elements lie underground, and a particle accelerator makes the rest.
+- **Uses for the elements:** alloys such as bronze and steel for better tools and weapons, fireworks in seven colors, magnets, gas lights, an atom battery and thermite.
 - **Peoples:** humans, dwarfs, elves, orcs, androids, aliens and zombies.
 - **Souls:** traits, needs, friendships, families and four languages. You can see why someone feels as they do, and their core memories, scars, fears and family tree.
 - **Villages:** rulers, borders, alliances, wars, discoveries and public buildings. Grown villagers take a trade, such as farmer, smith, healer or merchant, and get better at it. You can buy, sell and order goods at the village market.
 - **Creatures:** more than 20 kinds of monster and 10 kinds of animal. Spiders climb walls and ceilings and spin webs.
+- **Taming and riding:** win an animal over with food it likes, then name it, saddle it or have it follow you. You can ride horses, cows and deer, and dogs and foxes fight beside you.
 - **Combat:** no single health bar. Ten body parts can be hurt or lost, wounds bleed, and lost limbs can be replaced.
 - **Weapons and gear:** more than 30 weapons, each with strengths and weaknesses, and nine places to wear things, from helm to rings. Guns need gunpowder and bullets. Old gear can be recycled at a workbench.
 - **Crafting and building:** basics by hand, the rest at a workbench, and a building menu with ladders, ropes and furniture. You can make a thing at once, or work on it by hand in a mini-game for a better one.
 - **Farming and food:** fields, wild herbs and spices, leather, wool and cooking. You have three food slots, and each food gives a bonus for 6 to 24 minutes.
 - **Trees:** cut a notch, and the tree falls away from you and hurts whoever it lands on. Chop the trunk into logs, and the stump grows back.
-- **Research:** a tree of steps in eight branches, from metalworking to guns and power. Studying a step at a research table unlocks what it teaches for everyone in the world.
+- **Research:** a tree of steps, from metalworking to guns, power and boats. Studying a step at a research table unlocks what it teaches for everyone in the world.
 - **Mining, oil and gas:** torches, safety lamps and mining helmets for the dark. Oil pumps, a motor drill, a gas heater and fire bombs. An open flame can set gas alight.
 - **Electricity:** generators, power banks, poles and wires that run lamps, heaters, fans, pumps, shock coils and mining rigs.
 - **Signals and machines:** levers, buttons, pressure plates, timers, sensors and logic boxes that work pistons, trapdoors, gates, actuators and dart traps.
 - **Magic:** elements, healing and gifts, learned by study, from books or from friends. Five forbidden tomes lie deep underground, each with its own guardian.
+
+![Boats on the open sea, and the map with its islands](pictures/sea-and-boats.png)
+
+![Riding a horse, a cow and a deer](pictures/taming-and-riding.png)
+
+![Fireworks, gas lights and tools made from the elements](pictures/element-uses.png)
 
 ![A village at night with its lamps lit](pictures/village-night.png)
 
@@ -81,7 +91,7 @@ There are touch controls for phones too.
 
 ## Planned
 
-Uses for the new elements, taming and riding animals, and a map twice as wide with a real sea, islands and boats.
+Life in the sea, with fishing, sharks, diving gear and a Kraken, and then kingdoms and war, with a village of your own to lead.
 
 ## What's in this repository
 

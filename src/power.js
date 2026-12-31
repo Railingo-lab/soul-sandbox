@@ -51,7 +51,7 @@ function haulIn(c,got){if(!c||!c.bag)return;let n=0;for(const k in got){const v=
 let gridNow=0;
 function gridWork(){const m=elecMap(),dt=VOLT.every/60;WIRES=WIRES.filter(w=>m.has(w[0])&&m.has(w[1]));const to=new Map();for(const id of m.keys())to.set(id,[]);for(const [a,b] of WIRES){to.get(a).push(b);to.get(b).push(a)}
   const seen=new Set();for(const [id,o0] of m){if(seen.has(id)||!carries(o0))continue;const L=[],q=[id];seen.add(id);while(q.length){const o=m.get(q.shift());L.push(o);for(const j of to.get(o.id))if(!seen.has(j)&&carries(m.get(j))){seen.add(j);q.push(j)}}
-    const gens=L.filter(o=>o.type==='generator'&&o.fuel>0&&!o.cut&&!held_(o)),banks=L.filter(o=>o.type==='battery_'),use=L.filter(o=>wants(o));let made=gens.length*VOLT.gen,left=made+banks.reduce((s,o)=>s+Math.min(VOLT.flow,(o.ch||0)/dt),0),need=0,used=0;
+    const atoms_=L.filter(o=>o.type==='atom battery'&&!held_(o)).length*ALLOYSET.atom,gens=L.filter(o=>o.type==='generator'&&o.fuel>0&&!o.cut&&!held_(o)),banks=L.filter(o=>o.type==='battery_'),use=L.filter(o=>wants(o));let made=gens.length*VOLT.gen+atoms_,left=made+banks.reduce((s,o)=>s+Math.min(VOLT.flow,(o.ch||0)/dt),0),need=0,used=0;
     for(const o of use){const n=elecOf(o).need;need+=n;const ok=left>=n;if(ok){left-=n;used+=n}lightUp(o,ok)}
     for(const o of L)if(!use.includes(o))lightUp(o,elecOf(o).need?false:made>0||banks.some(b=>b.ch>0));
     let over=made-used;if(over>0)for(const o of banks){const n=Math.min(over,VOLT.flow,(VOLT.cell-(o.ch||0))/dt);o.ch=(o.ch||0)+n*dt;over-=n}else for(const o of banks){const n=Math.min(-over,VOLT.flow,(o.ch||0)/dt);o.ch-=n*dt;over+=n}
@@ -99,8 +99,9 @@ function drawElec(c,b,p){if(drawSet(c,b,p))return;const q=ELEC[b.type],s=b.net_|
     const t=el('button',b.cut?'Turn on':'Turn off',a);t.onclick=()=>{askElec(b,'turn');makeSig=''};el('p',b.cut?'Turned off.':b.fuel>0?'Running. Enough for about '+Math.max(1,Math.round(b.fuel/60/(VOLT.idle+(1-VOLT.idle)*(s[0]?Math.min(1,s[1]/s[0]):0))))+' minutes at this pace.':'It is empty. It needs oil, gas or coal.',p)}
   else if(b.type==='mining rig'){const got=b.got||{},n=Object.values(got).reduce((x,y)=>x+y,0),t=el('button','Take what it dug up',a);t.disabled=!n;t.onclick=()=>{askElec(b,'take',fitsBag(hero,b.got));makeSig=''};el('p',b.done?b.done:b.full?'It is full. Empty it and it goes on.':b.pow?'Drilling, '+Math.round((b.dy||0)*CS/45)+' m down.':'It has no power.',p);if(n)el('p',Object.keys(got).filter(k=>got[k]>0).sort((x,y)=>got[y]-got[x]).map(k=>got[k]+' '+(STUFF[k]||k)).join(', '),p)}
   else if(b.type==='particle accelerator')smashPanel(c,b,a,p);
+  else if(b.type==='atom battery')el('p','Warm to the touch. It will go on longer than you will.',p);
   else if(b.type==='battery_')el('p','Charged to '+Math.round((b.ch||0)/VOLT.cell*100)+'%.',p);
-  else el('p',b.pow?(b.type==='air fan'?'Blowing. The air is getting better.':b.type==='shock coil'?'Humming. Keep monsters on the other side.':'It is on.'):'It has no power.',p);
+  else el('p',b.pow?(b.type==='air fan'?'Blowing. The air is getting better.':b.type==='shock coil'?'Humming. Keep monsters on the other side.':b.type==='electromagnet'?'Pulling. Everything loose with iron in it comes here.':'It is on.'):'It has no power.',p);
   el('p',s[0]||s[3]?'This grid makes '+s[0]+' power and uses '+s[1]+'.'+(s[3]?' Its power banks are at '+s[2]+'%.':'')+(s[1]>s[0]&&!(s[2]>0)?' That is too little, so some things are off.':''):WIRES.some(w=>w.includes(b.id))?'No power on this wire.':'Not connected. Pick Wire in the building menu, under Power.',p)}
 const elecSig=b=>b&&ELEC[b.type]?[b.pow,b.cut,b.fuel>0?Math.ceil(b.fuel/20):0,Math.round((b.ch||0)/72),b.dy>>2,b.done,b.full,b.make,b.left,b.got?Object.keys(b.got).map(k=>k+b.got[k]):'',...(b.type==='particle accelerator'&&hero&&hero.bag?ATOMS.map(a=>Math.floor((hero.bag[a.k]||0)/4)):[]),(b.net_||[]).join(),setSig(b)].join():'';
 /* ---- how it looks ---- */

@@ -14,7 +14,7 @@ const townNear=x=>towns.filter(t=>folkOf(t).length).sort((a,b)=>Math.abs(a.x-x)-
 const goodGround=x=>x>LX0+60&&x<LX1-60&&!underHome(x)&&!inZone(x,40)&&BODY[at_(x,surfaceY(x)-6)]!=='water';
 function groundBy(x,a,b){for(let i=0;i<40;i++){const u=x+(R()<.5?-1:1)*rnd(a,b);if(goodGround(u))return u}return null}
 /* could it happen right now? */
-const CANBE={merchant:t=>t&&night()<.1&&hour()<.42,festival:t=>t&&folkOf(t).length>=EVENT.festival.min&&hour()>.4&&hour()<.66&&!HIDE[wxAt(t.x).k],herd:()=>night()<.3&&beasts().length<EVENT.herd.most,
+const CANBE={merchant:t=>t&&night()<.1&&hour()<.42,festival:t=>t&&folkOf(t).length>=EVENT.festival.min&&hour()>.4&&hour()<.66&&!HIDE[wxAt(t.x).k],herd:()=>night()<.3&&beasts().filter(q=>q.x<OW).length<EVENT.herd.most,
   meteors:()=>night()>.9&&hour()<.82&&!wetNow(),dead:()=>laws.dead&&night()>.8&&hour()<.72,slimes:()=>laws.foes&&night()<.1&&hour()<.4,quake:()=>true};
 function startEvent(k,force){const p=focusAt();if(!p)return false;const t=townNear(p.x),near_=t&&Math.abs(t.x-p.x)<5000?t:null;if(!force&&!CANBE[k](near_))return false;if((k==='merchant'||k==='festival')&&!near_)return false;
   if(HAPPEN.now)endEvent();const e={k,t0:Math.round(time),end:Math.round(time+EVENT[k].t),x:Math.round(near_&&k!=='herd'&&k!=='slimes'?near_.x:p.x),town:near_?near_.id:0,where:near_?near_.name:''};if(BEGIN[k](e,near_,p)===false)return false;HAPPEN.now=e;HAPPEN.last=k;HAPPEN.next=e.end+rnd(...EVENT.gap);return true}

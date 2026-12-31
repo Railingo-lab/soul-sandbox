@@ -32,7 +32,7 @@ function lightOf(c){if(!c.p||c.dead||c.ghost)return null;const h=LAMPS[c.gear&&c
 let lampsNow=[];
 function lampsNear(x0,y0,x1,y1){const l=[],put_=(x,y,s,col,q)=>{if(s>1&&x>x0&&x<x1&&y>y0&&y<y1)l.push({x,y,s,col,q})};
   for(const c of chars){if(c.x<x0||c.x>x1||c.fl<y0||c.fl>y1+100)continue;const q=lightOf(c);if(q)put_(q.x,q.y,q.s,q.col,q.q);if(c.burn>0&&!c.dead)put_(c.x,c.fl-50,18,[255,140,60])}
-  for(const o of objs){if(o.holder||o.x<x0||o.x>x1)continue;const q=LAMPS[o.type];if(q){if(!q.hat)put_(o.x,o.y-6,flameAt(o.x,o.y-6,q),q.col,q)}else if(GLIM[o.type]&&!o.off)put_(o.x,o.y-(o.type==='lamp'?30:0),GLIM[o.type],o.type==='crystal'?[140,170,255]:o.type==='electric lamp'?[232,240,255]:[255,200,120]);else if(o.lit>0||o.fuse>0)put_(o.x,o.y,12,[255,150,70])}
+  for(const o of objs){if(o.holder||o.x<x0||o.x>x1)continue;const q=LAMPS[o.type];if(q){if(!q.hat)put_(o.x,o.y-6,flameAt(o.x,o.y-6,q),q.col,q)}else if(GLIM[o.type]&&!o.off)put_(o.x,o.y-(o.type==='lamp'?30:0),GLIM[o.type],o.type==='crystal'?[140,170,255]:o.type==='electric lamp'?[232,240,255]:/ light$/.test(o.type)?TUBE[o.type.slice(0,-6)][1]:[255,200,120]);else if(o.lit>0||o.fuse>0)put_(o.x,o.y,12,[255,150,70])}
   for(const f of foes)if(f.on!==false&&(f.K.hot||f.burn>0))put_(f.x,f.y-f.K.h*.5,f.K.hot?14:12,[255,120,50]);
   for(const q of shots)put_(q.x,q.y,q.kind==='fire'?22:12,q.kind==='fire'?[255,170,80]:[160,220,255]);for(const q of blackShots)put_(q.x,q.y,12,[150,90,220]);return l}
 

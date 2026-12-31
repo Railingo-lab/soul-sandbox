@@ -53,15 +53,17 @@ const MAXSAVE=600e6;
 async function unzip(blob){const r=blob.stream().pipeThrough(new DecompressionStream('gzip')).getReader(),got=[];let n=0;for(;;){let q;try{q=await r.read()}catch{throw Error('This file is not a Soul Sandbox world, or it is damaged.')}if(q.done)break;n+=q.value.length;if(n>MAXSAVE){r.cancel();throw Error('This file is too big to be a world.')}got.push(q.value)}const all=new Uint8Array(n);let p=0;for(const c of got){all.set(c,p);p+=c.length}return all}
 /* read everything and check it BEFORE anything in the running world is touched */
 async function openSave(blob){const a=await unzip(blob),bad=()=>Error('This file is not a Soul Sandbox world, or it is damaged.');if(a.length<8)throw bad();const h=new Uint32Array(a.buffer,0,2);if(h[0]!==0x4c554f53||h[1]>a.length-8)throw bad();let j;try{j=JSON.parse(new TextDecoder().decode(a.subarray(8,8+h[1])))}catch{throw bad()}
-  if(j.magic!==MAGIC||!j.state||!Array.isArray(j.secs))throw bad();if(j.v>SAVEV)throw Error('This world was saved by a newer version of the game.');if(j.size[0]!==CW||j.size[1]!==CH)throw Error('This world has a different size and cannot be opened here.');
+  if(j.magic!==MAGIC||!j.state||!Array.isArray(j.secs))throw bad();if(j.v>SAVEV)throw Error('This world was saved by a newer version of the game.');const slim=j.size[0]===OCW&&j.size[1]===CH;if(!slim&&(j.size[0]!==CW||j.size[1]!==CH))throw Error('This world has a different size and cannot be opened here.');
   let p=8+h[1]+(4-h[1]%4)%4;const raw={};for(const [k,t,n] of j.secs){const C=TYPED[t];if(!C||!(n>=0)||p+n*C.BYTES_PER_ELEMENT>a.length)throw bad();raw[k]=new C(a.buffer.slice(p,p+n*C.BYTES_PER_ELEMENT));p+=n*C.BYTES_PER_ELEMENT}
+  if(slim)widen_(raw);
   for(const k in LANDS_){const live=LANDS_[k]();if(!raw[k]||raw[k].length!==live.length)throw bad()}
   const state=thaw(j.state);for(const k of['chars','objs','homes','towns','realms','foes','trees'])if(!Array.isArray(state[k]))throw bad();
   for(let v=j.v;v<SAVEV;v++)if(UPGRADE[v])UPGRADE[v](state,raw);
+  if(slim)shiftCells(state);
   /* elements are matched by name, in case a later version numbers them differently */
   const map_=new Uint8Array(256);let same=true;j.els.forEach((n,i)=>{map_[i]=i&&n?M[String(n).toLowerCase()]??0:0;if(map_[i]!==i)same=false});
   if(!same){const Q=raw.T;for(let i=0;i<Q.length;i++)Q[i]=map_[Q[i]];for(const h of state.homes)for(const l of new Set([h.plan,h.plan_,h.down]))if(l)for(const q of l)if(q[1]>0)q[1]=map_[q[1]]}
-  return{meta:j.meta||{},state,raw}}
+  return{meta:j.meta||{},state,raw,slim}}
 function useSave(s){if(hero)quietLeave();for(const k in LANDS_)LANDS_[k]().set(s.raw[k]);MV.fill(0);stamp=1;AVX.fill(0);AVY.fill(0);GUST.fill(0);AW.fill(KEEP_);holes=new Map();whites=new Map();outs=[];holesN=new Map();whitesN=new Map();outsN=[];
   civT=gridT=0;portalQ=[];shots=[];darts=[];laws.age=laws.war=laws.dead=laws.foes=laws.sky=true;for(const k in KEEPS)if(k in s.state&&s.state[k]!==undefined)KEEPS[k][1](s.state[k]);else if(KEEPS[k][2])KEEPS[k][1](KEEPS[k][2]());
   uid=Math.max(uid,1+Math.max(0,...chars.map(c=>c.id||0),...objs.map(o=>o.id||0)));fx=[];news=[];mapC=null;follow=null;drag=down=null;pouring=null;saved_=null;undoB.hidden=true;place='';doorForget();setTool(null);select(null);view_();
@@ -125,7 +127,7 @@ async function drawWorlds(msg=''){let list=[],trouble='';try{list=await listWorl
 for(const n of['keydown','keyup'])screen_.addEventListener(n,e=>{if(n==='keydown'&&e.key==='Escape'&&world)closeWorlds();e.stopPropagation()});
 function beginLoop(){for(const k in keys)keys[k]=false;last=performance.now();acc=0;if(!looping){looping=true;requestAnimationFrame(frame)}}
 function goPlay(){onScreen=false;screen_.hidden=true;setPause(false);beginLoop()}
-async function playWorld(w){const b=await readWorld(w.id);if(!b)throw Error('That world could not be read.');const s=await openSave(b);useSave(s);world={id:w.id,name:w.name,created:w.created,rev:w.rev};goPlay()}
+async function playWorld(w){const b=await readWorld(w.id);if(!b)throw Error('That world could not be read.');const s=await openSave(b);if(s.slim)await keepCopy(w,b);useSave(s);world={id:w.id,name:w.name,created:w.created,rev:w.rev};goPlay()}
 async function importWorld(file){const s=await openSave(file);useSave(s);world={id:newId(),name:tidyName(s.meta.name)||'A world',created:Date.now(),rev:0};goPlay();saveWorld()}
 const FRESH=[];/* run when a brand new world is ready */
 function makeWorld({seed,name,mode}){return new Promise((ok,no)=>{if(hero)quietLeave();world=null;saved_=null;undoB.hidden=true;time=0;uid=1;civT=gridT=0;lifeOn=false;laws.age=laws.war=laws.dead=laws.foes=laws.sky=true;AVX.fill(0);AVY.fill(0);L.fill(0);MODE=mode;

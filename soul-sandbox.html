@@ -61,7 +61,7 @@ button.being[aria-pressed=true]{background:#c9b6ff}
 const cv=document.getElementById('c'),g=cv.getContext('2d'),panel=document.getElementById('soul'),bar=document.getElementById('bar');
 let R=Math.random;const rnd=(a,b)=>a+R()*(b-a),pick=a=>a[Math.floor(R()*a.length)],cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 var NET={on:false,host:false,client:false,slot:0};function isPl(c){return !!c&&(c===hero||c===NET.me||c.net>0)}
-const W=84000,SY=4800,GY=24000,ZW=1200;let cam={x:560,y:900,z:1},follow=null,links=[],chars=[],objs=[],selected=null,paused=false,time=0,uid=1,fx=[];
+const OW=84000,W=168000,SY=4800,GY=24000,ZW=1200;let cam={x:560,y:900,z:1},follow=null,links=[],chars=[],objs=[],selected=null,paused=false,time=0,uid=1,fx=[];
 
 const viewH=()=>innerHeight-bar.offsetHeight;
 function clampCam(){cam.z=cl(cam.z,.09,2.5);const hw=innerWidth/2/cam.z,hh=viewH()/2/cam.z;cam.x=2*hw>W?W/2:cl(cam.x,hw,W-hw);const low=GY+112/cam.z;cam.y=2*hh>low?low-hh:cl(cam.y,hh,low-hh)}
@@ -152,7 +152,7 @@ function addBeing(species,x,y){if(x==null){const q=spot();x=q.x;y=q.y}if(y==null
 function removeBeing(c){drop(c);release(c);chars=chars.filter(o=>o!==c);if(selected===c)select(null)}
 
 /* ---------- materials: a falling-sand grid the whole world sits in ---------- */
-const CS=10,CW=8400,CH=2400,N_=CW*CH,T=new Uint8Array(N_),L=new Uint8Array(N_),MV=new Uint8Array(N_);
+const CS=10,OCW=8400,CW=16800,CH=2400,N_=CW*CH,T=new Uint8Array(N_),L=new Uint8Array(N_),MV=new Uint8Array(N_);
 /* phases: 1 powder, 2 liquid, 3 gas, 4 solid, 5 energy */
 const DEF=[{name:'Nothing',rgb:[0,0,0,0],ph:0}],M={none:0},CATS={};
 const PH=new Uint8Array(256),DENS=new Float32Array(256),FUEL=new Float32Array(256),BURN=new Uint8Array(256),COND=new Uint8Array(256),BOOM=new Uint8Array(256),HOTP=new Float32Array(256),COLDP=new Float32Array(256),ISHOT=new Uint8Array(256),ISCOLD=new Uint8Array(256),IND=new Uint8Array(256),HAZ=new Uint8Array(256),GLOWS=new Uint8Array(256),VISC=new Float32Array(256),PAIRED=new Uint8Array(256);
@@ -651,13 +651,13 @@ function rescueAct(c,a,dt){const v=a.v;if(!v||v.dead||!chars.includes(v)||!v.bur
   c.face=u;c.walk=0;a.s=(a.s||0)+dt;c.reach={x:v.p.neck.x,y:v.p.neck.y+Math.sin(time*9)*14};if(c.sayT<=0&&a.s<.1)say(c,'Hold on, '+v.name+'!');if(a.s>1.8)saved(c,v)}
 function saved(c,v){{unbury(v);v.limp=0;v.limp=.2;v.air=6;bond(v,c,.5);bond(c,v,.2);feel(c,.15);say(v,c.species==='android'?'You came back for me.':'Thank you, '+c.name+'!');remember(v,c.name+' saved my life');remember(c,'Rescued '+v.name);if(mineOf(v)){v.shaft=mineOf(v);v.shaft.bad=time+40}const t=townOf(c)||townOf(v),r=t&&realmOf(t);log(c.name+' rescued '+v.name+'.',r?r.col:'#8f887d',true);done(c,.2)}}
 /* what lies sealed in the rock */
-function pockets(){for(let a=0;a<PW;a++)ROOF[a]=Math.floor(surf[a*4+1]/(CS*4));AP.fill(0);AVX.fill(0);AVY.fill(0);O2.fill(1);GUST.fill(0);const KINDS=[['natural gas',34],['carbon dioxide',24],['poison gas',12],['hydrogen',9],['steam',8],['helium',5],['sleeping gas',4],['laughing gas',4]],rock=t=>PH[t]===4&&SOLT[t];
+function pockets(){for(let a=0;a<PW;a++)ROOF[a]=Math.floor(surf[a*4+1]/(CS*4));if(!GA){AP.fill(0);AVX.fill(0);AVY.fill(0);O2.fill(1);GUST.fill(0)}const KINDS=[['natural gas',34],['carbon dioxide',24],['poison gas',12],['hydrogen',9],['steam',8],['helium',5],['sleeping gas',4],['laughing gas',4]],rock=t=>PH[t]===4&&SOLT[t];
   const blob=(c,y,rx,ry,f)=>{const p1=R()*9,p2=R()*9;for(let b=-ry;b<=ry;b++)for(let a=-rx;a<=rx;a++){let e=(a*a)/(rx*rx)+(b*b)/(ry*ry);if(e>1)continue;const th=Math.atan2(b,a);e*=1+.55*(1+Math.sin(th*2+p1))*.5+.6*(1+Math.sin(th*5+p2))*.5;if(e<=1)f((y+b)*CW+c+a,e,a,b)}};
-  for(let n=0;n<1500;n++){const c=Math.floor(rnd(480,CW-480)),y=Math.floor(rnd(surf[c]/CS+75,Math.min(HELL-40,surf[c]/CS+75+R()*1500))),rx=4+Math.floor(R()*9),ry=4+Math.floor(R()*4);
+  for(let n=0;n<1500;n++){const c=Math.floor(rnd(GA+480,GB-480)),y=Math.floor(rnd(surf[c]/CS+75,Math.min(HELL-40,surf[c]/CS+75+R()*1500))),rx=4+Math.floor(R()*9),ry=4+Math.floor(R()*4);
     if(n%2){/* loose ground */const t=y<surf[c]/CS+260&&R()<.45?M.sand:M.gravel;blob(c,y,rx,ry,(i,e)=>{if(rock(T[i])&&(T[i]===M.stone||T[i]===M.soil||T[i]===M.sandstone)&&e<.75+R()*.3)T[i]=t});continue}
     let ok=true;blob(c,y,rx+3,ry+3,i=>{if(!rock(T[i]))ok=false});if(!ok)continue;let k=R()*100,t=0;for(const [m,w] of KINDS)if((k-=w)<0){t=M[m];break}const p=2+R()*4+(y-surf[c]/CS)/500;blob(c,y,rx,ry,(i,e)=>{if(e<.86+R()*.14){T[i]=t;const q=airOf(i);O2[q]=0;AP[q]=p}})}
-  for(let n=0;n<26000;n++){const near_=n>8000,c=Math.floor(rnd(480,CW-480)),y=Math.floor(surf[c]/CS+(near_?52+R()*85:80+R()*R()*1500)),rx=3+Math.floor(R()*4),ry=3+Math.floor(R()*2);if(y>HELL-30)continue;let ok=true;for(let b=-ry-3;b<=ry+3&&ok;b+=1)for(let a=-rx-3;a<=rx+3;a+=2)if(!rock(T[(y+b)*CW+c+a])){ok=false;break}if(!ok||R()<.45)continue;let k=R()*100,t=0;for(const [m,w] of KINDS)if((k-=w)<0){t=M[m];break}const p=2+R()*4+(y-surf[c]/CS)/500;blob(c,y,rx,ry,(i,e)=>{if(e<.86+R()*.14){T[i]=t;const q=airOf(i);O2[q]=0;AP[q]=p}})}
-  for(let n=0;n<420;n++){const c=Math.floor(rnd(480,CW-480)),y=Math.floor(rnd(surf[c]/CS+90,HELL-30)),t=n%3?M.limestone:M.sulfur;blob(c,y,5+Math.floor(R()*10),4+Math.floor(R()*6),(i,e)=>{if(T[i]===M.stone&&e<.7+R()*.35)T[i]=t})}}
+  for(let n=0;n<26000;n++){const near_=n>8000,c=Math.floor(rnd(GA+480,GB-480)),y=Math.floor(surf[c]/CS+(near_?52+R()*85:80+R()*R()*1500)),rx=3+Math.floor(R()*4),ry=3+Math.floor(R()*2);if(y>HELL-30)continue;let ok=true;for(let b=-ry-3;b<=ry+3&&ok;b+=1)for(let a=-rx-3;a<=rx+3;a+=2)if(!rock(T[(y+b)*CW+c+a])){ok=false;break}if(!ok||R()<.45)continue;let k=R()*100,t=0;for(const [m,w] of KINDS)if((k-=w)<0){t=M[m];break}const p=2+R()*4+(y-surf[c]/CS)/500;blob(c,y,rx,ry,(i,e)=>{if(e<.86+R()*.14){T[i]=t;const q=airOf(i);O2[q]=0;AP[q]=p}})}
+  for(let n=0;n<420;n++){const c=Math.floor(rnd(GA+480,GB-480)),y=Math.floor(rnd(surf[c]/CS+90,HELL-30)),t=n%3?M.limestone:M.sulfur;blob(c,y,5+Math.floor(R()*10),4+Math.floor(R()*6),(i,e)=>{if(T[i]===M.stone&&e<.7+R()*.35)T[i]=t})}}
 
 /* ---------- building ---------- */
 const end=e=>e.o||(e.c?e.c.p[e.k]:e);
@@ -745,7 +745,7 @@ const tidySeed=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,'-').slice(0
 function seeded(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const lakeAt=x=>{for(const l of lakes)if(x>=l.a&&x<=l.b)return l;return null};
 /* ---------- mountains, valleys, mesas and lakes, each in its own stretch of country ---------- */
-function planLand(midOf){lands=[];const keep=[[0,492],[CW-492,CW],[OX/CS-60,OX/CS+650]];for(const r of regs)if(r.k>1&&r.k<8){const m=midOf(r.k)/CS;keep.push([m-165,m+165])}keep.sort((a,b)=>a[0]-b[0]);
+function planLand(midOf){lands=[];const keep=[[0,492],[OCW-492,OCW],[OX/CS-60,OX/CS+650]];for(const r of regs)if(r.k>1&&r.k<8){const m=midOf(r.k)/CS;keep.push([m-165,m+165])}keep.sort((a,b)=>a[0]-b[0]);
   const slots=[];let p=0;for(const [a,b] of keep){while(a-p>190){const left=a-p,w=left<430?left-10:Math.min(left-10,Math.floor(rnd(250,540)));slots.push({a:Math.floor(p+5),b:Math.floor(p+5+w)});p+=w+rnd(8,30)}p=Math.max(p,b)}
   const kindAt=s=>reg[Math.floor((s.a+s.b)/2)],free=()=>slots.filter(s=>!s.k),NEED={mountain:300,valley:250,lake:180,mesa:240};
   for(const k of['mountain','lake','valley','mountain','lake','valley']){const l=free().filter(s=>s.b-s.a>=NEED[k]&&!(k==='mountain'&&lands.length>9));if(l.length)pick(l).k=k}
@@ -755,11 +755,11 @@ function planLand(midOf){lands=[];const keep=[[0,492],[CW-492,CW],[OX/CS-60,OX/C
 const landUp=(c,n1,n6,ease)=>{const s=lands.find(s=>c>=s.a&&c<=s.b);if(!s||s.k==='lake')return 0;const u=(c-s.a)/(s.b-s.a),e=Math.min(u,1-u)*2,x=c*CS;if(s.k==='mountain'){const pk=(q,w)=>Math.max(0,1-Math.abs(u-q)/(u<q?q:1-q)/w),m=Math.max(pk(s.q,1)**1.12,pk(s.q2,.8)*s.h2);return s.h*m+(n1(x/300,91)-.5)*s.h*.2*Math.min(1,e*2)+(n6(x/85,17)-.5)*70*Math.min(1,e*3)}
   const run=Math.min(.5*(s.b-s.a),s.h*.17),k=ease(Math.min(c-s.a,s.b-c)/run);return s.k==='valley'?-s.h*k+(n1(x/200,44)-.5)*50*k:s.h*k};
 /* nowhere so steep that nobody could walk it, once a mountain or valley is involved */
-function evenOut(){const lim=new Float32Array(CW).fill(2*CS);for(const s of lands)lim.fill(CS,Math.max(0,s.a-60),Math.min(CW,s.b+60));for(let c=1;c<CW;c++)surf[c]=cl(surf[c],surf[c-1]-lim[c],surf[c-1]+lim[c]);for(let c=CW-2;c>=0;c--)surf[c]=cl(surf[c],surf[c+1]-lim[c],surf[c+1]+lim[c])}
+function evenOut(){const lim=new Float32Array(OCW).fill(2*CS);for(const s of lands)lim.fill(CS,Math.max(0,s.a-60),Math.min(OCW,s.b+60));for(let c=1;c<OCW;c++)surf[c]=cl(surf[c],surf[c-1]-lim[c],surf[c-1]+lim[c]);for(let c=OCW-2;c>=0;c--)surf[c]=cl(surf[c],surf[c+1]-lim[c],surf[c+1]+lim[c])}
 /* a lake fills its hollow up to the lower of its two banks */
 function sinkLakes(){lakes=[];const L_=lands.filter(s=>s.k==='lake').map(s=>({c:s.c,w:s.w,h:s.h}));for(const s of lands)if(s.k==='valley'&&s.b-s.a>300&&R()<.6)L_.push({c:Math.floor((s.a+s.b)/2),w:Math.floor(rnd(70,110)),h:rnd(70,120)});
   for(const q of L_){const a=q.c-(q.w>>1),b=a+q.w,lv=Math.max(surf[a],surf[b])+CS;for(let c=a+1;c<b;c++){const u=(c-a)/q.w,e=Math.min(u,1-u)*2;surf[c]=lv+Math.round(q.h*Math.min(1,e*1.7)*(.82+.18*Math.sin(c*.13+a))/CS)*CS}q.lv=lv}
-  evenOut();for(const q of L_){let a=q.c,b=q.c;while(a>492&&surf[a-1]>=q.lv+CS)a--;while(b<CW-492&&surf[b+1]>=q.lv+CS)b++;if(b-a<30||surf[q.c]<q.lv+40)continue;lakes.push({a:a*CS,b:b*CS+CS,y:q.lv,d:Math.max(...surf.slice(a,b+1))-q.lv});zones.push({a:a*CS-60,b:b*CS+70,d:90})}}
+  evenOut();for(const q of L_){let a=q.c,b=q.c;while(a>492&&surf[a-1]>=q.lv+CS)a--;while(b<OCW-492&&surf[b+1]>=q.lv+CS)b++;if(b-a<30||surf[q.c]<q.lv+40)continue;lakes.push({a:a*CS,b:b*CS+CS,y:q.lv,d:Math.max(...surf.slice(a,b+1))-q.lv});zones.push({a:a*CS-60,b:b*CS+70,d:90})}}
 /* ---------- swimming: in deep water people float with their heads out ---------- */
 function footAt(c,x,y){const f=floorAt(x,y,null,true),l=lakeAt(x);if(!l||l.y>=f||c.fl<l.y-60)return f;const s=l.y+66*(c.sz||1);return f>s&&BODY[at_(x,l.y+45)]==='water'?s:f}
 /* ---------- weather on water: it freezes over in the cold, thaws in the warm, and boils away near the underworld ---------- */
@@ -773,9 +773,9 @@ function askWorld(){let inp;showCard('Worlds','Every world grows from a seed. Th
   const at_1=card.querySelector('.acts'),now_=document.createElement('p');now_.append('This world: ');const b=el('b',worldSeed,now_);b.style.userSelect='all';now_.append(' ');const cp=el('button','Copy',now_);cp.onclick=()=>{const ok=()=>{cp.textContent='Copied'},old=()=>{const r=document.createRange();r.selectNodeContents(b);const s=getSelection();s.removeAllRanges();s.addRange(r);try{if(document.execCommand('copy'))ok();else cp.textContent='Press Ctrl+C'}catch{cp.textContent='Press Ctrl+C'}};try{navigator.clipboard.writeText(worldSeed).then(ok,old)}catch{old()}};
   const lb=document.createElement('label');lb.textContent='Seed for a new world';inp=el('input',null,lb);inp.type='text';inp.maxLength=40;inp.placeholder='Any words or numbers';inp.autocomplete='off';inp.spellcheck=false;for(const n of['keydown','keyup'])inp.addEventListener(n,e=>{if(e.key!=='Escape')e.stopPropagation();if(n==='keydown'&&e.key==='Enter')at_1.lastChild.click()});card.insertBefore(now_,at_1);card.insertBefore(lb,at_1);inp.focus()}
 /* ---------- land: regions, hills, caves, lakes, ores, trees ---------- */
-let surf=new Float32Array(CW).fill(SY),trees=[],homes=[],mines=[],zones=[],shafts=[],regs=[],reg=new Uint8Array(CW);
+let GA=0,GB=OCW,surf=new Float32Array(CW).fill(SY),trees=[],homes=[],mines=[],zones=[],shafts=[],regs=[],reg=new Uint8Array(CW);
 const surfaceY=x=>surf[cl(Math.floor(x/CS),0,CW-1)];
-const OX=34800,LX0=4300,LX1=W-4300,SEA=SY/CS+6,HELL=CH-230;
+const OX=34800,LX0=4300,LX1=OW-4300,SEA=SY/CS+6,HELL=CH-230;
 const REG=[
   {n:'The Meadow',h:120,m:0,sky:[190,216,224],hill:[186,205,192],tree:'oak',gap:[90,400],pal:{}},
   {n:'The Western Sea',h:20,m:0,sky:[178,214,232],hill:[150,190,206],tree:'palm',gap:[200,500],pal:{}},
@@ -785,11 +785,15 @@ const REG=[
   {n:'The Snowlands',h:130,m:900,sky:[208,220,232],hill:[222,230,238],tree:'pine',gap:[70,240],pal:{grass:[232,240,246],leaves:[74,116,98],log:[96,72,56],soil:[126,120,124],stone:[128,142,158]}},
   {n:'The Autumn Hills',h:130,m:220,sky:[222,212,200],hill:[204,170,132],tree:'oak',gap:[62,170],pal:{grass:[168,148,70],leaves:[212,120,48],soil:[112,78,52]}},
   {n:'The Strange Land',h:170,m:520,sky:[206,196,226],hill:[176,156,206],tree:'odd',gap:[110,330],pal:{grass:[138,92,186],leaves:[190,104,186],log:[84,66,110],soil:[84,64,104],stone:[106,98,134]}},
-  {n:'The Eastern Sea',h:20,m:0,sky:[178,214,232],hill:[150,190,206],tree:'palm',gap:[200,500],pal:{}}];
+  {n:'The Eastern Sea',h:20,m:0,sky:[178,214,232],hill:[150,190,206],tree:'palm',gap:[200,500],pal:{}},
+  {n:'Palm Isle',h:20,m:0,sky:[176,220,234],hill:[150,198,206],tree:'palm',gap:[70,210],pal:{grass:[112,176,84],soil:[176,146,98]}},
+  {n:'Fire Island',h:20,m:0,sky:[214,196,188],hill:[150,128,132],tree:'palm',gap:[260,700],pal:{grass:[104,112,72],soil:[72,60,58],stone:[88,80,84],gravel:[78,70,72]}},
+  {n:'The Frozen Isle',h:20,m:0,sky:[206,222,234],hill:[214,226,236],tree:'pine',gap:[90,260],pal:{grass:[232,240,246],leaves:[74,116,98],log:[96,72,56],soil:[126,120,124],stone:[128,142,158]}},
+  {n:'The Lost Island',h:20,m:0,sky:[186,220,200],hill:[122,172,138],tree:'jungle',gap:[60,150],pal:{grass:[62,150,58],leaves:[48,138,62],log:[104,78,48],soil:[84,72,50],stone:[104,122,104]}}];
 const PAL=REG.map(r=>RGB.map((q,i)=>r.pal[DEF[i].name.toLowerCase()]||q));
 function noise(){const s=Math.floor(R()*2**31),h=(a,b)=>{let v=Math.imul(a,374761393)^Math.imul(b,668265263)^s;v=Math.imul(v^v>>>13,1274126177);return((v^v>>>16)>>>0)/4294967296},sm=t=>t*t*(3-2*t);return(x,y)=>{const a=Math.floor(x),b=Math.floor(y),u=sm(x-a),v=sm(y-b);return(h(a,b)*(1-u)+h(a+1,b)*u)*(1-v)+(h(a,b+1)*(1-u)+h(a+1,b+1)*u)*v}}
 const STG=10;
-function growTree(t,s=1){const r=Math.floor(floorAt(t.x,surfaceY(t.x)-160)/CS),x=Math.floor(t.x/CS);if(r>=CH||!SOLID(T[r*CW+x])||r>surfaceY(t.x)/CS+6)return false;t.r=r;const c=cl(x,0,CW-1);t.kind=(c<520||c>CW-520)?'palm':REG[reg[c]].tree;t.H={jungle:52,pine:42,palm:30,cactus:18,odd:30}[t.kind]||34;t.H=Math.round((t.H+R()*(t.kind==='jungle'?26:14))*.8);t.z=1;t.s=s;t.h=0;t.wait=0;t.gt=rnd(5,10);shapeTree(t);return true}
+function growTree(t,s=1){const r=Math.floor(floorAt(t.x,surfaceY(t.x)-160)/CS),x=Math.floor(t.x/CS);if(r>=CH||!SOLID(T[r*CW+x])||r>surfaceY(t.x)/CS+6)return false;t.r=r;const c=cl(x,0,CW-1);t.kind=(c<520||c>OCW-520&&c<OCW)?'palm':REG[reg[c]].tree;t.H={jungle:52,pine:42,palm:30,cactus:18,odd:30}[t.kind]||34;t.H=Math.round((t.H+R()*(t.kind==='jungle'?26:14))*.8);t.z=1;t.s=s;t.h=0;t.wait=0;t.gt=rnd(5,10);shapeTree(t);return true}
 function shapeTree(t){const r=t.r,x=Math.floor(t.x/CS),k=t.s/STG,K=t.kind,w=t.s>3&&K!=='cactus'&&K!=='palm'?t.H>=34&&t.s>7&&K!=='pine'?2:1:0;fell(t);const h=t.h=Math.max(4,Math.round(t.H*k));t.k=k;
   const ownW=t.W=new Set(),wood=(X,Y)=>{if(!(X>0&&X<CW&&Y>0&&Y<r))return;const i=Y*CW+X;if(T[i]===M.log)ownW.add(i);else if(T[i]===0||T[i]===M.leaves){ownW.add(i);put(i,M.log)}};
   for(let y=1;y<=h;y++)for(let a=-w;a<=w;a++)wood(x+a,r-y);
@@ -815,14 +819,14 @@ const LAIRS_={
   quiet:{d:[3000,7600],w:1.8,foes:['stalker','stalker']},ember:{d:[6900,9300],w:3.2,foes:['daemon','imp','imp','imp','golem']}
 };
 for(const k in LAIRS_)LAIRS_[k].d=LAIRS_[k].d.map(v=>v*2);
-function carveDens(){dens=[];const open=(x,y)=>x>2&&x<CW-2&&y<CH-6&&!T[y*CW+x],ok=t=>PH[t]===4&&SOLT[t]||PH[t]===1;
-  for(let n=0;n<3000&&dens.length<64;n++){const c=Math.floor(rnd(560,CW-560)),y=Math.floor(rnd(surf[c]/CS+110,HELL-50)),dp=y*CS-surf[c],l=Object.keys(LAIRS_).filter(k=>dp>LAIRS_[k].d[0]&&dp<LAIRS_[k].d[1]&&dens.filter(q=>q.k===k).length<(k==='crypt'?13:11));if(!l.length||dens.some(q=>Math.abs(q.x-c*CS)<1500&&Math.abs(q.y-y*CS)<900)||Math.abs(c*CS-OX-900)<1500&&dp<2000)continue;let z=0;const tot=l.reduce((s,k)=>s+LAIRS_[k].w,0),p=R()*tot,k=l.find(k=>(z+=LAIRS_[k].w)>=p),square=k==='crypt'||k==='oldmine',rx=Math.floor(k==='ember'?rnd(44,60):rnd(26,44)),ry=Math.floor(k==='ember'?rnd(24,30):square?rnd(12,14):rnd(14,20)),fl=y+Math.floor(ry*.6),ph=R()*9;
+function carveDens(){dens=[];const open=(x,y)=>x>2&&x<GB-2&&y<CH-6&&!T[y*CW+x],ok=t=>PH[t]===4&&SOLT[t]||PH[t]===1;
+  for(let n=0;n<3000&&dens.length<64;n++){const c=Math.floor(rnd(GA+560,GB-560)),y=Math.floor(rnd(surf[c]/CS+110,HELL-50)),dp=y*CS-surf[c],l=Object.keys(LAIRS_).filter(k=>dp>LAIRS_[k].d[0]&&dp<LAIRS_[k].d[1]&&dens.filter(q=>q.k===k).length<(k==='crypt'?13:11));if(!l.length||dens.some(q=>Math.abs(q.x-c*CS)<1500&&Math.abs(q.y-y*CS)<900)||Math.abs(c*CS-OX-900)<1500&&dp<2000)continue;let z=0;const tot=l.reduce((s,k)=>s+LAIRS_[k].w,0),p=R()*tot,k=l.find(k=>(z+=LAIRS_[k].w)>=p),square=k==='crypt'||k==='oldmine',rx=Math.floor(k==='ember'?rnd(44,60):rnd(26,44)),ry=Math.floor(k==='ember'?rnd(24,30):square?rnd(12,14):rnd(14,20)),fl=y+Math.floor(ry*.6),ph=R()*9;
     let wet=0,air=0,all=0;for(let b=-ry-3;b<=ry;b+=3)for(let a=-rx-3;a<=rx+3;a+=4){const t=T[(y+b)*CW+c+a];all++;if(PH[t]===2)wet++;if(!t)air++}if(wet||air>all*.3)continue;
     const wall=k==='crypt'?M.brick:k==='ember'?M.obsidian:0;
     for(let b=-ry-4;b<=ry+4;b++)for(let a=-rx-5;a<=rx+5;a++){const X=c+a,Y=y+b,i=Y*CW+X;let e;if(square)e=Math.max(Math.abs(a)/rx,b<0?-b/ry:0)+(k==='oldmine'?Math.sin(a*.21+ph)*.05:0);else{const th=Math.atan2(b*rx/ry,a);e=Math.sqrt(a*a/(rx*rx)+b*b/(ry*ry))*(1+.1*Math.sin(th*3+ph)+.07*Math.sin(th*7-ph))}
       if(e<1&&Y<fl)T[i]=0;else if(e<1.08+4/rx&&(wall||Y>=fl)&&Y<fl+4&&(wall||!T[i]||PH[T[i]]===1))T[i]=wall||(k==='pit'?M.stone:k==='oldmine'?M.soil:T[i]||M.stone)}
     /* two ways in, wandering off until they meet a cave */
-    for(const u of[-1,1]){let x=c+u*(rx-4),Y=fl-8,v=0;for(let s=0;s<230;s++){x+=u;v=cl(v+rnd(-.14,.14),-.7,.7);Y+=v;const X=Math.round(x),yy=Math.round(Y);if(X<500||X>CW-500||yy*CS<surf[X]+420||yy>HELL-30){break}if(s>34&&open(X+u*12,yy)&&open(X+u*12,yy-10))break;const q=8+Math.round(Math.sin(s*.13+ph)*1.2);for(let b=-q;b<8;b++){const i=(yy+b)*CW+X;if(ok(T[i]))T[i]=0}}}
+    for(const u of[-1,1]){let x=c+u*(rx-4),Y=fl-8,v=0;for(let s=0;s<230;s++){x+=u;v=cl(v+rnd(-.14,.14),-.7,.7);Y+=v;const X=Math.round(x),yy=Math.round(Y);if(X<GA+500||X>GB-500||yy*CS<surf[X]+420||yy>HELL-30){break}if(s>34&&open(X+u*12,yy)&&open(X+u*12,yy-10))break;const q=8+Math.round(Math.sin(s*.13+ph)*1.2);for(let b=-q;b<8;b++){const i=(yy+b)*CW+X;if(ok(T[i]))T[i]=0}}}
     if(k==='pit')for(let a=-Math.floor(rx*.5);a<=rx*.5;a++){const h=Math.floor(7*(1-Math.pow(a/(rx*.5),2)));for(let b=0;b<h;b++)T[(fl+b)*CW+c+a]=M.slime;for(let b=h;b<h+2;b++)T[(fl+b)*CW+c+a]=M.stone}
     if(k==='crypt')for(let a=-rx+9;a<=rx-9;a+=11){for(let b=0;b<ry+Math.floor(ry*.6);b++)if(b<4||b>ry*1.6-5||R()>.12)for(let j=0;j<2;j++)T[(y-ry+b)*CW+c+a+j]=b>ry*1.05?0:M.brick}
     if(k==='oldmine'){for(let a=-rx+7;a<rx;a+=12)for(let b=1;b<3;b++)for(let j=0;j<2;j++)T[(y-ry+b)*CW+c+a+j]=M.log;for(let a=-rx;a<=rx;a++)if(R()>.18)T[(y-ry)*CW+c+a]=M.log}
@@ -832,7 +836,7 @@ function carveDens(){dens=[];const open=(x,y)=>x>2&&x<CW-2&&y<CH-6&&!T[y*CW+x],o
 function fillDens(){for(const q of dens){for(const k of LAIRS_[q.k].foes){if(R()<.15)continue;const K=FOES[k];addFoe(k,q.x+rnd(-.6,.6)*q.w,K.dig?q.y+90:K.fly?q.y-q.h*.8:q.y-1)}if(q.k==='pit'&&q.dp>4600&&R()<.3)addFoe('dissolver',q.x+q.w*.6,q.y-1);if(q.k==='crypt'&&q.dp>9200)addFoe('king',q.x,q.y-1)}}
 function denLoot(){for(const q of dens)for(const t of({nest:['potion'],pit:['crystal'],grubs:[],oldmine:['crate','medicine'],crypt:['crystal',pick(['sword','spellbook','crown','mace','scythe','chain hood'])],quiet:['potion'],ember:['crystal','crystal',pick(['staff','armour'])]})[q.k])addThing(t,q.x+rnd(-.6,.6)*q.w,q.y-40)}
 /* stone teeth in the limestone caverns */
-function drips(){for(let n=0;n<60000;n++){const c=Math.floor(rnd(500,CW-500)),y=Math.floor(rnd(surf[c]/CS+80,HELL-40)),i=y*CW+c;if(T[i]!==M.limestone&&T[i]!==M['crystal ore'])continue;const dn=T[i+CW]===0,up=T[i-CW]===0;if(!dn&&!up)continue;const s=dn?1:-1;let gap=1;while(gap<60&&T[i+s*gap*CW]===0)gap++;if(gap<16)continue;const h=Math.floor(Math.min(gap*.36,rnd(3,17))),w=1+Math.floor(h/6);for(let b=1;b<=h;b++){const q=Math.round(w*(1-b/h));for(let a=-q;a<=q;a++)if(T[i+s*b*CW+a]===0)T[i+s*b*CW+a]=T[i]}}}
+function drips(){for(let n=0;n<60000;n++){const c=Math.floor(rnd(GA+500,GB-500)),y=Math.floor(rnd(surf[c]/CS+80,HELL-40)),i=y*CW+c;if(T[i]!==M.limestone&&T[i]!==M['crystal ore'])continue;const dn=T[i+CW]===0,up=T[i-CW]===0;if(!dn&&!up)continue;const s=dn?1:-1;let gap=1;while(gap<60&&T[i+s*gap*CW]===0)gap++;if(gap<16)continue;const h=Math.floor(Math.min(gap*.36,rnd(3,17))),w=1+Math.floor(h/6);for(let b=1;b<=h;b++){const q=Math.round(w*(1-b/h));for(let a=-q;a<=q;a++)if(T[i+s*b*CW+a]===0)T[i+s*b*CW+a]=T[i]}}}
 const inZone=(x,e=0)=>zones.some(z=>x>z.a-e&&x<z.b+e);
 /* four layers, each with its own kind of cave: winding burrows, wide limestone halls, deep cracks, then burnt rock */
 function rockAt(q,O){return q<.23?M.stone:q<.47?M.limestone:q<.8?M.stone:O}
@@ -848,16 +852,16 @@ function landscape(){
   {let c=0;for(const [k,n] of[[1,470],...left,[0,1600],...right,[8,470]]){regs.push({k,a:c,b:c+n});reg.fill(k,c,c+n);c+=n}}
   const midOf=k=>{const r=regs.find(r=>r.k===k);return Math.round((r.a+r.b)/2)*CS},strange=midOf(7);
   /* outline of the land */
-  const blur=f=>{const s=new Float64Array(CW+1);for(let c=0;c<CW;c++)s[c+1]=s[c]+REG[reg[c]][f];return c=>{const a=Math.max(0,c-130),b=Math.min(CW,c+130);return(s[b]-s[a])/(b-a)}},hh=blur('h'),mm=blur('m'),flat=(x,a,b,e=140)=>cl(Math.min(x-a,b-x)/-e),ease=t=>{t=cl(t);return t*t*(3-2*t)};
+  const blur=f=>{const s=new Float64Array(OCW+1);for(let c=0;c<OCW;c++)s[c+1]=s[c]+REG[reg[c]][f];return c=>{const a=Math.max(0,c-130),b=Math.min(OCW,c+130);return(s[b]-s[a])/(b-a)}},hh=blur('h'),mm=blur('m'),flat=(x,a,b,e=140)=>cl(Math.min(x-a,b-x)/-e),ease=t=>{t=cl(t);return t*t*(3-2*t)};
   planLand(midOf);
-  for(let c=0;c<CW;c++){const x=c*CS,wild=1.45,e=Math.min(c,CW-1-c);let up=((n1(x/430,3)-.35)*hh(c)+Math.pow(n6(x/2400,7),1.4)*mm(c)+(n6(x/700,31)-.5)*mm(c)*.16)*wild*ease((e-430)/160);
+  for(let c=0;c<OCW;c++){const x=c*CS,wild=1.45,e=Math.min(c,OCW-1-c);let up=((n1(x/430,3)-.35)*hh(c)+Math.pow(n6(x/2400,7),1.4)*mm(c)+(n6(x/700,31)-.5)*mm(c)*.16)*wild*ease((e-430)/160);
     if(e<440)up=-ease((440-e)/330)*620-ease((60-e)/60)*60+18*ease((e-380)/60);up=Math.min(3300,up+landUp(c,n1,n6,ease));surf[c]=Math.round((SY-up)/CS)*CS}
-  evenOut();sinkLakes();const wetTop=new Int32Array(CW),rocky=new Uint8Array(CW);for(const l of lakes)for(let c=l.a/CS;c<l.b/CS;c++)wetTop[c]=l.y/CS;for(const m of lands)if(m.k==='mountain')rocky.fill(1,m.a,m.b);
+  evenOut();sinkLakes();const wetTop=new Int32Array(OCW),rocky=new Uint8Array(OCW);for(const l of lakes)for(let c=l.a/CS;c<l.b/CS;c++)wetTop[c]=l.y/CS;for(const m of lands)if(m.k==='mountain')rocky.fill(1,m.a,m.b);
   /* fields are worked out every fourth block and blended, so a huge world stays quick to make */
-  const GH=Math.ceil(CH/4)+2,GW_=Math.ceil(CW/4)+2,F=[0,1,2,3,4,5,6,7].map(()=>new Float32Array(GW_*GH)),r0=Math.floor((SY/CS-360)/4);
+  const GH=Math.ceil(CH/4)+2,GW_=Math.ceil(OCW/4)+2,F=[0,1,2,3,4,5,6,7].map(()=>new Float32Array(GW_*GH)),r0=Math.floor((SY/CS-360)/4);
   for(let a=0;a<GW_;a++)for(let b=r0;b<GH;b++){const x=a*20,y=b*20,i=a*GH+b;const wx=x+(n3(x/300,y/300+5)-.5)*260,wy=y+(n4(x/260,y/260+77)-.5)*190;F[0][i]=n5(wx/430,wy/235);F[1][i]=n1(wx/240,wy/150+40);F[2][i]=n6(wx/950,wy/430+9);F[5][i]=n2(x/1300+3,y/800);F[6][i]=n5(wx/190+99,wy/950);F[7][i]=n3(wx/900,wy/215+50);F[3][i]=n3(x/46,y/46);F[4][i]=n4(x/38+9,y/38)}
   const V=F.map(()=>new Float32Array(GH)),O=M.obsidian,ORE={copper:M['copper ore'],silver:M['silver ore'],star:M['starmetal ore'],iron:M['iron ore'],gold:M['gold ore'],cry:M['crystal ore']};
-  for(let c=0;c<CW;c++){const x=c*CS,s0=surf[c]/CS,deep=22+n2(x/160,1)*16,k=reg[c],sea=k===1||k===8,mouth=24+n4(x/70,50)*22,top=c<470||c>CW-470||k===2?M.sand:k===5?M['packed snow']:M.grass,body=k===2||c<470||c>CW-470?M.sandstone:M.soil,cx=c>>2,fx=(c&3)/4,dd=k===2?deep*4:deep;
+  for(let c=0;c<OCW;c++){const x=c*CS,s0=surf[c]/CS,deep=22+n2(x/160,1)*16,k=reg[c],sea=k===1||k===8,mouth=24+n4(x/70,50)*22,top=c<470||c>OCW-470||k===2?M.sand:k===5?M['packed snow']:M.grass,body=k===2||c<470||c>OCW-470?M.sandstone:M.soil,cx=c>>2,fx=(c&3)/4,dd=k===2?deep*4:deep;
     for(let f=0;f<8;f++){const G=F[f],v=V[f],p=cx*GH;for(let b=r0;b<GH;b++)v[b]=G[p+b]*(1-fx)+G[p+GH+b]*fx}
     const roof=HELL+Math.floor(n2(x/210,70)*46+n3(x/60,4)*10),bed=CH-22-Math.floor(Math.max(0,n4(x/330,90)-.42)*190+n3(x/50,8)*8);
     if(sea)for(let y=SEA;y<s0;y++)T[y*CW+c]=M['salt water'];
@@ -871,12 +875,12 @@ function landscape(){
         if(d>=deep){const o=at(3),q=at(4);if(o>.865)t=d<330?(q>.5?ORE.copper:ORE.iron):d<700?(q>.5?ORE.silver:ORE.iron):d<1000?(q>.5?ORE.gold:ORE.silver):d<1250?(q>.5?ORE.gold:ORE.iron):q>.5?ORE.star:ORE.gold;else if(q>.875)t=d>110?ORE.cry:M.coal;else if(q<.14&&t===M.stone)t=body;else if(d>700&&o<.1)t=M.titanium}}
       if(t)T[y*CW+c]=t}}
   /* lakes sit in real hollows: fill a cave from its floor, or leave it if it is too wide */
-  const st=new Int32Array(9000);for(let n=0;n<1500;n++){const c=Math.floor(rnd(480,CW-480));let y=Math.floor(rnd(surf[c]/CS+50,HELL-40));if(T[y*CW+c])continue;while(!T[(y+1)*CW+c])y++;const lv=y-Math.floor(rnd(3,13)),dp=(y-surf[c]/CS)/(HELL-surf[c]/CS),k=reg[c];
-    const t=dp>.76?(R()<.8?M.lava:M.oil):dp>.6&&R()<.25?M.lava:k===4&&R()<.35?M.honey:k===2&&R()<.5?M.oil:k===7&&R()<.5?M.slime:M.water;let p=0,m=0,ok=true;const s=[y*CW+c];T[s[0]]=t;while(p<s.length){const i=s[p++];if(s.length>4200){ok=false;break}for(const j of[i-1,i+1,i+CW,i-CW])if(!T[j]&&j>=lv*CW&&j%CW>1&&j%CW<CW-2){T[j]=t;s.push(j)}else if(T[j]!==t&&PH[T[j]]===2){ok=false}}if(!ok)for(const i of s)T[i]=0}
+  const st=new Int32Array(9000);for(let n=0;n<1500;n++){const c=Math.floor(rnd(480,OCW-480));let y=Math.floor(rnd(surf[c]/CS+50,HELL-40));if(T[y*CW+c])continue;while(!T[(y+1)*CW+c])y++;const lv=y-Math.floor(rnd(3,13)),dp=(y-surf[c]/CS)/(HELL-surf[c]/CS),k=reg[c];
+    const t=dp>.76?(R()<.8?M.lava:M.oil):dp>.6&&R()<.25?M.lava:k===4&&R()<.35?M.honey:k===2&&R()<.5?M.oil:k===7&&R()<.5?M.slime:M.water;let p=0,m=0,ok=true;const s=[y*CW+c];T[s[0]]=t;while(p<s.length){const i=s[p++];if(s.length>4200){ok=false;break}for(const j of[i-1,i+1,i+CW,i-CW])if(!T[j]&&j>=lv*CW&&j%CW>1&&j%CW<OCW-2){T[j]=t;s.push(j)}else if(T[j]!==t&&PH[T[j]]===2){ok=false}}if(!ok)for(const i of s)T[i]=0}
   drips();carveDens();
   /* ways down into the caves */
   const side=k=>{const r=regs.find(r=>r.k===k);return Math.round(rnd(r.a+140,r.b-140))*CS};shafts=[];
-  for(const [sx,dir] of shafts){let x=sx,y=surfaceY(sx);for(let k=0;k<62;k++){for(let b=-26;b<=0;b++)for(let a=0;a<5;a++){const X=Math.floor(x/CS)+a,Y=Math.floor(y/CS)+b+1;if(X>0&&X<CW&&Y<CH-5&&Y>=surf[X]/CS)T[Y*CW+X]=Y===surf[X]/CS?M.platform:0}x+=dir*16;y+=8}}
+  for(const [sx,dir] of shafts){let x=sx,y=surfaceY(sx);for(let k=0;k<62;k++){for(let b=-26;b<=0;b++)for(let a=0;a<5;a++){const X=Math.floor(x/CS)+a,Y=Math.floor(y/CS)+b+1;if(X>0&&X<OCW&&Y<CH-5&&Y>=surf[X]/CS)T[Y*CW+X]=Y===surf[X]/CS?M.platform:0}x+=dir*16;y+=8}}
   /* ponds and craters */
   const base=x=>Math.floor(surfaceY(x)/CS);
   const pond=c0=>{const cz=c0+39,lo=Math.max(...Array.from({length:40},(_,k)=>base((c0+k)*CS)));for(let c=c0;c<=cz;c++){const e=Math.min(c-c0,cz-c),dep=Math.min(6,Math.floor(e/2)+1);for(let y=Math.min(base(c*CS),lo)-1;y<lo+dep+3;y++){const i=y*CW+c;T[i]=y<lo+1?0:y<lo+dep?M.water:reg[c]===0?M.sand:M.sandstone}surf[c]=(lo+dep)*CS}
@@ -886,7 +890,7 @@ function landscape(){
     for(let x=3820;x<4380;x+=CS)for(let k=0;k<16;k++)T[(base(x+o)+k)*CW+(x+o)/CS]=M.stone;
     above(M.stone,3860,4340,x=>Math.min(100,Math.floor((x-3860)/12)*8,Math.floor((4335-x)/12)*8));
     for(let x=4010;x<4185;x+=CS)for(let k=-14;k<=20;k++){const i=(base(x+o)-k)*CW+(x+o)/CS;T[i]=k<-10||k>=19?M.stone:k<=13?M.lava:0}zones.push({a:o+3800,b:o+4390,d:85})};
-  for(const r of regs){const G=REG[r.k];for(let x=Math.max(r.a*CS,3900)+rnd(20,90);x<Math.min(r.b*CS,W-3900)-20;x+=rnd(...G.gap)){if(inZone(x,20)||(r.k===1||r.k===8)&&surfaceY(x)/CS>=SEA)continue;{const q=at_(x,surfaceY(x)+4);if((q===M.stone||q===M['packed snow']&&(r.k!==5||SY-surfaceY(x)>1250))&&R()<.92)continue}const t={x,r:0,h:0,wait:0};if(growTree(t,R()<.6?STG:2+Math.floor(R()*7)))trees.push(t)}}
+  for(const r of regs){const G=REG[r.k];for(let x=Math.max(r.a*CS,3900)+rnd(20,90);x<Math.min(r.b*CS,OW-3900)-20;x+=rnd(...G.gap)){if(inZone(x,20)||(r.k===1||r.k===8)&&surfaceY(x)/CS>=SEA)continue;{const q=at_(x,surfaceY(x)+4);if((q===M.stone||q===M['packed snow']&&(r.k!==5||SY-surfaceY(x)>1250))&&R()<.92)continue}const t={x,r:0,h:0,wait:0};if(growTree(t,R()<.6?STG:2+Math.floor(R()*7)))trees.push(t)}}
   pockets();lairs();AW.fill(0);mapC=null;
 }
 /* ---------- homes ---------- */
@@ -1182,7 +1186,7 @@ function think(c){
   if(!alive(c))return thinkDead(c);
   if(c.trek&&c.fl<surfaceY(c.x)+70){if(++c.trek.fails>40)c.trek=null;else return start(c,'trek')}if(young(c))return kidThink(c);
   const T=c.trait,N=c.need,opt=[],add=(s,...a)=>opt.push([s*rnd(.6,1.3),a]);
-  add(.5+.25*T.curious,'wander',null,{x:cl(c.x+rnd(-1,1)*(500+500*T.curious),LX0+40,LX1-40)});add(.14,'ponder');if(c.x<LX0-30||c.x>LX1+30)add(5,'wander',null,{x:c.x<W/2?LX0+120:LX1-120});
+  add(.5+.25*T.curious,'wander',null,{x:cl(c.x+rnd(-1,1)*(500+500*T.curious),LX0+40,LX1-40)});add(.14,'ponder');if(c.x<LX0-30||c.x>LX1+30)add(5,'wander',null,{x:c.x<OW/2?LX0+120:LX1-120});
   const food=near(c,freeObj(c,o=>o.type==='apple'));
   if(food&&EATS(c)&&N.food<.7)add(1.5*(1-N.food)+.3,'eat',food);
   const bat=near(c,freeObj(c,o=>o.type==='battery'));
@@ -1705,12 +1709,12 @@ function critter(o){
   const B=BEAST[o.type],dt=1/60;if(o.size<1)o.size=Math.min(1,o.size+dt/110);o.r=B.r*o.size;o.a=0;
   if(drag&&drag.o===o){o.st='idle';o.tm=1;o.scare=0;o.perch=null;return}
   const here=at_(o.x,o.y);if(HOT_(here)||HOT_(at_(o.x,o.y+o.r+3))||BODY[here]==='acid'){o.hurt=(o.hurt||0)+dt;o.scare=2;if(o.hurt>.7)return perish(o,'burned')}else o.hurt=0;
-  const wet=BODY[here]==='water'||o.type!=='fish'&&o.type!=='bird'&&!o.ground&&BODY[at_(o.x,o.y+o.r*.7)]==='water',own=ownerOf(o),dark=night()>.6;o.scare=Math.max(0,o.scare-dt);o.tm-=dt;o.look=(o.look||0)-dt;
+  const wet=BODY[here]==='water'||o.type!=='fish'&&o.type!=='bird'&&!o.ground&&BODY[at_(o.x,o.y+o.r*.7)]==='water',own=o.stay!=null?null:ownerOf(o),dark=night()>.6;o.scare=Math.max(0,o.scare-dt);o.tm-=dt;o.look=(o.look||0)-dt;
   if(o.type==='fish'){
     if(!wet){o.dry+=dt;if(o.ground&&R()<.05){o.vy=-4-R()*2;const w=nearWater(o.x);o.vx=w&&Math.abs(w[0]-o.x)<260?Math.sign(w[0]-o.x)*(4+R()*3):rnd(-2,2)}if(o.dry>14)perish(o,'out of water');return}
     if(o.dry>.3)splash(o.x,o.y,'#8fc4dd',8);o.dry=0;{const W_=(a,b)=>BODY[at_(o.x+a,o.y+b)]==='water',ok=u=>W_(u*16,0)&&(W_(u*26,14)||W_(u*26,-14)&&W_(u*26,6));if(!ok(o.dir)&&ok(-o.dir)||R()<.003)o.dir*=-1}if(o.look<0){o.look=rnd(1,3);o.dive=rnd(-.5,.5)}
     let dv=o.dive||0;if(BODY[at_(o.x,o.y-14)]!=='water')dv=.5;if(BODY[at_(o.x,o.y+14)]!=='water')dv=dv===.5?0:-.4;o.vx=o.dir*(.5+.5*Math.abs(Math.sin(time+o.ph)));o.vy=.3+dv;o.ph+=.15;return}
-  if(o.look<=0){o.look=.35;let bad=null,bd=1e9;for(const c of chars){if(c.dead||c.arr>0)continue;const d=Math.hypot(c.x-o.x,c.fl-o.y),far=c.species==='zombie'?230:o.owner||o.claim===c?0:(B.shy||0)*(c.trait.kind>.7?.6:1)*(c.walk>2?1.5:1);if(d<far&&d<bd){bd=d;bad=c}}
+  if(o.look<=0){o.look=.35;let bad=null,bd=1e9;for(const c of chars){if(c.dead||c.arr>0)continue;const d=Math.hypot(c.x-o.x,c.fl-o.y),far=c.species==='zombie'?230:o.owner||o.claim===c||calm_(o,c)?0:(B.shy||0)*(c.trait.kind>.7?.6:1)*(c.walk>2?1.5:1);if(d<far&&d<bd){bd=d;bad=c}}
     if(['rabbit','bird'].includes(o.type))for(const f of objs)if(f.type==='fox'&&!f.owner&&Math.hypot(f.x-o.x,f.y-o.y)<170)bad=f;if(bad){o.scare=1.4;o.sx=bad.x}}
   if(o.type==='bird'){
     if(o.st==='perch'||o.st==='peck'){if(o.scare>0||o.tm<0&&R()<.02||o.st==='perch'&&o.tree&&!logs(o.tree)){o.st='fly';const flee=o.scare>0,q=dark||R()<.65;
@@ -1724,6 +1728,7 @@ function critter(o){
   const petting=o.claim&&o.claim.act&&o.claim.act.type==='pet';let go_=0,sp=1;
   if(wet&&!petting){go_=o.bank;sp=1.15;o.st='walk';if(R()<.03)splash(o.x-o.dir*o.r,o.y+o.r*.4,'#8fc4dd',1)}
   else if(o.scare>0&&!petting){go_=Math.sign(o.x-o.sx)||1;sp=1.7;o.st='run'}
+  else if(o.goal!=null&&!petting){const d=o.goal-o.x;if(Math.abs(d)>(o.goalN||30)){go_=Math.sign(d);sp=o.goalV||1;o.st='follow'}else{o.st='idle';o.dir=Math.sign(d)||o.dir}}
   else if(petting){o.st='idle';o.dir=Math.sign(o.claim.x-o.x)||1}
   else if(own&&own.dead){const d=own.p.hip.x-o.x;if(Math.abs(d)>34)go_=Math.sign(d);else{o.st='sad';o.grief=(o.grief||0)+dt;if(o.grief>50){o.owner=null;o.grief=0}}}
   else if(own&&Math.abs(own.x-o.x)>95+o.id%4*18&&Math.abs(own.x-o.x)<1800&&Math.abs(own.fl-o.y)<260){go_=Math.sign(own.x-o.x);sp=Math.abs(own.x-o.x)>260?1.6:1.1;o.st='follow'}
@@ -1734,7 +1739,7 @@ function critter(o){
     const pool=!wet&&!own&&[0,10,25].some(d=>BODY[at_(ax+u*12,o.y+o.r+d)]==='water');
     if(hz||drop||pool||o.x<o.r+6&&u<0||o.x>W-o.r-6&&u>0){if(o.st==='walk')o.dir=-u;o.scare=Math.min(o.scare,.2);if(!o.scare)o.tm=Math.min(o.tm,.4)}
     else{const v=B.v*sp*(.6+.4*o.size);if(wall||B.hop){o.vy=wall?-7.4:-2.4-sp*.5;if(wall)o.leap=u}o.vx=u*v*Math.abs(go_)*(B.hop?1.6:1);o.ph+=v*.13}}
-  if(R()<.00022&&o.size>=1&&!dark){const m=objs.find(q=>q!==o&&q.type===o.type&&q.size>=1&&Math.abs(q.x-o.x)<150);if(m&&beasts().length<130&&objs.filter(q=>q.type===o.type&&Math.abs(q.x-o.x)<2500).length<7){const b=addThing(o.type,(o.x+m.x)/2,o.y-4);hatch(b,1);fx.push({x:b.x,y:b.y-20,vx:0,vy:-.6,t:1,text:'♥',col:'#d8607a',float:1})}}
+  if(R()<.00022&&o.size>=1&&!dark){const m=objs.find(q=>q!==o&&q.type===o.type&&q.size>=1&&Math.abs(q.x-o.x)<150);if(m&&beasts().filter(q=>q.x<OW).length<130&&objs.filter(q=>q.type===o.type&&Math.abs(q.x-o.x)<2500).length<7){const b=addThing(o.type,(o.x+m.x)/2,o.y-4);hatch(b,1);fx.push({x:b.x,y:b.y-20,vx:0,vy:-.6,t:1,text:'♥',col:'#d8607a',float:1})}}
 }
 function drawBeast(o){chrBeast(o)}
 const own_sit=o=>!!o.owner&&o.st==='idle';
@@ -1893,9 +1898,9 @@ function skyEvent(t,k){const r=realmOf(t);if(k<.4){const q=t.x+(R()<.5?-1:1)*rnd
 /* ---------- where they live ---------- */
 function pickFoe(dp){const l=Object.keys(FOES).filter(k=>FOES[k].w&&dp>=FOES[k].d[0]&&dp<=FOES[k].d[1]);let s=0;const w=l.map(k=>s+=FOES[k].w*(1+(FOES[k].d[0])/3000)),q=R()*s;return l[w.findIndex(v=>v>=q)]}
 for(const k in FOES)if(FOES[k].d)FOES[k].d=FOES[k].d.map(v=>v*2);
-function lair(far){for(let n=0;n<60;n++){const x=Math.floor(rnd(480,CW-480));let y=Math.floor(rnd(surf[x]/CS+75,CH-45));const dp=(y*CS-surf[x]),k=pickFoe(dp);if(!k)continue;const K=FOES[k],X=x*CS;if(Math.abs(X-OX-900)<1500&&dp<1100)continue;if(far&&(chars.some(c=>Math.hypot(c.x-X,c.fl-y*CS)<900)||Math.hypot(cam.x-X,cam.y-y*CS)<1300))continue;
+function lair(far){for(let n=0;n<60;n++){const x=Math.floor(rnd(far?480:GA+480,far?CW-480:GB-480));let y=Math.floor(rnd(surf[x]/CS+75,CH-45));const dp=(y*CS-surf[x]),k=pickFoe(dp);if(!k)continue;const K=FOES[k],X=x*CS;if(Math.abs(X-OX-900)<1500&&dp<1100)continue;if(far&&(chars.some(c=>Math.hypot(c.x-X,c.fl-y*CS)<900)||Math.hypot(cam.x-X,cam.y-y*CS)<1300))continue;
     if(K.dig){if(!SOLID(T[y*CW+x]))continue;return addFoe(k,X,y*CS)}if(T[y*CW+x])continue;if(!K.fly){let g_=0;while(!SOLID(T[y*CW+x])&&g_++<160&&y<CH-3)y++;const t=T[(y-2)*CW+x];if(!SOLID(T[y*CW+x])||HOT_(t)&&!K.hot||T[(y-Math.ceil(K.h/CS))*CW+x]&&!HOT_(T[(y-Math.ceil(K.h/CS))*CW+x]))continue}return addFoe(k,X,y*CS)}return null}
-function lairs(){foes=[];darts=[];bones=[];away=[];skyT=0;fillDens();for(let n=0;n<135;n++)lair();for(let n=0;n<400;n++){const x=Math.floor(rnd(CW*.3,CW*.7));let y=HELL+60;if(T[y*CW+x])continue;while(!SOLID(T[y*CW+x])&&y<CH-4)y++;addFoe('devourer',x*CS,y*CS);break}}
+function lairs(){foes=[];darts=[];bones=[];away=[];skyT=0;fillDens();for(let n=0;n<135;n++)lair();for(let n=0;n<400;n++){const x=Math.floor(rnd(GB*.3,GB*.7));let y=HELL+60;if(T[y*CW+x])continue;while(!SOLID(T[y*CW+x])&&y<CH-4)y++;addFoe('devourer',x*CS,y*CS);break}}
 /* digging deep wakes things: now and then something comes through the wall */
 function breach(){if(!laws.foes)return;
   for(const m of mines){const w=crew(m).filter(c=>c.fl>m.y0+260);if(!w.length)continue;const c=pick(w),dp=c.fl-m.y0;if(m.woke>time||R()>1/75*(.6+dp/1500)||foes.filter(f=>Math.hypot(f.x-c.x,f.y-c.fl)<900).length>2)continue;m.woke=time+70;
@@ -2963,7 +2968,7 @@ function tone(f,x,k=1){let a=0,b=0,c=0;for(let q=-3;q<=3;q++){const v=REG[regAt(
 const css=q=>'rgb('+q.map(Math.round)+')';
 function scenery(){
   const [L0,L1]=VX(),hv=viewH()/2/cam.z,T0=cam.y-hv,B0=cam.y+hv;
-  if(T0<SY+700){for(const [p,S,H,sh] of[[.7,1300,430,1],[.45,900,230,.93]]){const off=cam.x*p;for(let k=Math.floor((L0-off)/S)-1;k<=Math.ceil((L1-off)/S)+1;k++){const u=Math.abs(Math.sin(k*91.7+p*13)*43758.5)%1,m=k*S+off+u*260,w=S*(.8+u*.35),h=H*(.55+u*.75);g.fillStyle=css(tone('hill',m,sh));g.beginPath();g.moveTo(m-w,SY+30);for(let x=-w;x<=w;x+=w/24)g.lineTo(m+x,SY+30-Math.cos(x/w*1.5708)**1.3*(h+Math.sin(x*.011+k)*h*.16));g.lineTo(m+w,SY+30);g.fill()}}
+  if(T0<SY+700){for(const [p,S,H,sh] of[[.7,1300,430,1],[.45,900,230,.93]]){const off=cam.x*p;for(let k=Math.floor((L0-off)/S)-1;k<=Math.ceil((L1-off)/S)+1;k++){const u=Math.abs(Math.sin(k*91.7+p*13)*43758.5)%1,m=k*S+off+u*260,w=S*(.8+u*.35),h=H*(.55+u*.75)*(1-.8*cl((cam.x-OW)/5000));g.fillStyle=css(tone('hill',m,sh));g.beginPath();g.moveTo(m-w,SY+30);for(let x=-w;x<=w;x+=w/24)g.lineTo(m+x,SY+30-Math.cos(x/w*1.5708)**1.3*(h+Math.sin(x*.011+k)*h*.16));g.lineTo(m+w,SY+30);g.fill()}}
     g.fillStyle=css(tone('hill',cam.x,.9));g.fillRect(L0,SY+20,L1-L0,1000)}
   /* what digging reveals behind the ground */
   const a0=cl(Math.floor(L0/CS),0,CW-1),a1=cl(Math.ceil(L1/CS),0,CW-1),e=Math.max(1,Math.floor((a1-a0)/900));if(B0<SY-3600)return;g.fillStyle='#4a392e';g.beginPath();g.moveTo(a0*CS,B0+10);for(let c=a0;c<=a1;c+=e){const y=Math.max(T0-10,surf[c]);g.lineTo(c*CS,y);g.lineTo((c+e)*CS,y)}g.lineTo(a1*CS+CS,B0+10);g.fill();g.save();g.clip();
@@ -2976,8 +2981,8 @@ function drawLinks(){for(const l of links){const A=end(l.a),B=end(l.b);g.lineCap
     else{const n=14,dx=(B.x-A.x)/n,dy=(B.y-A.y)/n,L_=Math.hypot(dx,dy)||1;g.strokeStyle='#5d6f79';g.lineWidth=2.5;g.beginPath();g.moveTo(A.x,A.y);for(let i=1;i<n;i++){const u=i%2?7:-7;g.lineTo(A.x+dx*i-dy/L_*u,A.y+dy*i+dx/L_*u)}g.lineTo(B.x,B.y);g.stroke()}
     for(const e of ends(l))if(!e.o&&!e.c){g.fillStyle='#4a4f52';g.beginPath();g.arc(e.x,e.y,5,0,7);g.fill()}}
   if(tool&&tool.kind==='Build'&&tool.a){g.setLineDash([7,6]);line(end(tool.a),mouse,3,'#7d6fd0');g.setLineDash([])}}
-function drawMap(){const d=devicePixelRatio||1,low=viewH()<340,w=Math.min(low?170:420,innerWidth-(innerWidth<=640?120:32)),h=Math.round(w*.24),x=low?14:(innerWidth-w)/2,y=viewH()-h-12,k=w/W;map={x,y,w,h};g.setTransform(d,0,0,d,0,0);g.globalAlpha=.92;g.fillStyle='#f7f8f3';g.beginPath();g.roundRect(x-6,y-5,w+12,h+10,6);g.fill();g.globalAlpha=1;
-  if(!mapC||mapT++%90===0){mapC=mapC||document.createElement('canvas');const mw=420,mh=120;mapC.width=mw;mapC.height=mh;const m=mapC.getContext('2d'),I=m.createImageData(mw,mh);for(let b=0;b<mh;b++)for(let a=0;a<mw;a++){const X=a*20+7,Y=b*20+7,t=T[Y*CW+X],q=t===M.wallpaper?[226,206,170]:t?PAL[reg[X]][t]:Y*CS>surf[X]?(Y>HELL?[90,34,26]:[58,48,48]):REG[reg[X]].sky,z=(b*mw+a)*4;I.data[z]=q[0];I.data[z+1]=q[1];I.data[z+2]=q[2];I.data[z+3]=255}m.putImageData(I,0,0)}
+function drawMap(){const d=devicePixelRatio||1,low=viewH()<340,w=Math.min(low?240:620,innerWidth-(innerWidth<=640?120:32)),h=Math.round(w*.15),x=low?14:(innerWidth-w)/2,y=viewH()-h-12,k=w/W;map={x,y,w,h};g.setTransform(d,0,0,d,0,0);g.globalAlpha=.92;g.fillStyle='#f7f8f3';g.beginPath();g.roundRect(x-6,y-5,w+12,h+10,6);g.fill();g.globalAlpha=1;
+  if(!mapC||mapT++%90===0){mapC=mapC||document.createElement('canvas');const mw=840,mh=120;mapC.width=mw;mapC.height=mh;const m=mapC.getContext('2d'),I=m.createImageData(mw,mh);for(let b=0;b<mh;b++)for(let a=0;a<mw;a++){const X=a*20+7,Y=b*20+7,t=T[Y*CW+X],q=t===M.wallpaper?[226,206,170]:t?PAL[reg[X]][t]:Y*CS>surf[X]?(Y>HELL?[90,34,26]:[58,48,48]):REG[reg[X]].sky,z=(b*mw+a)*4;I.data[z]=q[0];I.data[z+1]=q[1];I.data[z+2]=q[2];I.data[z+3]=255}m.putImageData(I,0,0)}
   g.imageSmoothingEnabled=false;g.drawImage(mapC,x,y,w,h);const my=v=>y+cl(v/GY)*h;for(const v of homes)if(v.done){g.fillStyle='#fff6d8';g.fillRect(x+v.x*k-1.5,my(v.y)-6,3,3)}
   for(const t of towns){const r=realmOf(t);if(r){g.fillStyle=r.col;g.fillRect(x+t.a*k,y,Math.max(4,(t.b-t.a)*k),4)}}
   for(const c of chars){g.fillStyle=c.dead?'#8b8b85':{human:'#c8553d',zombie:'#47602f',alien:'#5b4bb0',android:'#1f7d78',dwarf:'#a8641e',elf:'#1f9a4e',orc:'#4f6a1e'}[c.species];g.beginPath();g.arc(x+c.p.hip.x*k,my(c.p.hip.y),c===selected?5:2.4,0,7);g.fill()}
@@ -3067,7 +3072,7 @@ function takeOver(c){if(!c||c.dead||!alive(c)||c.arr>0)return;setTool(null);sele
 function leaveSoul(){const c=hero;if(c&&!c.dead&&chars.includes(c))shutKit(c);boxT=null;hero=null;opened=false;hud.hidden=true;for(const k in pad)pad[k]=0;for(const q of[bar,panel,zoomer,document.getElementById('hint'),undoB])if(q)q.classList.remove('off');if(c&&chars.includes(c)){if(!c.dead){release(c);c.hvy=0;c.wait=1;say(c,'What was I doing?')}select(c)}follow=null;cam.z=oldZ;resize()}
 const hb={};
 function drawHud(){const c=hero;hud.replaceChildren();const a=el('div',null,hud);a.className='me';el('h2',c.name,a);hb.what=el('p','',a);for(const [k,n,col] of[['hp','Health','#c8453d'],['food','Fed','#d9742b'],['energy','Stamina','#2f6fb0'],['mana','Mana','#7d6fd0'],['air','Air','#7fb6c9']]){if(k==='food'&&!EATS(c))continue;const r=el('div',null,a);r.className='row';el('span',n,r);const t=el('div',null,r);t.className='track';hb[k]=el('i',null,t);hb[k].style.background=col}hb.bag=el('p','Carrying nothing',a);hb.store=hb.box=null;shopT=boxT=null;
-  const b=el('button','Leave body',a);b.onclick=leaveSoul;buildKit();if(!touchy){hb.tip=el('p','A D move · Shift sprint · W jump, climb · S down (C on planks) · Click use · Right click place · Tab bag · B build · Z magic · F cast · V spell · E pick up, talk · Q throw · X tip out · Esc leave',hud);hb.tip.className='tip'}
+  const b=el('button','Leave body',a);b.onclick=leaveSoul;buildKit();if(!touchy){hb.tip=el('p','A D move · Shift sprint · W jump, climb · S down (C on planks) · Click use · Right click place · Tab bag · B build · Z magic · F cast · V spell · E use · H whistle · Q throw · X tip out · Esc leave',hud);hb.tip.className='tip'}
   else{hud.classList.add('touch');const p=el('div',null,hud);p.className='pad';for(const [k,t] of[['a','◀'],['d','▶'],['w','▲'],['s','▼'],['r','Run'],['e','Use'],['q','Throw']]){const q=el('button',t,p);q.setAttribute('aria-label',{a:'Left',d:'Right',w:'Jump',s:'Crouch, or climb down',r:'Sprint, press again to stop',e:'Pick up, talk or open a store',q:'Throw what you hold'}[k]);q.onpointerdown=e=>{e.preventDefault();if(k==='e')useNear();else if(k==='q'){aimX=hero.x+hero.face*90;aimY=hero.p.neck.y;toss(hero)}else if(k==='r'){pad.r=pad.r?0:1;q.setAttribute('aria-pressed',!!pad.r);q.style.background=pad.r?'#8a6420':''}else pad[k]=1};q.onpointerup=q.onpointerleave=q.onpointercancel=()=>{if(k!=='r')pad[k]=0}}}}
 function hudTick(){const c=hero;if(!c)return;const S=c.species[0].toUpperCase()+c.species.slice(1),w=(k,v)=>{if(hb[k])hb[k].style.width=Math.round(cl(v)*100)+'%'};w('hp',c.hp);w('food',c.need.food);w('energy',c.need.energy);w('mana',c.mana);w('air',(c.air??6)/6);const d=Math.round((c.fl-surfaceY(c.x))/45);hb.what.textContent=S+sexWord(c)+(d>2?', '+d+' m down':'')+(feelsLike(c)?', '+feelsLike(c):'')+(c.sick>0?', infected':'')+(fed(c)?'':', hungry'); kitHud();if(shopT&&nearStore(c)!==shopT)closeStore()}
 addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!touchy){touchy=true;if(hero)drawHud()}},true);
@@ -3321,7 +3326,7 @@ function useNear(){const c=hero;if(!c||c.limp>0||c.dead)return;const o=near(c,ob
   const bed=near(c,objs.filter(o=>SLEEPS.includes(o.type)&&Math.abs(o.x-c.x)<60&&Math.abs(o.y-c.fl)<70));if(bed){c.need.energy=cl(c.need.energy+.35);c.hp=cl(c.hp+.2);fx.push({x:c.x,y:c.p.head.y-16,vx:0,vy:-.5,t:1.4,text:'z z z'});say(c,'A short rest.');return}
   {const t=nearStore(c);if(t){openStore(t);return}}
   if(useDoor(c)||gather(c))return;if(hearthNear(c)&&c.inv&&!opened){toggleInv();return}
-  if(c.sayT<=0)say(c,'Nothing here to use.')}
+  if(petNear(c))return;if(c.sayT<=0)say(c,'Nothing here to use.')}
 addEventListener('keydown',e=>{if(!hero)return;const k=e.key.toLowerCase();if(k==='escape'){e.stopImmediatePropagation();if(boxT){closeBox();opened=false}else if(opened)toggleInv();else if(shopT)closeStore();else leaveSoul();return}if(e.repeat)return;if(k===' '||k.startsWith('arrow'))e.preventDefault();if(k==='e')useNear();if(k==='q')toss(hero)});
 cv.addEventListener('pointerdown',e=>{if(!hero||pinch)return;e.stopImmediatePropagation();mouse=at(e);aimX=mouse.x;aimY=mouse.y;if(opened){if(boxT)closeBox();opened=false;picked=-1;hudSig=''}if(e.button===2)held2=1;else held=1;hero.ax=e.clientX;hero.ay=e.clientY});
 cv.addEventListener('pointermove',e=>{if(!hero||pinch)return;e.stopImmediatePropagation();hero.ax=e.clientX;hero.ay=e.clientY});
@@ -3426,10 +3431,10 @@ function settle(){
   village(5,['dwarf','dwarf','dwarf','dwarf'],['fox','rabbit','rabbit','sheep','sheep','deer','dog'],['apple','apple','boots','armour','book','chair']);
   village(6,['orc','orc','orc','orc'],['deer','deer','sheep','bird','bird','cat','rabbit'],['apple','apple','battery','ball','radio','book']);
   village(7,['elf','elf','elf','elf'],['cat','sheep','bird','cat'],['crystal','spellbook','staff','battery','crown','potion']);
-  for(let n=0;n<14;n++){const u=n%2,X=u?W-rnd(150,1300):rnd(150,1300);addThing('fish',X,SEA*CS+rnd(60,Math.max(70,surfaceY(X)-SEA*CS-40)))}
+  for(let n=0;n<14;n++){const u=n%2,X=u?OW-rnd(150,1300):rnd(150,1300);addThing('fish',X,SEA*CS+rnd(60,Math.max(70,surfaceY(X)-SEA*CS-40)))}
   for(const l of lakes)if(l.d>90)for(let n=0;n<2+(l.b-l.a)/700;n++){const X=rnd(l.a+250,l.b-250);if(surfaceY(X)-l.y>80)addThing('fish',X,l.y+rnd(50,surfaceY(X)-l.y-20))}
   /* treasure and trouble in the deep */
-  for(let n=0,k=0;n<4000&&k<64;n++){const c=Math.floor(rnd(500,CW-500));let y=Math.floor(rnd(surf[c]/CS+90,HELL));if(T[y*CW+c])continue;let g_=0;while(!T[(y+1)*CW+c]&&g_++<200)y++;if(!SOLID(T[(y+1)*CW+c])||T[(y-12)*CW+c])continue;k++;if(k<=6){if(y*CS<surf[c]+5000||y>HELL-160){k--;continue}const z=addBeing('zombie',c*CS,y*CS-60);z.arr=0}else addThing(pick(['crystal','crystal','potion','spellbook','staff','sword','crown','armour','helmet','medicine','gun','bomb','chainmail','scale armor','padded armor','mace','katana','rapier','greatsword','flail','longbow','war pick']),c*CS,y*CS-12)}
+  for(let n=0,k=0;n<4000&&k<64;n++){const c=Math.floor(rnd(500,OCW-500));let y=Math.floor(rnd(surf[c]/CS+90,HELL));if(T[y*CW+c])continue;let g_=0;while(!T[(y+1)*CW+c]&&g_++<200)y++;if(!SOLID(T[(y+1)*CW+c])||T[(y-12)*CW+c])continue;k++;if(k<=6){if(y*CS<surf[c]+5000||y>HELL-160){k--;continue}const z=addBeing('zombie',c*CS,y*CS-60);z.arr=0}else addThing(pick(['crystal','crystal','potion','spellbook','staff','sword','crown','armour','helmet','medicine','gun','bomb','chainmail','scale armor','padded armor','mace','katana','rapier','greatsword','flail','longbow','war pick']),c*CS,y*CS-12)}
   denLoot();
   const y0=cam.y;cam.y=surfaceY(OX+2400)-150;PRE.car(OX+2560);PRE.swing(OX+2200);cam.y=y0;
 }
@@ -3556,15 +3561,17 @@ const MAXSAVE=600e6;
 async function unzip(blob){const r=blob.stream().pipeThrough(new DecompressionStream('gzip')).getReader(),got=[];let n=0;for(;;){let q;try{q=await r.read()}catch{throw Error('This file is not a Soul Sandbox world, or it is damaged.')}if(q.done)break;n+=q.value.length;if(n>MAXSAVE){r.cancel();throw Error('This file is too big to be a world.')}got.push(q.value)}const all=new Uint8Array(n);let p=0;for(const c of got){all.set(c,p);p+=c.length}return all}
 /* read everything and check it BEFORE anything in the running world is touched */
 async function openSave(blob){const a=await unzip(blob),bad=()=>Error('This file is not a Soul Sandbox world, or it is damaged.');if(a.length<8)throw bad();const h=new Uint32Array(a.buffer,0,2);if(h[0]!==0x4c554f53||h[1]>a.length-8)throw bad();let j;try{j=JSON.parse(new TextDecoder().decode(a.subarray(8,8+h[1])))}catch{throw bad()}
-  if(j.magic!==MAGIC||!j.state||!Array.isArray(j.secs))throw bad();if(j.v>SAVEV)throw Error('This world was saved by a newer version of the game.');if(j.size[0]!==CW||j.size[1]!==CH)throw Error('This world has a different size and cannot be opened here.');
+  if(j.magic!==MAGIC||!j.state||!Array.isArray(j.secs))throw bad();if(j.v>SAVEV)throw Error('This world was saved by a newer version of the game.');const slim=j.size[0]===OCW&&j.size[1]===CH;if(!slim&&(j.size[0]!==CW||j.size[1]!==CH))throw Error('This world has a different size and cannot be opened here.');
   let p=8+h[1]+(4-h[1]%4)%4;const raw={};for(const [k,t,n] of j.secs){const C=TYPED[t];if(!C||!(n>=0)||p+n*C.BYTES_PER_ELEMENT>a.length)throw bad();raw[k]=new C(a.buffer.slice(p,p+n*C.BYTES_PER_ELEMENT));p+=n*C.BYTES_PER_ELEMENT}
+  if(slim)widen_(raw);
   for(const k in LANDS_){const live=LANDS_[k]();if(!raw[k]||raw[k].length!==live.length)throw bad()}
   const state=thaw(j.state);for(const k of['chars','objs','homes','towns','realms','foes','trees'])if(!Array.isArray(state[k]))throw bad();
   for(let v=j.v;v<SAVEV;v++)if(UPGRADE[v])UPGRADE[v](state,raw);
+  if(slim)shiftCells(state);
   /* elements are matched by name, in case a later version numbers them differently */
   const map_=new Uint8Array(256);let same=true;j.els.forEach((n,i)=>{map_[i]=i&&n?M[String(n).toLowerCase()]??0:0;if(map_[i]!==i)same=false});
   if(!same){const Q=raw.T;for(let i=0;i<Q.length;i++)Q[i]=map_[Q[i]];for(const h of state.homes)for(const l of new Set([h.plan,h.plan_,h.down]))if(l)for(const q of l)if(q[1]>0)q[1]=map_[q[1]]}
-  return{meta:j.meta||{},state,raw}}
+  return{meta:j.meta||{},state,raw,slim}}
 function useSave(s){if(hero)quietLeave();for(const k in LANDS_)LANDS_[k]().set(s.raw[k]);MV.fill(0);stamp=1;AVX.fill(0);AVY.fill(0);GUST.fill(0);AW.fill(KEEP_);holes=new Map();whites=new Map();outs=[];holesN=new Map();whitesN=new Map();outsN=[];
   civT=gridT=0;portalQ=[];shots=[];darts=[];laws.age=laws.war=laws.dead=laws.foes=laws.sky=true;for(const k in KEEPS)if(k in s.state&&s.state[k]!==undefined)KEEPS[k][1](s.state[k]);else if(KEEPS[k][2])KEEPS[k][1](KEEPS[k][2]());
   uid=Math.max(uid,1+Math.max(0,...chars.map(c=>c.id||0),...objs.map(o=>o.id||0)));fx=[];news=[];mapC=null;follow=null;drag=down=null;pouring=null;saved_=null;undoB.hidden=true;place='';doorForget();setTool(null);select(null);view_();
@@ -3628,7 +3635,7 @@ async function drawWorlds(msg=''){let list=[],trouble='';try{list=await listWorl
 for(const n of['keydown','keyup'])screen_.addEventListener(n,e=>{if(n==='keydown'&&e.key==='Escape'&&world)closeWorlds();e.stopPropagation()});
 function beginLoop(){for(const k in keys)keys[k]=false;last=performance.now();acc=0;if(!looping){looping=true;requestAnimationFrame(frame)}}
 function goPlay(){onScreen=false;screen_.hidden=true;setPause(false);beginLoop()}
-async function playWorld(w){const b=await readWorld(w.id);if(!b)throw Error('That world could not be read.');const s=await openSave(b);useSave(s);world={id:w.id,name:w.name,created:w.created,rev:w.rev};goPlay()}
+async function playWorld(w){const b=await readWorld(w.id);if(!b)throw Error('That world could not be read.');const s=await openSave(b);if(s.slim)await keepCopy(w,b);useSave(s);world={id:w.id,name:w.name,created:w.created,rev:w.rev};goPlay()}
 async function importWorld(file){const s=await openSave(file);useSave(s);world={id:newId(),name:tidyName(s.meta.name)||'A world',created:Date.now(),rev:0};goPlay();saveWorld()}
 const FRESH=[];/* run when a brand new world is ready */
 function makeWorld({seed,name,mode}){return new Promise((ok,no)=>{if(hero)quietLeave();world=null;saved_=null;undoB.hidden=true;time=0;uid=1;civT=gridT=0;lifeOn=false;laws.age=laws.war=laws.dead=laws.foes=laws.sky=true;AVX.fill(0);AVY.fill(0);L.fill(0);MODE=mode;
@@ -4223,7 +4230,7 @@ function beastBlast(q){for(const o of beasts()){if(Math.hypot(o.x-q.x,o.y-q.y)>5
   perish=function(o,how){const was=objs.includes(o),x=o.x,y=o.y;perish0(o,how);if(!was||!['burned','hunted','roasted','an explosion'].includes(how))return;const n=o.size<.7?0:PREY[o.type].meat;for(let i=0;i<n&&objs.length<1050;i++){const m=addThing(how==='hunted'?'meat':'cooked meat',x+rnd(-14,14),y-8);m.vx=rnd(-1.5,1.5);m.vy=-2}};
   step=function(){const r=step0.apply(this,arguments);if(!NET.client&&gridT%30===0){for(const o of objs)if(o.type==='meat'&&!o.holder&&(HOT_(at_(o.x,o.y))||HOT_(at_(o.x,o.y+o.r+4)))&&(o.heat=(o.heat||0)+1)>2){o.type='cooked meat';splash(o.x,o.y,'#c98a4a',4)}
       /* hunted animals are replaced after a while, by others that wander in from far away */
-      if(RETURN.length&&RETURN[0].t<time){const q=RETURN.shift(),x=hero?hero.x+(R()<.5?-1:1)*rnd(1700,3200):q.x+(R()<.5?-1:1)*rnd(1500,3000);if(x>60&&x<W-60&&beasts().length<120&&!FLUID(at_(x,surfaceY(x)-6)))addThing(q.type,x,surfaceY(x)-30)}}return r};
+      if(RETURN.length&&RETURN[0].t<time){const q=RETURN.shift(),x=hero?hero.x+(R()<.5?-1:1)*rnd(1700,3200):q.x+(R()<.5?-1:1)*rnd(1500,3000);if(x>60&&x<W-60&&beasts().filter(q=>q.x<OW).length<120&&!FLUID(at_(x,surfaceY(x)-6)))addThing(q.type,x,surfaceY(x)-30)}}return r};
   /* the part under the mouse lights up when the weapon can reach it */
   drawAim=function(){const c=hero;if(c&&!c.dead&&c.ax!=null&&!opened){const W_=WEP[weaponOf(c)],n=c.p.neck,s=cur(c);if(!(s&&!(s.o&&WEP[s.o.type]))&&Math.hypot(aimX-n.x,aimY-n.y-12)<=reachOf(c,W_)+6){const o=chars.find(o=>o!==c&&!o.dead&&Math.abs(o.x-aimX)<90&&hoverPart(o));if(o)litPart(o,hoverPart(o));else{const b=beasts().find(b=>aimedAt(c,b));if(b){g.save();g.strokeStyle='rgba(255,226,120,.9)';g.lineWidth=2.5;g.beginPath();g.arc(b.x,b.y,b.r+7,0,7);g.stroke();g.restore()}}}}aim0()};
   drawBeast=function(o){beast0(o);if(o.ice>0){g.fillStyle='rgba(143,208,234,.5)';g.beginPath();g.roundRect(-o.r-5,-o.r-5,o.r*2+10,o.r*2+8,8);g.fill()}if(o.life!=null&&o.hurtT>time){const f=cl(o.life/PREY[o.type].hp);g.fillStyle='rgba(16,22,24,.7)';g.fillRect(-16,-o.r-16,32,5);g.fillStyle=f>.5?'#8ccf7e':f>.25?'#f2b950':'#e0584a';g.fillRect(-15,-o.r-15,30*f,3)}}}
@@ -4629,11 +4636,11 @@ function pauseMenu(){setPause(true);showCard('Paused',world?world.name+', year '
 /* ---- the map of what you have seen ---- */
 let MAPBOX=null,bigMap=false,knownT=0,knownBig=false;const knownC=document.createElement('canvas');
 addEventListener('keydown',e=>{if(e.key.toLowerCase()==='m'&&survival()&&hero&&!e.repeat&&!onScreen){bigMap=!bigMap;knownT=0}});
-function drawKnown(){const c=hero,x0=c.x/CS,y0=(c.ghost?c.y:c.fl-50)/CS,big=bigMap,mw=big?420:200,mh=big?120:120,st=big?20:3;let ax=big?0:Math.floor(x0-mw*st/2),ay=big?0:Math.floor(y0-mh*st/2);
+function drawKnown(){const c=hero,x0=c.x/CS,y0=(c.ghost?c.y:c.fl-50)/CS,big=bigMap,mw=big?840:200,mh=big?120:120,st=big?20:3;let ax=big?0:Math.floor(x0-mw*st/2),ay=big?0:Math.floor(y0-mh*st/2);
   if(knownBig!==big||knownT--<=0){knownT=big?60:20;knownBig=big;knownC.ax=ax;knownC.ay=ay;if(knownC.width!==mw||knownC.height!==mh){knownC.width=mw;knownC.height=mh}const m=knownC.getContext('2d'),I=m.createImageData(mw,mh),D=I.data;
     for(let b=0;b<mh;b++)for(let a=0;a<mw;a++){const z=(b*mw+a)*4,X=ax+a*st,Y=ay+b*st;D[z]=20;D[z+1]=26;D[z+2]=30;D[z+3]=255;if(X<0||Y<0||X>=CW||Y>=CH)continue;let i=-1;if(big){for(let v=2;v<st&&i<0;v+=5)for(let u=2;u<st;u+=5)if(seenT[(Y+v)*CW+X+u]){i=(Y+v)*CW+X+u;break}}else if(seenT[Y*CW+X])i=Y*CW+X;else if(X+1<CW&&Y+1<CH&&seenT[(Y+1)*CW+X+1])i=(Y+1)*CW+X+1;if(i<0)continue;
       const t=T[i],gx=i%CW,q=t===M.wallpaper?[226,206,170]:t?PAL[reg[gx]][t]:(i-gx)/CW*CS>surf[gx]?[58,48,48]:REG[reg[gx]].sky;D[z]=q[0];D[z+1]=q[1];D[z+2]=q[2]}m.putImageData(I,0,0)}
-  ax=knownC.ax;ay=knownC.ay;const d=devicePixelRatio||1,w=big?Math.min(innerWidth-40,1000):innerWidth<=640?120:220,h=w*mh/mw,x=big?(innerWidth-w)/2:innerWidth-w-14,y=big?Math.max(14,(innerHeight-h)/2-40):14,kx=w/mw/st,ky=h/mh/st;if(!big&&(shopT||boxT||makeAt||TRADE))return;MAPBOX={x,y,w,h};g.save();g.setTransform(d,0,0,d,0,0);g.globalAlpha=.95;g.fillStyle='rgba(22,30,32,.92)';g.beginPath();g.roundRect(x-5,y-5,w+10,h+10,7);g.fill();g.imageSmoothingEnabled=false;g.drawImage(knownC,x,y,w,h);g.beginPath();g.rect(x,y,w,h);g.clip();g.globalAlpha=1;
+  ax=knownC.ax;ay=knownC.ay;const d=devicePixelRatio||1,free_x=innerWidth>900?240:0,w=big?Math.min(innerWidth-40-free_x,1200):innerWidth<=640?120:220,h=w*mh/mw,x=big?(innerWidth>1700?(innerWidth-w)/2:free_x+(innerWidth-free_x-w)/2):innerWidth-w-14,y=big?Math.max(14,(innerHeight-h)/2-40):14,kx=w/mw/st,ky=h/mh/st;if(!big&&(shopT||boxT||makeAt||TRADE))return;MAPBOX={x,y,w,h};g.save();g.setTransform(d,0,0,d,0,0);g.globalAlpha=.95;g.fillStyle='rgba(22,30,32,.92)';g.beginPath();g.roundRect(x-5,y-5,w+10,h+10,7);g.fill();g.imageSmoothingEnabled=false;g.drawImage(knownC,x,y,w,h);g.beginPath();g.rect(x,y,w,h);g.clip();g.globalAlpha=1;
   const dot=(X,Y,r,col)=>{g.fillStyle=col;g.beginPath();g.arc(x+(X/CS-ax)*kx,y+(Y/CS-ay)*ky,r,0,7);g.fill()};if(!big)for(const o of chars)if(o!==c&&!o.dead&&inSight(o.p.hip.x,o.p.hip.y))dot(o.x,o.fl-50,2.4,alive(o)?'#f2b950':'#8fbf5a');if(me&&me.lastX!=null)dot(me.lastX,me.lastY-20,3.4,'#e0604a');dot(c.x,y0*CS,4.6,'#fff');dot(c.x,y0*CS,3,c.ghost?'#7fc4e8':'#c8553d');g.restore()}
 </script>
 <script>
@@ -4984,7 +4991,7 @@ function readBook(c,o){const L=tomesLeft();c.hcd=.5;if(!L.length||o.id%3===0){sa
 let tomesAt=null;const VAULT={w:15,h:13,near:14,from:2600,to:9500,hear:1500,close:420};
 KEEPS.tomes=[()=>tomesAt,v=>{tomesAt=v},()=>null];
 const tomesLeft=()=>(tomesAt||[]).filter(q=>objs.some(o=>!o.holder&&FORBID[o.type]===q.k&&Math.hypot(o.x-q.x,o.y-q.y)<120));
-function hideTomes(){const r=seeded(worldSeed+' tomes'),rr_=(a,b)=>a+r()*(b-a);tomesAt=[];const xs=villages.map(v=>v.x).filter(Number.isFinite),A=Math.max(LX0*1+600,Math.min(...xs,W/2)-1500),B=Math.min(LX1-600,Math.max(...xs,W/2)+1500),L=Object.keys(FORBID);for(let i=L.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[L[i],L[j]]=[L[j],L[i]]}
+function hideTomes(){const r=seeded(worldSeed+' tomes'),rr_=(a,b)=>a+r()*(b-a);tomesAt=[];const xs=villages.map(v=>v.x).filter(Number.isFinite),A=Math.max(LX0*1+600,Math.min(...xs,OW/2)-1500),B=Math.min(LX1-600,Math.max(...xs,OW/2)+1500),L=Object.keys(FORBID);for(let i=L.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[L[i],L[j]]=[L[j],L[i]]}
   const hard=t=>PH[t]===4||PH[t]===1&&SOLID(t),{w,h}=VAULT,free=(X,Y)=>{for(let b=-3;b<h+4;b++)for(let a=-4;a<w+4;a++){const t=T[(Y+b)*CW+X+a];if(!hard(t)||built(X+a,Y+b))return false}return !mines.some(m=>Math.abs(m.x-X*CS)<350)&&!tomesAt.some(q=>Math.hypot(q.x-X*CS,q.y-Y*CS)<1500)};
   L.forEach((name,i)=>{const a=A+(B-A)*i/L.length,b=A+(B-A)*(i+1)/L.length;for(let n=0;n<5000;n++){const X=Math.floor(rr_(a,b)/CS),top=surf[X],Y=Math.floor(rr_(top+VAULT.from,Math.min(top+VAULT.to,(HELL-60)*CS))/CS);if(Y*CS<top+VAULT.from||!free(X,Y))continue;
       if(n<4000){/* close to a cave, so it can be reached */let ok=false;for(let d=4;d<=VAULT.near&&!ok;d+=2)ok=!T[(Y+h-4)*CW+X-d]||!T[(Y+h-4)*CW+X+w+d];if(!ok)continue}
@@ -5073,7 +5080,7 @@ function lightOf(c){if(!c.p||c.dead||c.ghost)return null;const h=LAMPS[c.gear&&c
 let lampsNow=[];
 function lampsNear(x0,y0,x1,y1){const l=[],put_=(x,y,s,col,q)=>{if(s>1&&x>x0&&x<x1&&y>y0&&y<y1)l.push({x,y,s,col,q})};
   for(const c of chars){if(c.x<x0||c.x>x1||c.fl<y0||c.fl>y1+100)continue;const q=lightOf(c);if(q)put_(q.x,q.y,q.s,q.col,q.q);if(c.burn>0&&!c.dead)put_(c.x,c.fl-50,18,[255,140,60])}
-  for(const o of objs){if(o.holder||o.x<x0||o.x>x1)continue;const q=LAMPS[o.type];if(q){if(!q.hat)put_(o.x,o.y-6,flameAt(o.x,o.y-6,q),q.col,q)}else if(GLIM[o.type]&&!o.off)put_(o.x,o.y-(o.type==='lamp'?30:0),GLIM[o.type],o.type==='crystal'?[140,170,255]:o.type==='electric lamp'?[232,240,255]:[255,200,120]);else if(o.lit>0||o.fuse>0)put_(o.x,o.y,12,[255,150,70])}
+  for(const o of objs){if(o.holder||o.x<x0||o.x>x1)continue;const q=LAMPS[o.type];if(q){if(!q.hat)put_(o.x,o.y-6,flameAt(o.x,o.y-6,q),q.col,q)}else if(GLIM[o.type]&&!o.off)put_(o.x,o.y-(o.type==='lamp'?30:0),GLIM[o.type],o.type==='crystal'?[140,170,255]:o.type==='electric lamp'?[232,240,255]:/ light$/.test(o.type)?TUBE[o.type.slice(0,-6)][1]:[255,200,120]);else if(o.lit>0||o.fuse>0)put_(o.x,o.y,12,[255,150,70])}
   for(const f of foes)if(f.on!==false&&(f.K.hot||f.burn>0))put_(f.x,f.y-f.K.h*.5,f.K.hot?14:12,[255,120,50]);
   for(const q of shots)put_(q.x,q.y,q.kind==='fire'?22:12,q.kind==='fire'?[255,170,80]:[160,220,255]);for(const q of blackShots)put_(q.x,q.y,12,[150,90,220]);return l}
 
@@ -5183,7 +5190,7 @@ Object.assign(STYLE.beasts,{
 const HERDS={0:['cow','cow','cow','horse','horse'],2:['horse','horse'],3:['cow','horse'],5:['cow','cow','sheep'],6:['cow','cow','horse','horse']};
 let flora=[];
 KEEPS.flora=[()=>flora,v=>{flora=v||[]},()=>null];
-function herds(){for(const v of villages){const near_=v.k===0?[900,5200]:[250,1800];for(const k of HERDS[v.k]||[]){if(beasts().length>=125)return;for(let n=0;n<12;n++){const x=cl(v.x+(R()<.5?-1:1)*rnd(...near_),LX0,LX1),y=surfaceY(x);if(inZone(x,40)||underHome(x)||BODY[at_(x,y-15)])continue;addThing(k,x,y-45);break}}}}
+function herds(){for(const v of villages){const near_=v.k===0?[900,5200]:[250,1800];for(const k of HERDS[v.k]||[]){if(beasts().filter(q=>q.x<OW).length>=125)return;for(let n=0;n<12;n++){const x=cl(v.x+(R()<.5?-1:1)*rnd(...near_),LX0,LX1),y=surfaceY(x);if(inZone(x,40)||underHome(x)||BODY[at_(x,y-15)])continue;addThing(k,x,y-45);break}}}}
 
 function bigLook(o){const t=o.type,young=(o.size||1)<1,q=o.id%3,key=t+q+(young?'y':'')+(o.owner?'o':'');let K=chrBeastLooks.get(key);if(K)return K;
   const D=STYLE.beasts[t],c=D.coats[q],dk=chrSh(c,.8);K={young,D,c,dk,far:chrSh(c,.68),body:[],head:[],tail:[],q,legC:c};const Bd=K.body,Hd=K.head,Tl=K.tail,l=D.len,d=D.deep;
@@ -5250,9 +5257,9 @@ const give_=(c,k,x,y)=>{const q=newItem(k);if(stash(c,q))return true;q.x=x;q.y=y
 /* ---- plants on the ground: [grass, herbs, spices, usual gap] in each region ---- */
 const GROWS={0:[5,2,0,115],1:[2,0,1,260],2:[1,0,3,230],3:[3,4,0,105],4:[2,1,4,95],5:[0,2,0,300],6:[4,1,2,120],7:[2,2,2,160],8:[2,0,1,260]};
 const PLANTS=['grass','herbs','spices'];
-function sow(){const S=seeded(worldSeed+' plants'),L=[];for(let x=80;x<W-80;){const k=reg[Math.floor(x/CS)],q=GROWS[k]||GROWS[0],n=q[0]+q[1]+q[2];let r=S()*n,i=0;while(i<2&&(r-=q[i])>=0)i++;if(!q[i])i=q.findIndex(v=>v>0);
+function sow(){const S=seeded(worldSeed+' plants'),L=[];for(let x=80;x<OW-80;){const k=reg[Math.floor(x/CS)],q=GROWS[k]||GROWS[0],n=q[0]+q[1]+q[2];let r=S()*n,i=0;while(i<2&&(r-=q[i])>=0)i++;if(!q[i])i=q.findIndex(v=>v>0);
     /* a few of a kind grow together */
-    for(let m=1+Math.floor(S()*3);m>0&&x<W-80;m--){L.push({x:Math.round(x),k:PLANTS[i],g:k,s:Math.round((.8+S()*.45)*100)/100,t:0});x+=16+S()*16}x+=q[3]*(.35+S()*1.3)}flora=L}
+    for(let m=1+Math.floor(S()*3);m>0&&x<OW-80;m--){L.push({x:Math.round(x),k:PLANTS[i],g:k,s:Math.round((.8+S()*.45)*100)/100,t:0});x+=16+S()*16}x+=q[3]*(.35+S()*1.3)}flora=L}
 /* where a plant stands now, or null when its ground is gone, covered or under water */
 const GREEN=new Set(['grass','soil','dirt','mud','sand','snow','packed snow','gravel'].map(n=>M[n]).filter(v=>v!=null));
 function rootOf(q){const X=Math.floor(q.x/CS),s=Math.floor(surf[X]/CS);for(let d=0;d<9;d++)for(const b of d?[s-d,s+d]:[s]){if(b<1||b>=CH)continue;const t=T[b*CW+X],u=T[(b-1)*CW+X];if(SOLID(t)&&!SOLID(u))return GREEN.has(t)&&(!u||PH[u]===3)?b*CS:null}return null}
@@ -5719,7 +5726,7 @@ Object.assign(SEE.human,{'oil can':'Heavy. And it stinks.','gas can':'No flames 
 /* ---- where the oil lies ---- */
 let wells=false;KEEPS.wells=[()=>wells,v=>{wells=!!v},()=>false];
 function hideOil(){wells=true;const r=seeded(worldSeed+' oil'),rr_=(a,b)=>a+r()*(b-a),hard=t=>PH[t]===4&&SOLT[t]||PH[t]===1,L=[];
-  for(let n=0;n<9000&&L.length<WELL.fields;n++){const X=Math.floor(rr_(520,CW-520)),top=surf[X],Y=Math.floor((top+rr_(WELL.from,WELL.to)*(reg[X]===2?.75:1))/CS),rx=Math.floor(rr_(16,32)),ry=Math.floor(rr_(5,10));if(Y>HELL-80||L.some(q=>Math.abs(q[0]-X)<rx+q[2]+8&&Math.abs(q[1]-Y)<40))continue;
+  for(let n=0;n<9000&&L.length<WELL.fields;n++){const X=Math.floor(rr_(GA+520,GB-520)),top=surf[X],Y=Math.floor((top+rr_(WELL.from,WELL.to)*(reg[X]===2?.75:1))/CS),rx=Math.floor(rr_(16,32)),ry=Math.floor(rr_(5,10));if(Y>HELL-80||L.some(q=>Math.abs(q[0]-X)<rx+q[2]+8&&Math.abs(q[1]-Y)<40))continue;
     let ok=!mines.some(m=>Math.abs(m.x-X*CS)<(rx+12)*CS&&Y*CS<(m.depth||0)+700);for(let b=-ry-3;b<=ry+3&&ok;b+=2)for(let a=-rx-3;a<=rx+3;a+=2){const i=(Y+b)*CW+X+a,t=T[i];if(!hard(t)||L[i]||built(X+a,Y+b)||seenT&&seenT[i]){ok=false;break}}if(!ok)continue;
     const cap=r()<.55?Math.floor(ry*.7):0,p1=r()*9;for(let b=-ry;b<=ry;b++)for(let a=-rx;a<=rx;a++){const e=(a*a)/(rx*rx)+(b*b)/(ry*ry);if(e*(1+.35*(1+Math.sin(Math.atan2(b,a)*3+p1))*.5)>1)continue;const i=(Y+b)*CW+X+a;T[i]=b<-ry+cap?M['natural gas']:M.oil;const q=airOf(i);O2[q]=0;AP[q]=Math.max(AP[q],2)}
     L.push([X,Y,rx])}mats=1;return L.length}
@@ -5990,7 +5997,7 @@ const townNear=x=>towns.filter(t=>folkOf(t).length).sort((a,b)=>Math.abs(a.x-x)-
 const goodGround=x=>x>LX0+60&&x<LX1-60&&!underHome(x)&&!inZone(x,40)&&BODY[at_(x,surfaceY(x)-6)]!=='water';
 function groundBy(x,a,b){for(let i=0;i<40;i++){const u=x+(R()<.5?-1:1)*rnd(a,b);if(goodGround(u))return u}return null}
 /* could it happen right now? */
-const CANBE={merchant:t=>t&&night()<.1&&hour()<.42,festival:t=>t&&folkOf(t).length>=EVENT.festival.min&&hour()>.4&&hour()<.66&&!HIDE[wxAt(t.x).k],herd:()=>night()<.3&&beasts().length<EVENT.herd.most,
+const CANBE={merchant:t=>t&&night()<.1&&hour()<.42,festival:t=>t&&folkOf(t).length>=EVENT.festival.min&&hour()>.4&&hour()<.66&&!HIDE[wxAt(t.x).k],herd:()=>night()<.3&&beasts().filter(q=>q.x<OW).length<EVENT.herd.most,
   meteors:()=>night()>.9&&hour()<.82&&!wetNow(),dead:()=>laws.dead&&night()>.8&&hour()<.72,slimes:()=>laws.foes&&night()<.1&&hour()<.4,quake:()=>true};
 function startEvent(k,force){const p=focusAt();if(!p)return false;const t=townNear(p.x),near_=t&&Math.abs(t.x-p.x)<5000?t:null;if(!force&&!CANBE[k](near_))return false;if((k==='merchant'||k==='festival')&&!near_)return false;
   if(HAPPEN.now)endEvent();const e={k,t0:Math.round(time),end:Math.round(time+EVENT[k].t),x:Math.round(near_&&k!=='herd'&&k!=='slimes'?near_.x:p.x),town:near_?near_.id:0,where:near_?near_.name:''};if(BEGIN[k](e,near_,p)===false)return false;HAPPEN.now=e;HAPPEN.last=k;HAPPEN.next=e.end+rnd(...EVENT.gap);return true}
@@ -6359,7 +6366,7 @@ function haulIn(c,got){if(!c||!c.bag)return;let n=0;for(const k in got){const v=
 let gridNow=0;
 function gridWork(){const m=elecMap(),dt=VOLT.every/60;WIRES=WIRES.filter(w=>m.has(w[0])&&m.has(w[1]));const to=new Map();for(const id of m.keys())to.set(id,[]);for(const [a,b] of WIRES){to.get(a).push(b);to.get(b).push(a)}
   const seen=new Set();for(const [id,o0] of m){if(seen.has(id)||!carries(o0))continue;const L=[],q=[id];seen.add(id);while(q.length){const o=m.get(q.shift());L.push(o);for(const j of to.get(o.id))if(!seen.has(j)&&carries(m.get(j))){seen.add(j);q.push(j)}}
-    const gens=L.filter(o=>o.type==='generator'&&o.fuel>0&&!o.cut&&!held_(o)),banks=L.filter(o=>o.type==='battery_'),use=L.filter(o=>wants(o));let made=gens.length*VOLT.gen,left=made+banks.reduce((s,o)=>s+Math.min(VOLT.flow,(o.ch||0)/dt),0),need=0,used=0;
+    const atoms_=L.filter(o=>o.type==='atom battery'&&!held_(o)).length*ALLOYSET.atom,gens=L.filter(o=>o.type==='generator'&&o.fuel>0&&!o.cut&&!held_(o)),banks=L.filter(o=>o.type==='battery_'),use=L.filter(o=>wants(o));let made=gens.length*VOLT.gen+atoms_,left=made+banks.reduce((s,o)=>s+Math.min(VOLT.flow,(o.ch||0)/dt),0),need=0,used=0;
     for(const o of use){const n=elecOf(o).need;need+=n;const ok=left>=n;if(ok){left-=n;used+=n}lightUp(o,ok)}
     for(const o of L)if(!use.includes(o))lightUp(o,elecOf(o).need?false:made>0||banks.some(b=>b.ch>0));
     let over=made-used;if(over>0)for(const o of banks){const n=Math.min(over,VOLT.flow,(VOLT.cell-(o.ch||0))/dt);o.ch=(o.ch||0)+n*dt;over-=n}else for(const o of banks){const n=Math.min(-over,VOLT.flow,(o.ch||0)/dt);o.ch-=n*dt;over+=n}
@@ -6407,8 +6414,9 @@ function drawElec(c,b,p){if(drawSet(c,b,p))return;const q=ELEC[b.type],s=b.net_|
     const t=el('button',b.cut?'Turn on':'Turn off',a);t.onclick=()=>{askElec(b,'turn');makeSig=''};el('p',b.cut?'Turned off.':b.fuel>0?'Running. Enough for about '+Math.max(1,Math.round(b.fuel/60/(VOLT.idle+(1-VOLT.idle)*(s[0]?Math.min(1,s[1]/s[0]):0))))+' minutes at this pace.':'It is empty. It needs oil, gas or coal.',p)}
   else if(b.type==='mining rig'){const got=b.got||{},n=Object.values(got).reduce((x,y)=>x+y,0),t=el('button','Take what it dug up',a);t.disabled=!n;t.onclick=()=>{askElec(b,'take',fitsBag(hero,b.got));makeSig=''};el('p',b.done?b.done:b.full?'It is full. Empty it and it goes on.':b.pow?'Drilling, '+Math.round((b.dy||0)*CS/45)+' m down.':'It has no power.',p);if(n)el('p',Object.keys(got).filter(k=>got[k]>0).sort((x,y)=>got[y]-got[x]).map(k=>got[k]+' '+(STUFF[k]||k)).join(', '),p)}
   else if(b.type==='particle accelerator')smashPanel(c,b,a,p);
+  else if(b.type==='atom battery')el('p','Warm to the touch. It will go on longer than you will.',p);
   else if(b.type==='battery_')el('p','Charged to '+Math.round((b.ch||0)/VOLT.cell*100)+'%.',p);
-  else el('p',b.pow?(b.type==='air fan'?'Blowing. The air is getting better.':b.type==='shock coil'?'Humming. Keep monsters on the other side.':'It is on.'):'It has no power.',p);
+  else el('p',b.pow?(b.type==='air fan'?'Blowing. The air is getting better.':b.type==='shock coil'?'Humming. Keep monsters on the other side.':b.type==='electromagnet'?'Pulling. Everything loose with iron in it comes here.':'It is on.'):'It has no power.',p);
   el('p',s[0]||s[3]?'This grid makes '+s[0]+' power and uses '+s[1]+'.'+(s[3]?' Its power banks are at '+s[2]+'%.':'')+(s[1]>s[0]&&!(s[2]>0)?' That is too little, so some things are off.':''):WIRES.some(w=>w.includes(b.id))?'No power on this wire.':'Not connected. Pick Wire in the building menu, under Power.',p)}
 const elecSig=b=>b&&ELEC[b.type]?[b.pow,b.cut,b.fuel>0?Math.ceil(b.fuel/20):0,Math.round((b.ch||0)/72),b.dy>>2,b.done,b.full,b.make,b.left,b.got?Object.keys(b.got).map(k=>k+b.got[k]):'',...(b.type==='particle accelerator'&&hero&&hero.bag?ATOMS.map(a=>Math.floor((hero.bag[a.k]||0)/4)):[]),(b.net_||[]).join(),setSig(b)].join():'';
 /* ---- how it looks ---- */
@@ -6606,15 +6614,15 @@ function loadGun(c,o,t){const per=NITER.per[t]||1,n=Math.min(THINGS[t].ammo,Math
 let niter=false;KEEPS.niter=[()=>niter,v=>{niter=!!v},()=>false];
 function hideNiter(){niter=true;const r=seeded(worldSeed+' niter'),old=seenT,ok=i=>{const t=T[i];return(PH[t]===4&&SOLT[t]&&!IND[t]&&PIXOF[t]==='rock'&&t!==M['stone bricks']&&t!==M.obsidian||PIXOF[t]==='soil')&&!(old&&old[i])&&!built(i%CW*CS,Math.floor(i/CW)*CS)};
   const patch=(X,Y,rx,ry,t)=>{let n=0;for(let b=-ry;b<=ry;b++)for(let a=-rx;a<=rx;a++){if(a*a/(rx*rx)+b*b/(ry*ry)>.6+r()*.5)continue;const i=(Y+b)*CW+X+a;if(i>CW*3&&i<N_-CW*6&&ok(i)&&!(t===M.sulfur&&[2,-2,CW*2,-CW*2,1,-1,CW,-CW].some(d=>HOT_(T[i+d])))){T[i]=t;n++}}return n};
-  let salt=0,sul=0;for(let n=0;n<90000&&salt<NITER.salt;n++){const X=20+Math.floor(r()*(CW-40)),y0=surf[X]/CS+14,Y=Math.floor(y0+r()*r()*(HELL-60-y0));if(Y>=HELL-60||T[Y*CW+X])continue;let d=[[1,0],[-1,0],[0,-1],[0,1]][Math.floor(r()*4)],k=1;while(k<14&&!T[(Y+d[1]*k)*CW+X+d[0]*k])k++;const x=X+d[0]*k,y=Y+d[1]*k;if(!ok(y*CW+x))continue;if(patch(x,y,3+Math.floor(r()*4),2+Math.floor(r()*3),M.saltpeter)>4)salt++}
-  for(let n=0;n<160000&&sul<NITER.sulfur;n++){const X=20+Math.floor(r()*(CW-40)),Y=Math.floor(surf[X]/CS+60+r()*(CH-90-surf[X]/CS)),near_=[0,6,-6].some(a=>[4,8].some(b=>T[(Y+b)*CW+X+a]===M.lava));if(!near_&&r()>.02||!ok(Y*CW+X))continue;if(patch(X,Y,3+Math.floor(r()*4),2+Math.floor(r()*3),M.sulfur)>5)sul++}
+  let salt=0,sul=0;for(let n=0;n<90000&&salt<NITER.salt;n++){const X=GA+20+Math.floor(r()*(GB-GA-40)),y0=surf[X]/CS+14,Y=Math.floor(y0+r()*r()*(HELL-60-y0));if(Y>=HELL-60||T[Y*CW+X])continue;let d=[[1,0],[-1,0],[0,-1],[0,1]][Math.floor(r()*4)],k=1;while(k<14&&!T[(Y+d[1]*k)*CW+X+d[0]*k])k++;const x=X+d[0]*k,y=Y+d[1]*k;if(!ok(y*CW+x))continue;if(patch(x,y,3+Math.floor(r()*4),2+Math.floor(r()*3),M.saltpeter)>4)salt++}
+  for(let n=0;n<160000&&sul<NITER.sulfur;n++){const X=GA+20+Math.floor(r()*(GB-GA-40)),Y=Math.floor(surf[X]/CS+60+r()*(CH-90-surf[X]/CS)),near_=[0,6,-6].some(a=>[4,8].some(b=>T[(Y+b)*CW+X+a]===M.lava));if(!near_&&r()>.02||!ok(Y*CW+X))continue;if(patch(X,Y,3+Math.floor(r()*4),2+Math.floor(r()*3),M.sulfur)>5)sul++}
   mats=1;return[salt,sul]}
 FRESH.push(()=>hideNiter());AFTERLOAD.push(()=>{if(!niter&&!NET.client)hideNiter()});
 /* know: finished steps; now: the one being worked on; left: seconds */
 let RES={know:[],now:null,left:0};
 const allBut=L=>({know:Object.keys(STEPS).filter(k=>!L.includes(k)),now:null,left:0});
 /* a world from before the tree keeps all it could make, except guns */
-KEEPS.research=[()=>RES,v=>{RES=v&&Array.isArray(v.know)?v:{know:[],now:null,left:0}},()=>allBut([...GUNSTEPS,'atoms'])];FRESH.push(()=>{RES={know:[],now:null,left:0}});
+KEEPS.research=[()=>RES,v=>{RES=v&&Array.isArray(v.know)?v:{know:[],now:null,left:0}},()=>allBut([...GUNSTEPS,'atoms',...Object.keys(STEPS2)])];FRESH.push(()=>{RES={know:[],now:null,left:0}});
 const knownStep=k=>RES.know.includes(k),openTo=i=>!survival()||!LOCKOF[i]||knownStep(LOCKOF[i]),stepReady=k=>!knownStep(k)&&(STEPS[k].req||[]).every(knownStep);
 const needsStep=i=>'Needs research: '+STEPS[LOCKOF[i]].n;
 /* half price: your kingdom knows it, or you have one with you */
@@ -6651,7 +6659,7 @@ const sigStudy=()=>JSON.stringify([RES.know.length,RES.now,studyPick,hero&&hero.
 function drawStudy(){const old=STUDY&&STUDY.querySelector('.w'),sx=old?old.scrollLeft:0,sy=old?old.scrollTop:0;if(STUDY)STUDY.remove();const w=STUDY=el('div',null,document.body);w.id='study';w.setAttribute('role','dialog');w.setAttribute('aria-label','Research');w.onclick=e=>{if(e.target===w)shutStudy()};for(const n of['wheel','pointerdown','mousedown'])w.addEventListener(n,e=>e.stopPropagation());studySig=sigStudy();
   const p=el('div',null,w);p.className='p';const x=el('button','Close',p);x.className='x';x.onclick=shutStudy;el('h2','Research',p);el('p',RES.now?'Working on '+STEPS[RES.now].n+'.':survival()?'Pick a step. It takes materials once, then some time. Everyone in this world shares what is learned.':'In Creative everything is open already.',p).className='t';
   const W_=el('div',null,p);W_.className='w';const G=el('div',null,W_);G.className='g';const H=54,X=k=>108+STEPS[k].at*194,Y=k=>4+BRANCH.indexOf(STEPS[k].b)*H;G.style.height=BRANCH.length*H+'px';
-  const S=document.createElementNS('http://www.w3.org/2000/svg','svg');S.setAttribute('width',1280);S.setAttribute('height',BRANCH.length*H);G.append(S);
+  const S=document.createElementNS('http://www.w3.org/2000/svg','svg');S.setAttribute('width',1490);S.setAttribute('height',BRANCH.length*H);G.append(S);
   for(const k in STEPS)for(const r of STEPS[k].req||[]){const a=X(r)+170,b=Y(r)+22,c=X(k),d=Y(k)+22,m=c-12,l=document.createElementNS('http://www.w3.org/2000/svg','path');l.setAttribute('d','M'+a+' '+b+(b===d&&c-a<40?'H'+c:c-a<40?'H'+(a+12)+'V'+d+'H'+c:'H'+(a+8)+'V'+(d-27)+'H'+(c-8)+'V'+d+'H'+c));l.setAttribute('fill','none');l.setAttribute('stroke',k===studyPick?'#f7f8f3':knownStep(r)?'#5f9a76':'#46575b');l.setAttribute('stroke-width',k===studyPick?2.6:2);S.append(l)}
   BRANCH.forEach((n,i)=>{const t=el('div',n,G);t.className='b';t.style.top=i*H+17+'px'});
   for(const k in STEPS){const q=STEPS[k],t=el('button',null,G);t.className='s '+(knownStep(k)||!survival()?'done':RES.now===k?'now':stepReady(k)?'can':'shut')+(k===studyPick?' pick':'');t.style.left=X(k)+'px';t.style.top=Y(k)+'px';t.append(picOf(q.opens[0]));el('span',q.n,t);t.setAttribute('aria-label',q.n+(knownStep(k)?', known':RES.now===k?', in progress':stepReady(k)?', can be started':', locked'));if(RES.now===k)el('i',null,t);t.onclick=()=>{studyPick=k;drawStudy()}}
@@ -6676,7 +6684,7 @@ for(const a of ATOMS){const k=a.k,t=matOf(a);if(OWNKIND.includes(k))continue;EKI
 const diggerGets=(c,t)=>{const k=PIXOF[t];return k&&EKIND.has(k)&&c!==hero&&!c.inv?'rock':k};
 CATS.Elements=ATOMS.map(a=>a.name);
 /* ---- burning: some elements color a flame ---- */
-const flameOf=t=>{const a=ATOMOF[t];return a&&a.F.fl},puffAt=(i,col,n)=>{if(NET.puffs)NET.puffs(i,col,n);const x=i%CW,y=Math.floor(i/CW);if(x<vis[0]||x>vis[1]||y<vis[2]||y>vis[3]||fx.length>500)return;for(let k=0;k<n;k++)fx.push({x:x*CS+rnd(0,10),y:y*CS+rnd(-4,8),vx:rnd(-.5,.5),vy:rnd(-1.8,-.5),t:rnd(.5,1),col,float:1})};
+const flameOf=t=>{const a=ATOMOF[t];return a&&a.F.fl},puffAt=(i,col,n)=>{const x=i%CW,y=Math.floor(i/CW);if(x<vis[0]||x>vis[1]||y<vis[2]||y>vis[3]||fx.length>500){if(NET.puffs)NET.puffs(i,col,n);return}for(let k=0;k<n;k++)fx.push({x:x*CS+rnd(0,10),y:y*CS+rnd(-4,8),vx:rnd(-.5,.5),vy:rnd(-1.8,-.5),t:rnd(.5,1),col,float:1})};
 {const i0=ignite;ignite=function(i){const f=flameOf(T[i]);if(f)puffAt(i,f,5);return i0(i)};
  const f0=ACT[M.fire];ACT[M.fire]=(i,x,y,nb,d)=>{if(R()<.09)for(const j of nb){if(j<0)continue;const f=flameOf(T[j]);if(f){puffAt(i,f,2);break}}return f0(i,x,y,nb,d)}}
 /* ---- rules ---- */
@@ -6714,7 +6722,7 @@ let atoms=false;KEEPS.atoms=[()=>atoms,v=>{atoms=!!v},()=>false];
 function hideAtoms(){atoms=true;const r=seeded(worldSeed+' atoms'),old=seenT,NAT=new Set([M.dirt,M.soil,M.stone]),ok=i=>{const t=T[i];return(NAT.has(t)||PH[t]===4&&SOLT[t]&&!IND[t]&&PIXOF[t]==='rock'&&t!==M['stone bricks']&&t!==M.obsidian)&&!(old&&old[i])&&!built(i%CW*CS,Math.floor(i/CW)*CS)};
   const out={},shape=(X,Y,rx,ry,t,sealed)=>{if(X-rx<4||X+rx>CW-5||Y+ry>CH-8)return 0;const C=[];for(let b=-ry-2;b<=ry+2;b++)for(let a=-rx-2;a<=rx+2;a++){const e=a*a/(rx*rx)+b*b/(ry*ry),i=(Y+b)*CW+X+a;if(sealed&&e<2.2&&!ok(i))return 0;if(e>(sealed?1:.6+r()*.5))continue;if(ok(i))C.push(i)}if(C.length<6)return 0;for(const i of C){T[i]=t;L[i]=0}return C.length};
   for(const a of ATOMS){if(!a.at||OWNKIND.includes(a.k))continue;const t=matOf(a),gas=a.at==='g',pool=a.at==='l',d=gas?1+Math.floor(r()*3):pool?2+Math.floor(r()*2):+a.at,from=[0,.02,.18,.4,.62][d],to=[0,.5,.7,.88,1][d],want=gas?ATOMSET.gas:pool?ATOMSET.pool:ATOMSET.patch[d],F=a.F,sealed=gas||pool||PH[t]===2||F.w||F.fz||F.f>=.1||F.f&&a.fam==='e';let n=0;
-    for(let k=0;k<want*60&&n<want;k++){const X=20+Math.floor(r()*(CW-40)),y0=surf[X]/CS+12,Y=Math.floor(y0+(from+(to-from)*r())*(HELL-40-y0)),rx=gas?4+Math.floor(r()*4):3+Math.floor(r()*3),ry=gas?3+Math.floor(r()*2):2+Math.floor(r()*2);if(!ok(Y*CW+X))continue;if(!sealed&&[2,-2,CW*3,-CW*3].some(q=>HOT_(T[Y*CW+X+q])))continue;if(shape(X,Y,rx,ry,t,sealed))n++}out[a.sym]=n}
+    for(let k=0;k<want*60&&n<want;k++){const X=GA+20+Math.floor(r()*(GB-GA-40)),y0=surf[X]/CS+12,Y=Math.floor(y0+(from+(to-from)*r())*(HELL-40-y0)),rx=gas?4+Math.floor(r()*4):3+Math.floor(r()*3),ry=gas?3+Math.floor(r()*2):2+Math.floor(r()*2);if(!ok(Y*CW+X))continue;if(!sealed&&[2,-2,CW*3,-CW*3].some(q=>HOT_(T[Y*CW+X+q])))continue;if(shape(X,Y,rx,ry,t,sealed))n++}out[a.sym]=n}
   mats=1;return out}
 FRESH.push(()=>{hideAtoms()});AFTERLOAD.push(()=>{if(!atoms&&!NET.client)hideAtoms()});
 /* ---- a glass jar picks up gases and liquids ---- */
@@ -6762,7 +6770,7 @@ function drawTable(){const old=TABLE&&TABLE.querySelector('.w'),sx=old?old.scrol
   const p=el('div',null,w);p.className='p';const x=el('button','Close',p);x.className='x';x.onclick=shutTable;el('h2','Periodic table',p);el('p',survival()?'Found in this world: '+FOUNDEL.length+' of 118. An element is found when someone carries it.':'Pick one to paint with it.',p);
   const W_=el('div',null,p);W_.className='w';const G=el('div',null,W_);G.className='g';const K=el('div',null,G);K.className='key';for(const f in FAM){const s=el('span',null,K);el('em',null,s).style.background=FAM[f][1];s.append(FAM[f][0])}
   for(const a of ATOMS){const [c,r]=placeOf(a.z),b=el('button',null,G),on=elFound(a.z);b.style.gridArea=r+'/'+c;b.style.background=FAM[a.fam][1];b.className=(on?'':'un')+(a.z===tableAt?' on':'');el('i',a.z,b);el('b',a.sym,b);if(on)el('s',null,b).style.background='rgb('+RGB[matOf(a)].slice(0,3)+')';{const u=el('u',a.name,b);if(a.name.length>9)u.style.fontSize=(8.6*9.6/a.name.length).toFixed(1)+'px'}b.setAttribute('aria-label',a.name+(on?'':', not found yet'));b.onclick=()=>{tableAt=a.z;drawTable()}}
-  const D=el('div',null,p);D.className='d';const a=ATOMS[tableAt-1],on=elFound(a.z),s=el('div',null,D);s.className='s';s.style.background=on?'rgb('+RGB[matOf(a)].slice(0,3)+')':'#202d31';const I=el('div',null,D);el('h3',a.name+' ('+a.sym+'), number '+a.z,I);const q=traits(a);el('p',FAM[a.fam][0]+', '+phaseOf(a)+'. '+(on?a.fact:'Nobody here has found it yet.'),I);if(on&&q.length)el('p',capital(q.join(', '))+'.',I);el('p',(OWNKIND.includes(a.k)?'In the ground as ore or patches.':whereAt(a))+(hero&&hero.bag&&hero.bag[a.k]>=1?' You carry '+Math.floor(hero.bag[a.k])+'.':''),I);
+  const D=el('div',null,p);D.className='d';const a=ATOMS[tableAt-1],on=elFound(a.z),s=el('div',null,D);s.className='s';s.style.background=on?'rgb('+RGB[matOf(a)].slice(0,3)+')':'#202d31';const I=el('div',null,D);el('h3',a.name+' ('+a.sym+'), number '+a.z,I);const q=traits(a);el('p',FAM[a.fam][0]+', '+phaseOf(a)+'. '+(on?a.fact:'Nobody here has found it yet.'),I);if(on&&q.length)el('p',capital(q.join(', '))+'.',I);el('p',(OWNKIND.includes(a.k)?'In the ground as ore or patches.':whereAt(a))+(hero&&hero.bag&&hero.bag[a.k]>=1?' You carry '+Math.floor(hero.bag[a.k])+'.':''),I);{const u=on?usesOf(a.k):[];if(u.length)el('p','Used for '+(u.length>6?u.slice(0,5).join(', ')+' and '+(u.length-5)+' more things':u.length>1?u.slice(0,-1).join(', ')+' and '+u[u.length-1]:u[0])+'.',I)}
   if(!survival()&&!hero){const t=el('button','Paint with it',I);t.className='go';t.onclick=()=>{shutTable();openTab('Materials');openCat('Elements');setTool({kind:'Materials',id:a.k})}}
   W_.scrollLeft=sx;W_.scrollTop=sy}
 addEventListener('keydown',e=>{if(TABLE){if(e.key==='Escape'||e.key.toLowerCase()==='p'&&!e.repeat){e.preventDefault();e.stopImmediatePropagation();shutTable()}return}if(e.key.toLowerCase()==='p'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!onScreen&&card.hidden&&!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)&&!STUDY){e.preventDefault();openTable()}},true);
@@ -6919,6 +6927,475 @@ const CALMNIGHTS={near:[1,2],world:[2,5]},nightNo=()=>Math.floor(time/DAY+.12),d
 </script>
 <script>
 'use strict';
+/* ================= uses for the elements =================
+   Alloys and what is made of them, fireworks, magnets, colored lights, a lantern and a battery that never run out, and thermite.
+   Costs may name any element: it is paid from the bag like other pixels. */
+const ALLOYSET={magnet:4,most:5,pull:460,hold:46,cheer:950,gap:40,burst:46,scorch:115,melt:[3,11],atom:4};
+/* bars are things in the bag, made at a workbench */
+const ALLOYS={'bronze bars':{cost:{copper:6,tin:2},n:4,c:'#b9783a',l:'#e8b878',tip:'copper and tin'},'steel bars':{cost:{iron:8,coal:4,manganese:1},n:4,c:'#6f8794',l:'#dbe9ef',tip:'iron, coal and a pinch of manganese'},
+  'light bars':{cost:{aluminum:8,magnesium:2},n:4,c:'#c3ced4',l:'#ffffff',tip:'aluminum and magnesium, for light armor'},'carbide bars':{cost:{tungsten:6,carbon:3,cobalt:1},n:3,c:'#4b4f57',l:'#a9b6c0',tip:'tungsten, carbon and cobalt. Hardly anything is harder'}};
+const newThing=(k,th,cost,tab,tip)=>{THINGS[k]=th;if(cost)RECIPE[k]=cost;KEEP.push(k);TABS[tab].push(k);if(tip)TOMETIP[k]=': '+tip};
+for(const k in ALLOYS){const q=ALLOYS[k];newThing(k,{r:9,bounce:.1},q.cost,'Items',q.tip);YIELD[k]=q.n;SOME.push(k);ITEMART[k]=()=>{for(const [x,y] of[[-6,4],[6,4],[0,-4]]){g.fillStyle=q.c;g.beginPath();g.moveTo(x-7,y+4);g.lineTo(x-4.6,y-3);g.lineTo(x+4.6,y-3);g.lineTo(x+7,y+4);g.fill();rect_(q.l,x-4,y-2.4,8,1.6,.6)}}}
+/* tools and swords of an alloy. p: how hard, as with the metals */
+Object.assign(METAL,{bronze:{n:'Bronze',p:3,c:'#b9783a',l:'#f0c890'},steel:{n:'Steel',p:5,c:'#6f8794',l:'#e6f1f5'},carbide:{n:'Carbide',p:7,c:'#4b4f57',l:'#b9c6d0'}});
+for(const [m,bar,tools,d,t] of[['bronze','bronze bars',['pickaxe','axe','shovel'],.27,.39],['steel','steel bars',['pickaxe','axe','shovel'],.36,.38],['carbide','carbide bars',['pickaxe','axe'],.47,.36]]){const M_=METAL[m],q=M_.p-1;
+  for(const b of tools){const k=m+' '+b,W_=WEP[b];TIER[k]={base:b,p:M_.p,m};WEP[k]={...W_,n:M_.n+' '+b,d:W_.d+q*({pickaxe:.025,axe:.035,shovel:.02}[b]),crit:(W_.crit||0)+q*.01};if(b==='pickaxe')WEP[k].tip=M_.p>6?'digs all the way down':'digs rock down to '+deepest(M_.p)+' m';newThing(k,{...THINGS[b]},{[bar]:{pickaxe:5,axe:4,shovel:3}[b],wood:4},'Equipment')}
+  const k=m+' sword';TIER[k]={base:'metal sword',p:M_.p,m};WEP[k]={n:M_.n+' sword',how:'swing',d,t,R:92,kb:5.5,crit:.05+M_.p*.01};newThing(k,{...THINGS.sword},{[bar]:5,wood:4},'Equipment')}
+for(const k in TIER)if(WEP[k]&&!BLADE[k]){const e=EDGE[TIER[k].base]||{dt:'blunt'};for(const f in e)if(f!=='tip'||TIER[k].base!=='metal sword')if(WEP[k][f]===undefined)WEP[k][f]=e[f];BLADE[k]=WEP[k].dt}
+/* light plate: nearly as good as steel plate, and you can run in it */
+SUIT['light plate']={...SUIT.armour,cut:.34,stab:.5,pierce:.6,blunt:.8,pace:1};SUITCOL['light plate']=['#c3ced4','#7f929c'];newThing('light plate',{r:14,bounce:.1,slot:'body'},{'light bars':7,leather:2},'Equipment');SOME.push('light plate');ITEMART['light plate']=()=>suitArt('light plate');
+
+/* ---- fireworks: one color for each element ---- */
+const FIREW={red:['strontium','#ff3a4e'],orange:['calcium','#ff9a3c'],yellow:['sodium','#ffd83c'],green:['barium','#58e070'],blue:['copper','#4aa8ff'],purple:['potassium','#c98bff'],white:['magnesium','#ffffff']};
+for(const c in FIREW){const k=c+' firework',[e,col]=FIREW[c];newThing(k,{r:8,bounce:.1},{gunpowder:1,wood:1,[e]:2},'Items','click to shoot it up. Colored by '+e+'. Monsters don\'t like it');YIELD[k]=3;
+  ITEMART[k]=()=>{rect_('#8a6238',-1,-2,2,17,.8);rect_(col,-4,-9,8,12,1.5);rect_('rgba(255,255,255,.55)',-4,-5,8,2.2,0);poly_('#4a3a34',-5,-9,5,-9,0,-16)}}
+SHOT.firework={};SHOT.thermite={};
+const shine_=(x,y,col,big)=>fx.push({x,y,vx:0,vy:0,t:.6,col,big});
+function skyBurst(q){const x=q.x,y=q.y,col=q.col||'#ffffff';shine_(x,y,col,34);for(let i=0;i<ALLOYSET.burst;i++){const a=i/ALLOYSET.burst*Math.PI*2+rnd(-.08,.08),v=i%3?rnd(3.2,4.4):rnd(1.2,2.6);fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-.6,t:rnd(.95,1.45),col:i%7?col:'#fff6dc'})}ring(x,y,col,90);if(typeof SND!=='undefined'&&SND.play)SND.play('boom',x,y,{gap:.05,v:.55,range:3});
+  for(const f of [...foes])if(!f.dead&&f.ally==null){const [a,b]=midAt(f);if(Math.hypot(a-x,b-y)<ALLOYSET.scorch){if(!f.K.hot)f.burn=Math.max(f.burn||0,1.5);wound(f,q.by&&q.by.p?q.by:null,.3,Math.sign(a-x)||1,a,b,'blast')}}
+  for(const c of chars)if(isZombie(c)&&Math.hypot(c.x-x,c.fl-50-y)<ALLOYSET.scorch)c.burn=Math.max(c.burn||0,2);
+  if(y<surfaceY(x)+60)for(const c of chars){if(!alive(c)||c.dead||c===hero||c.net||c.pose==='lie'||Math.abs(c.x-x)>ALLOYSET.cheer||c.fl>surfaceY(c.x)+90||c.oohT>time)continue;c.oohT=time+ALLOYSET.gap;feel(c,.07);if(!c.sawFire){c.sawFire=1;remember(c,'Saw fireworks')}if(c.sayT<=0&&R()<.4)say(c,pick(['Ooooh!','Look up!','So pretty!','Again! Again!','That one was the best.','What a color!']),2)}}
+/* thermite goes through rock, brick and steel alike, and leaves a little iron behind */
+function meltHole(x,y,by){const [w,h]=ALLOYSET.melt,X=Math.floor(x/CS),Y=Math.floor(y/CS);let last=-1;for(let b=-2;b<h;b++)for(let a=-w;a<=w;a++){if(Math.abs(a)>w-(b>h*.6?1.5:0)+(R()<.3?-1:0))continue;const i=(Y+b)*CW+X+a;if(X+a<2||X+a>=CW-2||Y+b<1||Y+b>=CH-5||IND[T[i]])continue;if(T[i]&&PH[T[i]]!==3)last=i;put(i,R()<.4?4:0,16+R()*24)}if(last>=0)put(last,M['molten metal']);mats=1;
+  for(let i=0;i<26;i++)fx.push({x,y,vx:rnd(-3,3),vy:rnd(-5,-1),t:rnd(.6,1.1),col:i%2?'#fff4cf':'#ffb04a'});shine_(x,y,'#fff2c0',80);if(typeof SND!=='undefined'&&SND.play)SND.play('crack',x,y,{gap:.05});
+  for(const c of everyone())if(!c.dead&&Math.hypot(c.x-x,(c.foe?c.y:c.fl)-y)<70&&!(c.K&&c.K.hot)){c.burn=Math.max(c.burn||0,2.5);if(by&&by.p)c.burnBy=by}}
+newThing('thermite charge',{r:9,bounce:.1},{aluminum:4,iron:6,magnesium:1},'Items','click to throw. Burns a deep hole through anything but bedrock');YIELD['thermite charge']=2;
+ITEMART['thermite charge']=()=>{rect_('#5a4038',-7,-6,14,14,3);rect_('#c8553d',-7,-1,14,4,0);rect_('#d9dde0',-1,-12,2,7,.6);spot_(0,-13,2.2,'#fff2c0')};
+{const use0=useItem,foes0=foesTick,fly0=drawFlying;
+  const cast=(c,k,v,o)=>{const a=reachTo(c,40),n=c.p.neck;spend(c);c.hcd=.6;c.kick=1;c.face=Math.sign(a.ux)||c.face;c.reach={x:a.x,y:a.y};darts.push({k,by:c,x:n.x+a.ux*26,y:n.y+8+a.uy*26,vx:a.ux*v,vy:a.uy*v-1,...o});handOn(c);hudSig=''};
+  useItem=function(c,s){const t=s.o.type,m=/^(\w+) firework$/.exec(t);if(m&&FIREW[m[1]]){if(typeof SND!=='undefined'&&SND.play)SND.play('fuse',c.x,c.fl-50,{gap:.05});return cast(c,'firework',9.5,{col:FIREW[m[1]][1],g:-.02,d:.1,t:1.05})}
+    if(t==='thermite charge')return cast(c,'thermite',9,{g:.18,d:.05,t:4});
+    if(t==='radium lantern'){setLight(c,s);held=held?2:0;return}
+    if(ALLOYS[t]||t==='magnet'){if(c.sayT<=0)say(c,t==='magnet'?'It works while I carry it. Iron comes along when I dig near it.':'Good metal. A workbench can make something of it.');c.hcd=.35;return}return use0(c,s)};
+  foesTick=function(){const B=darts.filter(q=>q.k==='firework'||q.k==='thermite');foes0();for(const q of B){if(q.t<=0||!darts.includes(q)||q.k==='thermite'&&FLUID(at_(q.x,q.y))){q.t=0;if(q.k==='firework')skyBurst(q);else meltHole(q.x,q.y,q.by)}else if(R()<.7)fx.push({x:q.x,y:q.y,vx:rnd(-.3,.3),vy:rnd(0,.8),t:.5,col:q.k==='firework'?'#ffcf7a':'#fff2c0'})}if(B.length)darts=darts.filter(q=>q.t>0);if(!onGuest())pullTick()};
+  drawFlying=function(q){if(q.k!=='firework'&&q.k!=='thermite')return fly0(q);g.save();g.translate(q.x,q.y);if(q.k==='firework'){g.rotate(Math.atan2(q.vy,q.vx)+Math.PI/2);ITEMART[Object.keys(FIREW).find(c=>FIREW[c][1]===q.col)+' firework']()}else{g.rotate(q.t*11);ITEMART['thermite charge']()}g.restore()}}
+
+/* ---- magnets ---- */
+newThing('magnet',{r:8,bounce:.1},{neodymium:4,iron:6,boron:1},'Items','carry it. Iron, nickel and cobalt close to where you dig come along by themselves');
+const magnetArt=(s,on)=>{g.lineWidth=5*s;g.lineCap='butt';g.strokeStyle='#d23f36';g.beginPath();g.arc(0,-1*s,7*s,Math.PI,0);g.lineTo(7*s,5*s);g.moveTo(-7*s,-1*s);g.lineTo(-7*s,5*s);g.stroke();rect_('#dfe6e9',-9.5*s,5*s,5*s,4*s,0);rect_('#dfe6e9',4.5*s,5*s,5*s,4*s,0)};
+ITEMART.magnet=()=>magnetArt(1);
+const DRAWN=['iron','nickel','cobalt'];
+{const d0=dig;dig=function(c,xa,xb,ya,yb){const r=d0.apply(this,arguments);if(c!==hero||!invHas(c,'magnet'))return r;const m=ALLOYSET.magnet,X=xa+xb>>1,Y=ya+yb>>1;let n=0;for(let k=1;k<=m&&n<ALLOYSET.most;k++)for(let b=-k;b<=k&&n<ALLOYSET.most;b++)for(let a=-k;a<=k&&n<ALLOYSET.most;a++){if(Math.max(Math.abs(a),Math.abs(b))!==k)continue;const x=X+a,y=Y+b;if(x<1||x>=CW-1||y<0||y>=CH-4)continue;const i=y*CW+x,t=T[i];if(!DRAWN.includes(PIXOF[t])||!SOLID(t)||IND[t]||built(x*CS,y*CS)||tooHard(c,t,x,y)||!stow(c,t,1))continue;put(i,0);n++;fx.push({line:[x*CS+5,y*CS+5,c.p.neck.x,c.p.neck.y+18],t:.6,vx:0,vy:0,x:0,y:0,col:'#e6edf0'})}return r}}
+/* loose things with iron in them fly to an electromagnet and stay there while it has power */
+const IRONIC=new Map(),ironIn=t=>{if(!IRONIC.has(t)){const q=RECIPE[t]||SCRAP[t]||{};IRONIC.set(t,!!(q.iron||q['steel bars'])&&!(THINGS[t]&&(THINGS[t].fixed||THINGS[t].box)))}return IRONIC.get(t)};
+function pullTick(){if(gridT%2)return;const E_=objs.filter(o=>o.type==='electromagnet'&&o.pow&&!o.holder);if(gridT%20===0)for(const b of objs)if(b.mag&&(b.holder||!E_.some(m=>m.id===b.mag))){b.mag=0;b.stuck=0}if(!E_.length)return;
+  for(const b of objs){if(b.holder||b.beast||b.furn||b.build||b.tied||b.mag||b.stuck||b.fuse!=null||!ironIn(b.type))continue;for(const m of E_){const dx=m.x-b.x,dy=m.y+30-b.y,d=Math.hypot(dx,dy);if(d>ALLOYSET.pull||!clear_(m.x,m.y+26,b.x,b.y-6))continue;b.still=0;if(d<ALLOYSET.hold){b.mag=m.id;b.stuck=1;b.vx=b.vy=0;ding('clang',b.x,b.y,{gap:.08,v:.5});break}const f=1.1+1.6*(1-d/ALLOYSET.pull);b.vx+=dx/d*f;b.vy+=dy/d*f-.35;const v=Math.hypot(b.vx,b.vy);if(v>13){b.vx*=13/v;b.vy*=13/v}break}}}
+
+/* ---- lights, a lantern and a battery ---- */
+const TUBE={helium:['#ffd0a8',[255,214,180]],neon:['#ff5a36',[255,110,70]],argon:['#a07bff',[170,135,255]],krypton:['#d8f5d0',[215,245,215]],xenon:['#7fb8ff',[140,190,255]]};
+for(const k in TUBE){const id=k+' light';ELEC[id]={at:-7,need:1,n:capital(k)+' light',cost:{sand:3,copper:1,[k]:2},r:10,wall:1,d:'A glass tube full of '+k+' that glows in its own color. Hangs from a wall, a ceiling or a power pole. Takes 1 power'};
+  ITEMART[id]=function(o){const on=!o||o.pow||o.off===undefined,c=TUBE[k][0];rect_('#2f3b3f',-13,-10,3,7,1);rect_('#2f3b3f',10,-10,3,7,1);const p=w=>{g.lineWidth=w;g.beginPath();g.moveTo(-11,-4);g.bezierCurveTo(-9,8,-3,-8,0,2);g.bezierCurveTo(3,10,9,-6,11,-4);g.stroke()};g.lineCap='round';if(on){g.save();g.globalAlpha*=.3;g.strokeStyle=c;p(11);g.restore()}g.strokeStyle=on?c:'#8d9aa0';p(4.5);g.strokeStyle=on?'#fffaf4':'#b5c0c5';p(1.6)}}
+ELEC['atom battery']={at:-22,give:1,n:'Atom battery',cost:{plutonium:6,lead:12,copper:6},r:22,hw:20,d:'Warm from the inside. Gives '+ALLOYSET.atom+' power day and night, and never needs filling'};
+ITEMART['atom battery']=function(o){rect_('#39464b',-20,14,40,8,2);for(let i=0;i<5;i++)rect_('#8b9aa3',-19+i*8.4,-14,4.6,28,1.5);rect_('#5f6d73',-20,-18,40,6,2);spot_(0,0,8.5,'#f2c83c');g.fillStyle='#2b3639';for(let i=0;i<3;i++){const a=i*2.094-1.57;g.beginPath();g.moveTo(0,0);g.arc(0,0,7,a-.52,a+.52);g.fill()}spot_(0,0,1.8,'#f2c83c')};
+ELEC.electromagnet={at:-16,need:2,n:'Electromagnet',cost:{iron:14,copper:10,nickel:2},r:18,wall:1,d:'Hang it up. Loose gear with iron in it flies to it and stays there until the power stops. Takes 2 power'};
+ITEMART.electromagnet=function(o){const on=o&&o.pow||!o||!o.id;rect_('#2f3b3f',-4,-18,8,10,1);rect_('#46555a',-18,-9,36,8,2);for(let i=0;i<6;i++)rect_(i%2?'#c97a3e':'#a35d2b',-13+i*4.4,-1,4.2,9,1);rect_('#d23f36',-18,-1,6,16,1);rect_('#d23f36',12,-1,6,16,1);rect_('#dfe6e9',-18,12,6,5,0);rect_('#dfe6e9',12,12,6,5,0);if(on&&o&&o.id){g.save();g.globalAlpha*=.4;g.strokeStyle='#bfe4ff';g.lineWidth=1.5;for(let i=0;i<3;i++){const k=(time*.9+i/3)%1;g.beginPath();g.arc(0,16,10+(1-k)*22,.5,2.64);g.stroke()}g.restore()}};
+elecParts('Power');for(const k in TUBE){GLIM[k+' light']=15;delete THINGS[k+' light'].box}
+LAMPS['radium lantern']={s:25,col:[150,255,180]};newThing('radium lantern',{r:11,bounce:.1},{radium:2,sand:4,copper:2},'Equipment','click to set it down. Never goes out, not even under water');
+ITEMART['radium lantern']=function(){g.save();g.globalAlpha*=.3;spot_(0,1,15,'#96ffb4');g.restore();rect_('#4a5a52',-7,8,14,4,1);rect_('#4a5a52',-6,-10,12,4,1);rect_('rgba(150,255,180,.85)',-5.5,-6,11,14,2.5);rect_('#eafff0',-2,-4,4,10,2);g.strokeStyle='#4a5a52';g.lineWidth=1.8;g.beginPath();g.arc(0,-10,5,Math.PI,0);g.stroke()};
+{const f0=flameAt;flameAt=function(x,y,q){return q===LAMPS['radium lantern']?q.s:f0(x,y,q)}}
+
+/* ---- research ---- */
+const STEPS2={alloy:{n:'Alloys',b:'Alloys',at:2,t:70,req:['iron'],cost:{iron:14,copper:10,coal:10},opens:['bronze bars','bronze pickaxe','bronze axe','bronze shovel','bronze sword','steel bars','steel pickaxe','steel axe','steel shovel','steel sword']},
+  light:{n:'Light metal',b:'Alloys',at:3,t:80,req:['alloy'],cost:{iron:16,coal:12,copper:8},opens:['light bars','light plate']},
+  carbide:{n:'Tungsten carbide',b:'Alloys',at:4,t:150,req:['light','fine'],cost:{iron:26,silver:10,coal:20},opens:['carbide bars','carbide pickaxe','carbide axe','carbide sword']},
+  show:{n:'Fireworks',b:'Elements',at:3,t:60,req:['powder'],cost:{coal:8,saltpeter:12,wood:12},opens:Object.keys(FIREW).map(c=>c+' firework').concat('thermite charge')},
+  tubes:{n:'Glowing gases',b:'Elements',at:4,t:70,req:['power'],cost:{copper:14,sand:14},opens:Object.keys(TUBE).map(k=>k+' light').concat('radium lantern')},
+  magnet:{n:'Magnets',b:'Elements',at:5,t:90,req:['tubes'],cost:{iron:24,copper:20},opens:['magnet','electromagnet']},
+  nuclear:{n:'Atom battery',b:'Elements',at:6,t:170,req:['magnet','atoms'],cost:{copper:30,iron:30,gold:8},opens:['atom battery']}};
+BRANCH.push('Alloys','Elements');for(const k in STEPS2){STEPS[k]=STEPS2[k];for(const i of STEPS2[k].opens)LOCKOF[i]=k}
+Object.assign(SEE.human,{magnet:'It tugs at my belt buckle.','thermite charge':'This is for walls that say no.','radium lantern':'So pretty. I should not lick it.','steel bars':'Now that is metal.'});
+/* the periodic table says what each element is good for */
+function usesOf(k){const L=new Set(),n=q=>partName(q).toLowerCase();for(const q in RECIPE)if(RECIPE[q][k])L.add(FIREW[q.split(' ')[0]]&&/firework$/.test(q)?q+'s':n(q));for(const q in BPARTS)if(BPARTS[q].cost&&BPARTS[q].cost[k]&&!RECIPE[q])L.add(n(q));for(const z in SMASH)if((SMASH[z]||[]).includes&&SMASH[z].includes(k))L.add('the particle accelerator');return[...L]}
+</script>
+<script>
+'use strict';
+/* ================= taming and riding =================
+   Animals come to trust whoever feeds them what they like. Once tamed they follow, wait where told, give wool and milk, fight or find things.
+   Horses, cows and deer can be ridden with a saddle. The rider's own body does the moving (rideStep) and the animal is carried along,
+   so riding works the same for a guest as for the host. o.pl says which player an animal belongs to: it knows the soul, not the body. */
+const TAMESET={chew:5,calm:300,quick:3.4,     /* seconds between meals; how near a hand with food keeps it calm; walking faster than this scares it */
+  give:240,love:60,rest:200,crowd:125,        /* seconds until the next wool or milk; how long a fed animal looks for a mate; rest after a young one; most animals */
+  guard:340,far:1100,                         /* how far from its owner a dog goes for a monster; whistling fetches animals farther off than this */
+  find:[240,420],                             /* seconds between things a fox brings */
+  wind:12,rest_:9,hit:.35,throws:10};                   /* seconds of galloping, seconds to catch breath, share of blows that land on the mount, how hard a push has to be to throw the rider */
+const LIKES={dog:['meat','cooked meat','bread'],cat:['meat','cooked meat','milk'],rabbit:['grass','herbs','apple'],sheep:['grass','herbs'],cow:['grass','apple'],horse:['apple','grass','bread'],deer:['apple','herbs','grass'],fox:['meat','cooked meat']};
+/* how many meals until it trusts you */
+const TRUST={dog:1,cat:2,rabbit:2,sheep:2,cow:2,horse:3,fox:4,deer:5};
+/* v speed, up: jump, by and d: where the back is, len, zz: how far it lies down */
+const RIDE={horse:{v:4.3,up:11.2,by:-9,d:11,len:25,zz:31},cow:{v:2.5,up:8,by:-3,d:13,len:26,zz:19},deer:{v:4,up:12.2,by:-4,d:9,len:17,zz:14}};
+/* grown animals people can ride are bigger than they were */
+const TALL={horse:1.45,cow:1.25,deer:1.3};
+const BITE={dog:{d:.15,t:.75},fox:{d:.1,t:.8}},FINDS=['herbs','spices','apple','grass','leather','meat'];
+const petName=o=>o.name||'the '+o.type,likesOf=o=>andList(LIKES[o.type]).replace(/ and ([^ ]+( meat)?)$/,' or $1'),grownBeast=o=>(o.size||1)>=1;
+const myPet_=(c,o)=>!!c&&!!o&&!!o.owner&&o.owner===c.id;
+
+/* ---- things ---- */
+newThing('saddle',{r:12,bounce:.1},{leather:4,wood:3,iron:1},'Equipment','stand beside a tamed horse, cow or deer and press E');
+newThing('barding',{r:13,bounce:.1},{iron:16,leather:3},'Equipment','armor for an animal with a saddle. It takes half the damage');
+Object.assign(THINGS,{milk:{r:9,bounce:.1}});TABS.Items.push('milk');FOODS.milk={min:9,boon:{heal:1.25,tire:.85},drink:1,say:'Fresh and cold.'};TOMETIP.milk=': click to drink. For 9 minutes: '+boonText(FOODS.milk.boon);
+STEPS.mail.opens.push('barding');LOCKOF.barding='mail';
+ITEMART.saddle=function(){g.fillStyle='#5a3420';g.beginPath();g.moveTo(-12,-5);g.quadraticCurveTo(-11,-11,-7,-9);g.quadraticCurveTo(0,-3,7,-8);g.quadraticCurveTo(11,-11,12,-6);g.quadraticCurveTo(11,1,5,2);g.lineTo(-6,2);g.quadraticCurveTo(-12,1,-12,-5);g.fill();rect_('#8a5434',-6,-2,10,9,3);g.strokeStyle='#3a2216';g.lineWidth=1.6;g.beginPath();g.moveTo(-1,6);g.lineTo(-1,10);g.stroke();g.strokeStyle='#b9c3c8';g.beginPath();g.arc(-1,12,2.6,0,7);g.stroke()};
+ITEMART.barding=function(){for(let i=0;i<3;i++)rect_(i%2?'#9fb0b8':'#b9c6cc',-12+i*8,-9+i*1.5,9,15,2.5);rect_('#6f5236',-12,-10,25,3,1);spot_(-8,-3,1.2,'#5f6d73');spot_(0,-1,1.2,'#5f6d73');spot_(8,0,1.2,'#5f6d73')};
+ITEMART.milk=function(){rect_('rgba(225,238,242,.75)',-5,-9,10,18,3);rect_('#fbfaf4',-4,-4,8,12,2.5);rect_('#8a5434',-3,-12,6,4,1)};
+Object.assign(SEE.human,{saddle:'Now I need someone to put this on.',barding:'Armor for four legs.',milk:'Still warm.'});
+
+/* ---- who rides what ---- */
+const beastById=id=>objs.find(o=>o.beast&&o.id===id)||null;
+let mountAt_=-1,ridersOf_=new Map();
+function ridersNow(){if(mountAt_!==gridT||ridersOf_.size){mountAt_=gridT;ridersOf_.clear();for(const c of chars)if(c.mount&&!c.dead&&!(c.limp>0))ridersOf_.set(c.mount,c)}return ridersOf_}
+const riderOf=o=>ridersOf_.get(o.id);
+const mountOf=c=>c&&c.mount?beastById(c.mount):null;
+const ridable=(c,o)=>myPet_(c,o)&&!!RIDE[o.type]&&!!o.saddle&&grownBeast(o);
+/* how high the back is above the ground */
+const backOf=o=>{const q=RIDE[o.type];return(BEAST[o.type].r-q.by+q.d-2)*(o.size||1)};
+function mountUp(c,o){if(riderOf(o)||c.wet>8||c.limp>0||c.arr>0)return;const top=backOf(o)+85*(c.sz||1);if([-14,0,14].some(d=>SOLID(at_(o.x+d,o.y+o.r-top)))){say(c,'There is no room to sit up there.');return}
+  c.mount=o.id;c.mdir=o.dir||1;c.mwind=1;c.mv=0;c.hvy=0;c.duck=false;c.stoop=undefined;c.climb=c.jump=c.trek=null;c.x=o.x;c.fl=Math.max(c.fl-30,o.y+o.r);if(!hintRide){hintRide=1;note('A D ride · Shift gallop · W jump · E get off · H whistle')}say(c,'Up we go, '+petName(o)+'.',2);cryOf(o)}
+function dismount(c,why){const o=mountOf(c);c.mount=null;c.mv=0;c.hvy=why?-2:-4;c.fl-=2;if(o&&!why){c.x=cl(c.x-(c.mdir||1)*4,30,W-30)}}
+let hintRide=0;const cryOf=(o,h)=>{if(typeof beastCry==='function')beastCry(o,h)};
+
+/* riding: walk, gallop, jump, swim. Animals step over small bumps but do not climb walls or ladders */
+function rideStep(c,o){const dt=1/60,B=RIDE[o.type],k=o.size||1,lf=keys.a||keys.arrowleft||pad.a,rt=keys.d||keys.arrowright||pad.d,up=keys.w||keys.arrowup||keys[' ']||pad.w,dn=keys.s||keys.arrowdown||pad.s,u=(rt?1:0)-(lf?1:0),wet=c.wet>8;
+  c.trek=null;c.stuck=0;c.walk=0;c.pose='stand';c.duck=false;c.hcd=(c.hcd||0)-dt;if(!(c.hcd>.02)&&!c.arc)c.reach=null;c.strike=c.arc?c.strike:null;
+  if(c.mwind<=0)c.mpuff=1;if(c.mwind>.35)c.mpuff=0;const fast=u&&(keys.shift||pad.r)&&!c.mpuff&&!wet;c.run=false;c.mwind=cl((c.mwind??1)+(fast?-dt/TAMESET.wind:dt/TAMESET.rest_));
+  const goal=u*B.v*(fast?1.6:1)*(wet?.5:1)*(c.web>0?.5:1)*(o.life!=null?.7+.3*cl(o.life/PREY[o.type].hp):1);c.mv=(c.mv||0)+(goal-(c.mv||0))*(c.hvy?.05:.12);if(Math.abs(c.mv)<.08&&!u)c.mv=0;
+  if(u){c.mdir=u;if(!c.arc&&!(c.hcd>0&&aimX))c.face=u}if(c.arc)c.face=c.arc.f;else if(c.hcd>0&&aimX)c.face=Math.sign(aimX-c.x)||c.face;
+  const s=Math.sign(c.mv),head=backOf(o)+80*(c.sz||1);
+  if(s){const nose=(B.len+10)*k,ax=c.x+s*nose+c.mv,tall=[28,46,60].some(h=>SOLID(at_(ax,c.fl-h*k*.9))),low=SOLID(at_(c.x+s*14+c.mv,c.fl-head))||SOLID(at_(c.x+s*14+c.mv,c.fl-head+28));
+    if(tall||low){c.mv=0;if(low&&!tall&&u&&!(c.lowT>time)){c.lowT=time+6;say(c,'Too low to ride in there.',2)}}else if(c.x+c.mv>40&&c.x+c.mv<W-40){c.x+=c.mv;c.ph+=Math.abs(c.mv)*.05}else c.mv=0}
+  const g_=Math.min(floorAt(c.x,c.fl-34,null,!dn),floorAt(c.x-12*k,c.fl-34,null,!dn),floorAt(c.x+12*k,c.fl-34,null,!dn)),roof=SOLID(at_(c.x,c.fl-head-8));c.hvy=c.hvy||0;
+  if(c.hvy>=0&&c.fl>=g_-9){if(!(roof&&g_<c.fl-14))c.fl+=cl(g_-c.fl,-5,8);if(c.hvy>9)ding('land',c.x,c.fl,{gap:.2});c.hvy=0;if(up&&!roof&&!wet){c.hvy=-B.up;c.fl-=1}
+    if(c.mv&&(c.hoof=(c.hoof||0)+Math.abs(c.mv))>46*k){c.hoof=0;ding('thunk',c.x,c.fl,{gap:.1,v:.35});if(Math.abs(c.mv)>5&&R()<.5)splash(c.x-s*20,c.fl-3,'#b9a789',1)}}
+  else{c.hvy=Math.min(wet?1.6:17.5,c.hvy+(wet?.1:.42));if(wet&&(up||BODY[at_(c.x,c.fl-46*k)]==='water'))c.hvy=Math.max(-2.2,c.hvy-.5);if(c.hvy<0&&roof)c.hvy=0;const y0=c.fl;c.fl+=c.hvy;if(c.hvy>0){const f=floorAt(c.x,y0-6,null,!dn);if(c.fl>=f)c.fl=f}}
+  hands(c,dt)}
+{const h0=heroStep,fallSafe=FALL.safe;heroStep=function(c){const o=c.mount?mountOf(c):null;if(c.mount&&(!o||c.limp>0||c.dead||c.ghost)){const x=c.mount;dismount(c,1);if(!o&&x&&!(c.limp>0)&&!c.dead)knock(c,(c.mdir||1)*3,-4,1)}
+    FALL.safe=c.mount?fallSafe*1.7:fallSafe;return c.mount?rideStep(c,o):h0(c)}}
+
+/* the rider sits astride: the body is lifted onto the back and both legs hang on the near side */
+{const t0=targets;targets=function(c){const o=c.mount&&!(c.limp>0)&&!c.dead?mountOf(c):null;if(!o)return t0(c);const z=c.sz||1,H=(backOf(o)+3)/z,mv=Math.abs(c.mv||0),up=H-58.6,bob=mv>.3?Math.abs(Math.sin(c.x*(mv>5?.03:.05)))*(mv>5?5:2.5):0,f=c.mdir||1,w=c.walk,fl=c.fl,s=c.stoop,face=c.face;
+    c.walk=0;c.stoop=undefined;c.fl=fl-up-bob;let t;try{t=t0(c)}finally{c.walk=w;c.fl=fl;c.stoop=s}
+    const lean=mv>5?f*7:mv>.3?f*2:0;for(const k of['neck','head','elA','haA'])if(t[k])t[k][0]+=lean;if(!c.reach){const n=t.neck,q=ik(n[0],n[1],n[0]+f*27,n[1]+30,22,22,f);t.elB=[q[0],q[1]];t.haB=[q[2],q[3]];if(!c.hold){t.elA=[...t.elB];t.haA=[...t.haB]}}
+    const h=t.hip,sw=mv>.3?Math.sin(c.x*.05)*2:0,r=ik(h[0],h[1],h[0]+f*9+sw,h[1]+Math.min(46,H-8),30,30,-f);for(const l of['A','B']){t['kn'+l]=[r[0],r[1]];t['ft'+l]=[r[2],r[3]]}return t}}
+
+/* a ridden animal is drawn where its rider is */
+{const d0=drawThing;drawThing=function(o){const c=o.beast&&!o.holder?ridersNow().get(o.id):null;if(!c)return d0(o);const {x,y,vx,ph,dir,st,scare,name}=o;const mv=c.mv||0;o.x=c.x;o.y=c.fl-o.r;o.vx=mv;o.dir=c.mdir||1;o.ph=c.x*(Math.abs(mv)>5?.03:.045);o.st='idle';o.scare=0;o.name='';
+    try{d0(o);if(c===hero&&(c.mwind??1)<.98){const k=o.y+o.r+8;g.fillStyle='rgba(16,22,24,.6)';g.fillRect(o.x-26,k,52,5);g.fillStyle=c.mpuff?'#e0584a':'#d9c46a';g.fillRect(o.x-25,k+1,50*cl(c.mwind),3)}}finally{Object.assign(o,{x,y,vx,ph,dir,st,scare,name})}};
+  const b0=chrBeast;chrBeast=function(o){g.save();b0(o);g.restore();const q=RIDE[o.type];if(!o.saddle||!q)return;const k=o.size||1,mv=Math.abs(o.vx)>.25,run=Math.abs(o.vx)>2,w=mv?Math.sin(o.ph*(o.type==='cow'?2:1.4)):0;g.save();g.scale(o.dir*k,k);if(o.st==='sleep')g.translate(0,q.zz);else if(run&&o.type!=='deer')g.translate(0,-Math.abs(w)*3);
+    const y=q.by-q.d,s=q.len/25;g.translate(-1,y);g.scale(s,1);
+    if(o.bard){g.fillStyle='#9fb0b8';g.strokeStyle='#4f5d63';g.lineWidth=1.2;for(const [a,b] of[[-23,14],[9,14]]){g.beginPath();g.roundRect(a,1.5,b,q.d*1.25,4);g.fill();g.stroke()}g.fillStyle='#5f6d73';for(const a of[-20,-12,12,20])g.fillRect(a,4,1.8,1.8)}
+    g.fillStyle=o.bard?'#7d2f2a':'#3f6d8a';g.beginPath();g.roundRect(-11,-1,22,12,3);g.fill();g.fillStyle='rgba(255,255,255,.25)';g.fillRect(-11,8,22,1.4);
+    g.fillStyle='#5a3420';g.beginPath();g.moveTo(-10,-1);g.quadraticCurveTo(-10,-6,-6,-4);g.quadraticCurveTo(0,-1,5,-4);g.quadraticCurveTo(9,-7,9,-1);g.quadraticCurveTo(6,5,0,5);g.quadraticCurveTo(-8,5,-10,-1);g.fill();
+    g.strokeStyle='#3a2216';g.lineWidth=1.3;g.beginPath();g.moveTo(0,4);g.lineTo(1,q.d*1.3);g.stroke();g.strokeStyle='#b9c3c8';g.beginPath();g.arc(1,q.d*1.3+2,2,0,7);g.stroke();g.restore()}}
+
+/* ---- winning them over ---- */
+const holds_=c=>c.hold&&c.hold.type;
+/* a hand with the right food, moving slowly, does not scare it */
+const calm_=(o,c)=>!!LIKES[o.type]&&isPl(c)&&!(o.hurtT>time)&&(c.walk||0)<TAMESET.quick&&LIKES[o.type].includes(holds_(c));
+const lifeOf=o=>o.life==null?1:cl(o.life/(PREY[o.type].hp*(.5+.5*Math.min(1,o.size||1))));
+/* a meal, on the side that runs the world */
+function tameFeed(c,o,t){if(!c||!objs.includes(o)||!LIKES[o.type]||!LIKES[o.type].includes(t))return;const w=ownerOf(o);
+  if(o.life!=null)o.life=Math.min(PREY[o.type].hp,o.life+.4);o.scare=0;o.st='eat';o.tm=3;o.goal=null;o.fedT=time;ding(t==='milk'?'drink':'eat',o.x,o.y,{gap:.3});
+  if(w&&!w.dead){befriend(c,o);if(w===c&&grownBeast(o)&&!(o.bredT>time)){o.love=time+TAMESET.love;const m=objs.find(q=>q!==o&&q.type===o.type&&q.owner===o.owner&&q.love>time&&Math.abs(q.x-o.x)<260&&Math.abs(q.y-o.y)<120);
+      if(m&&beasts().filter(q=>q.x<OW).length<TAMESET.crowd){for(const q of[o,m]){q.love=0;q.bredT=time+TAMESET.rest}const b=addThing(o.type,(o.x+m.x)/2,o.y-4);hatch(b,1);b.owner=o.owner;b.pl=o.pl;b.name=pick(PETN.filter(n=>!objs.some(q=>q.name===n)))||'Little one';say(c,'A little one! Hello, '+b.name+'.',3.5);remember(c,b.name+' the '+b.type+' was born')}}return}
+  o.trust=(o.trust||0)+1;const need=TRUST[o.type];if(o.trust<need){fx.push({x:o.x,y:o.y-o.r-8,vx:0,vy:-.6,t:1.2,text:'♥',col:'#e9a7b5',float:1});say(c,o.trust>=need-1?'It almost trusts me.':'It is still careful. More food will help.',2.6);return}
+  o.owner=null;o.grief=0;befriend(c,o);if(myPet_(c,o)){o.pl=c===hero&&!c.net?0:c.player||c.name;o.stay=null;o.trust=0}}
+/* give what is in the hand. True when the click or key was used up by this */
+function offer(c,o,t){if(!LIKES[o.type]||!LIKES[o.type].includes(t))return false;if(Math.abs(o.x-c.x)>o.r+75||Math.abs(o.y-c.fl)>95)return false;if(time-(o.fedT??-99)<TAMESET.chew){if(c.sayT<=0)say(c,'It is still chewing.',1.6);return true}
+  o.fedT=time;spend(c);handOn(c);c.hcd=.5;c.face=Math.sign(o.x-c.x)||c.face;c.reach={x:o.x,y:o.y-o.r*.5};hudSig='';if(onGuest())NET.pet(o,'feed',t);else tameFeed(c,o,t);return true}
+const onIt=(o,pad=16)=>Math.hypot(aimX-o.x,aimY-o.y)<o.r+pad;
+{const u0=useItem;useItem=function(c,s){const t=s.o&&s.o.type;if(c===hero&&t){const L=beasts().filter(o=>LIKES[o.type]&&LIKES[o.type].includes(t)&&Math.abs(o.x-c.x)<o.r+75&&Math.abs(o.y-c.fl)<95),o=L.find(o=>onIt(o))||t==='grass'&&near(c,L);if(o&&offer(c,o,t))return}return u0(c,s)}}
+
+/* ---- E, and the card of an animal ---- */
+const byPet=(c,o)=>Math.abs(o.x-c.x)<o.r+60&&Math.abs(o.y+o.r-c.fl)<80;
+function petUse(c,o){const t=holds_(c);c.face=Math.sign(o.x-c.x)||c.face;if(t&&offer(c,o,t))return true;
+  if(ridable(c,o)&&!riderOf(o)){mountUp(c,o);return true}if(myPet_(c,o)){openPet(o);return true}
+  const w=ownerOf(o);if(w&&!w.dead)say(c,'This is '+petName(o)+'. '+(o.type==='horse'?'Belongs':'It belongs')+' to '+w.name+'.',2.6);else if(LIKES[o.type])say(c,'It would like '+likesOf(o)+'. I need to hold some.',3);else return false;return true}
+/* called when E found nothing else to do */
+function petNear(c){ridersNow();const o=near(c,beasts().filter(o=>LIKES[o.type]&&byPet(c,o)));return !!o&&petUse(c,o)}
+{const n0=useNear;useNear=function(){const c=hero;if(PETC){const o=PETC.o;shutPet();if(ridable(c,o)&&byPet(c,o)){ridersNow();mountUp(c,o)}return}if(c&&!c.ghost&&!c.dead&&c.mount){dismount(c);return}
+    if(c&&!c.ghost&&!c.dead&&!(c.limp>0)&&c.inv&&!opened&&!shopT&&!boxT&&!TRADE&&!MART){const o=beasts().find(o=>LIKES[o.type]&&byPet(c,o)&&onIt(o,6));if(o){ridersNow();if(petUse(c,o))return}}return n0()}}
+let PETC=null;
+function shutPet(){if(PETC){PETC.p.remove();PETC=null}}
+function openPet(o){shutPet();if(shopT)closeStore();if(opened)toggleInv();const p=el('div',null,hud);p.className='store';p.setAttribute('role','dialog');p.setAttribute('aria-label',petName(o));PETC={o,p,sig:''};drawPet()}
+const petSig=o=>[o.name,Math.round(lifeOf(o)*20),o.stay!=null,o.saddle,o.bard,o.size>=1,Math.max(0,Math.ceil(((o.giveT||0)-time)/5)),invHas(hero,'saddle'),invHas(hero,'barding'),o.type].join();
+const PETSAY={dog:'Goes for monsters that come near you.',cat:'Good company.',rabbit:'Small, quick and soft.',sheep:'Grows wool you can shear.',cow:'Gives milk. Slow, but strong enough to ride.',horse:'The fastest way to travel with a saddle.',deer:'Jumps higher than a horse.',fox:'Bites monsters, and brings you things it finds.'};
+function drawPet(){const {o,p}=PETC,c=hero;if(p.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;PETC.sig=petSig(o);p.replaceChildren();el('h2',petName(o)+' the '+(grownBeast(o)?'':'young ')+o.type,p);const x=el('button','Close',p);x.onclick=shutPet;
+  el('p',PETSAY[o.type]+' Likes '+likesOf(o)+'. Health '+Math.round(lifeOf(o)*100)+'%.',p);
+  const row=()=>{const d=el('div',null,p);d.className='acts';d.style.flexWrap='wrap';return d},b=(d,t,f,off,tip)=>{const q=el('button',t,d);q.disabled=!!off;if(tip)q.title=tip;q.onclick=()=>{f();if(PETC)drawPet()};return q};
+  let d=row();if(o.saddle)b(d,'Ride (E)',()=>{shutPet();ridersNow();mountUp(c,o)},!grownBeast(o));
+  if(o.stay!=null)b(d,'Follow me',()=>petDo(o,'follow'));else b(d,'Stay here',()=>petDo(o,'stay'));
+  const wait=Math.ceil((o.giveT||0)-time);if((o.type==='sheep'||o.type==='cow')&&grownBeast(o))b(d,(o.type==='sheep'?'Shear':'Milk')+(wait>0?' (in '+minutes_(wait)+')':''),()=>petDo(o,'give'),wait>0);
+  if(RIDE[o.type]){d=row();if(!o.saddle)b(d,'Put on a saddle',()=>{invTake(c,'saddle',1);handOn(c);hudSig='';petDo(o,'saddle')},!invHas(c,'saddle')||!grownBeast(o),invHas(c,'saddle')?'':'Make one at a workbench: 4 leather, 3 wood, 1 iron');else b(d,'Take off the saddle',()=>petDo(o,'unsaddle'));
+    if(o.saddle){if(!o.bard)b(d,'Put on armor',()=>{invTake(c,'barding',1);handOn(c);hudSig='';petDo(o,'bard')},!invHas(c,'barding'),invHas(c,'barding')?'':'Barding is made at a workbench: 16 iron, 3 leather');else b(d,'Take off the armor',()=>petDo(o,'unbard'))}}
+  d=row();const i=el('input',null,d);i.maxLength=16;i.value=o.name||'';i.setAttribute('aria-label','Name');i.style.cssText='min-width:0;flex:1';for(const e of['keydown','keyup'])i.addEventListener(e,q=>{q.stopPropagation();if(e==='keydown'&&q.key==='Enter'){i.blur();ok_()}if(e==='keydown'&&q.key==='Escape')shutPet()});const ok_=()=>{const n=i.value.trim().slice(0,16);i.blur();if(n)petDo(o,'name',n);if(PETC)drawPet()};b(d,'Rename',ok_);b(d,'Let it go',()=>{petDo(o,'free');shutPet()},0,'It goes back to living on its own')}
+{const h0=hudTick;hudTick=function(){h0();if(!PETC)return;const o=PETC.o,c=hero;if(!c||c.ghost||c.dead||!objs.includes(o)||!myPet_(c,o)||c.mount||Math.abs(o.x-c.x)>220||opened)return shutPet();if(petSig(o)!==PETC.sig)drawPet()};
+  const d0=drawHud;drawHud=function(){shutPet();return d0.apply(this,arguments)}}
+addEventListener('keydown',e=>{if(PETC&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();shutPet()}},true);
+addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.key.toLowerCase()!=='h'||!hero||hero.ghost||hero.dead||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName||''))return;ding('whistle',hero.x,hero.fl-90,{gap:.8});if(onGuest())NET.pet(null,'whistle');else whistle(hero)});
+
+function petDo(o,w,x){if(onGuest()){NET.pet(o,w,x);/* show it at once */if(w==='stay')o.stay=o.x;if(w==='follow')o.stay=null;if(w==='give')o.giveT=time+TAMESET.give;if(w==='saddle')o.saddle=1;if(w==='bard')o.bard=1}else petAsk(hero,o,w,x)}
+/* everything a player does with an animal, on the side that runs the world */
+function petAsk(c,o,w,x){if(w==='whistle')return whistle(c);if(!c||!o||!o.beast||!objs.includes(o)||Math.hypot(o.x-c.x,o.y-c.fl)>420){if(w==='saddle'||w==='bard')handTo(c,w==='bard'?'barding':w);return}if(w==='feed')return tameFeed(c,o,x);
+  if(!myPet_(c,o)){if(w==='saddle'||w==='bard')handTo(c,w==='bard'?'barding':w);return}
+  if(w==='stay'){o.stay=Math.round(o.x);o.goal=null;say(c,'Wait here, '+petName(o)+'.',2)}else if(w==='follow'){o.stay=null;say(c,'Come, '+petName(o)+'.',2)}
+  else if(w==='name'){const n=String(x||'').replace(/[<>]/g,'').trim().slice(0,16);if(n){o.name=n;say(c,'You are '+n+' now.',2.4)}}
+  else if(w==='free'){if(o.saddle)handTo(c,'saddle');if(o.bard)handTo(c,'barding');for(const k of['owner','pl','stay','name','saddle','bard','goal'])delete o[k];o.trust=0;o.st='walk';o.tm=4;say(c,'Go on. Be free.',2.6)}
+  else if(w==='saddle'){if(o.saddle||!RIDE[o.type])return handTo(c,'saddle');o.saddle=1;say(c,'Easy now. There.',2)}else if(w==='unsaddle'){if(!o.saddle||riderOf(o))return;o.saddle=0;handTo(c,'saddle');if(o.bard){o.bard=0;handTo(c,'barding')}}
+  else if(w==='bard'){if(o.bard||!o.saddle)return handTo(c,'barding');o.bard=1;ding('clang',o.x,o.y,{gap:.2,v:.6})}else if(w==='unbard'){if(o.bard){o.bard=0;handTo(c,'barding')}}
+  else if(w==='give'&&!(o.giveT>time)&&grownBeast(o)){if(o.type==='sheep'){o.giveT=time+TAMESET.give;for(let i=0;i<2;i++)handTo(c,'wool');splash(o.x,o.y-6,'#f4f1e8',8);ding('slice',o.x,o.y,{gap:.2,v:.4})}else if(o.type==='cow'){o.giveT=time+TAMESET.give;handTo(c,'milk');ding('pour',o.x,o.y,{gap:.2})}cryOf(o)}}
+/* animals that follow you come running; those too far off or out of reach turn up close by */
+function whistle(c){if(!c)return;let n=0;for(const o of beasts()){if(!myPet_(c,o)||o.stay!=null||ridersOf_.has(o.id))continue;n++;const far=Math.abs(o.x-c.x)>TAMESET.far||Math.abs(o.y-c.fl)>200;o.st='follow';o.scare=0;
+    if(far){const deep=c.fl>surfaceY(c.x)+160,h=(o.r*2+20);let done=false;for(const q of deep?[-50,50,-24,24,0]:[-640,640,-420,420,-80,80]){const x=c.x+q*(c.face||1),yf=floorAt(x,c.fl-60),y=deep||Math.abs(yf-c.fl)<260&&!SOLID(at_(x,c.fl-60))?yf:surfaceY(x);if(x<60||x>W-60||deep&&(Math.abs(y-c.fl)>60||[0,.5,1].some(k=>SOLID(at_(x,y-8-h*k))))||BODY[at_(x,y-12)])continue;o.x=x;o.y=y-o.r-2;o.vx=0;o.vy=-1;done=true;break}if(!done)continue}
+    o.comeT=time+10}
+  if(!n&&c.sayT<=0)say(c,'Nobody is listening.',2)}
+
+/* ---- what they do on their own ---- */
+const petFoe=(o,w)=>{let b=null,bd=1e9;for(const f of foes){if(f.dead||f.ally!=null||f.nap||f.K&&f.K.dig||Math.abs(f.x-w.x)>TAMESET.guard||Math.abs((f.fl??f.y)-o.y)>110)continue;const d=Math.abs(f.x-o.x);if(d<bd){bd=d;b=f}}return b};
+function petMind(o){const c=ridersOf_.get(o.id);
+  if(c){/* carried along under its rider */o.x=c.x;o.y=c.fl-o.r;o.vx=(c.mv||0);o.vy=0;o.dir=c.mdir||1;o.st='idle';o.scare=0;o.goal=null;if(o.stay!=null)o.stay=Math.round(c.x);return true}
+  if(TALL[o.type]&&o.size>=1&&o.size<TALL[o.type])o.size=Math.min(TALL[o.type],o.size+.002);
+  if((gridT+o.id)%20)return false;const w=ownerOf(o);o.goal=null;o.goalN=30;o.goalV=1;
+  if(o.pl!=null)o.grief=0;
+  if(o.stay!=null){if(Math.abs(o.stay-o.x)>120){o.goal=o.stay;o.goalN=60}}
+  if(!w){for(const p of chars)if(!p.dead&&Math.abs(p.x-o.x)<TAMESET.calm&&Math.abs(p.fl-o.y)<130&&calm_(o,p)){const chews=time-(o.fedT??-99)<TAMESET.chew;o.goal=chews?o.x:p.x;o.goalN=o.r+34;o.goalV=.75;break}return false}
+  if(w.dead)return false;
+  if(o.comeT>time){o.goal=w.x;o.goalN=80;o.goalV=Math.max(1.7,3/BEAST[o.type].v);if(Math.abs(o.x-w.x)<90)o.comeT=0;return false}
+  if(BITE[o.type]&&grownBeast(o)&&lifeOf(o)>.3&&!(o.scare>0)){const f=petFoe(o,w);if(f){if(o.prey!==f.uidx&&!(o.barkT>time)){o.barkT=time+3;cryOf(o,true)}o.goal=f.x;o.goalN=o.r+8;o.goalV=2;o.look=1;const q=BITE[o.type];if(Math.abs(f.x-o.x)<o.r+(f.K.r||16)+22&&!(o.biteT>time)){o.biteT=time+q.t;o.vy=-2.6;o.dir=Math.sign(f.x-o.x)||1;ding('punch',o.x,o.y,{gap:.15,v:.5});hurtFoe(f,o,q.d*rnd(.85,1.2),o.dir,f.x,(f.p&&f.p.hip?f.p.hip.y:f.y),'cut');if(R()<.22)hurtBeast(o,f,rnd(.05,.12),-o.dir,o.x,o.y,'hit'),o.scare=Math.min(o.scare,lifeOf(o)<.3?4:.2)}return false}}
+  if(o.type==='fox'&&isPl(w)&&o.stay==null&&night()<.6&&Math.abs(o.x-w.x)<260){if(!o.findT)o.findT=time+rnd(...TAMESET.find);else if(o.findT<time){o.findT=time+rnd(...TAMESET.find);const t=pick(FINDS);handTo(w,t);say(w,petName(o)+' brought me '+(t==='apple'?'an apple':'some '+t)+'.',3)}}
+  return false}
+{const c0=critter;critter=function(o){if(petMind(o))return;return c0(o)};
+  const h0=hatch;hatch=function(o,baby){h0(o,baby);if(!baby&&TALL[o.type]){o.size=TALL[o.type];o.r=BEAST[o.type].r*o.size}};
+  const s0=step;step=function(){ridersNow();const r=s0.apply(this,arguments);if(!onGuest()&&gridT%30===0){for(const c of chars)if(c.mount&&c!==hero&&!c.net){c.mount=null;c.mv=0}soulPets()}return r};
+  /* blows meant for the rider sometimes land on the animal, and armor halves them */
+  const w0=wound;wound=function(c,by,d,...a){if(c&&c.mount&&by&&by.foe&&d>0&&R()<TAMESET.hit){const o=mountOf(c);if(o){hurtBeast(o,by,d,...a.slice(0,3),'hit');return}}return w0(c,by,d,...a)};
+  /* a rider is not thrown by a ball or a bump, only by a heavy blow */
+  const k0=knock;knock=function(c,vx,vy,...a){if(c&&c.mount&&!c.dead&&mountOf(c)&&Math.hypot(vx||0,vy||0)<TAMESET.throws)return;return k0(c,vx,vy,...a)};
+  const b0=hurtBeast;hurtBeast=function(o,by,d,...a){return b0(o,by,o&&o.bard?d*.5:d,...a)}}
+/* a player's animals know the soul: when you wake up in another body they come to belong to that one */
+function soulPets(){const me_=hero&&!hero.ghost&&!hero.dead&&hero.p?hero:null;for(const o of objs){if(!o.beast||o.pl==null||!o.owner)continue;const c=o.pl===0?me_:chars.find(c=>c.net&&!c.dead&&c.player===o.pl);if(!c||c.id===o.owner)continue;const w=ownerOf(o);if(w&&!w.dead&&!survival())continue;o.owner=c.id;if(Math.abs(o.x-c.x)<900&&c.sayT<=0)say(c,petName(o)+' still knows me.',3)}}
+</script>
+<script>
+'use strict';
+/* ================= the eastern sea =================
+   The world is twice as wide. The first half (OW, OCW) is made exactly as it always was; the second half is open sea with four islands
+   and is made here, for new worlds and once for older ones. Nobody lives there: villages and travellers keep to the first half (LX1). */
+const SEASET={deep:[560,430],rough:240,trench:900,   /* how deep, how much deeper far out, how uneven, how deep the trench is */
+  isles:[[9,1300,340],[11,3150,390],[10,5000,430],[12,6750,560]],   /* kind, about where, half width; which kind lies where is mixed by the seed */
+  tall:{9:150,10:950,11:460,12:280},bars:4,wrecks:5,fish:34,foes:55,dens:26};
+CLIME[9]=.12;CLIME[10]=.32;CLIME[11]=-.62;CLIME[12]=.16;
+Object.assign(GROWS,{9:[3,1,2,130],10:[0,0,2,420],11:[0,1,0,330],12:[2,2,4,80]});
+{const k0=kindIn;kindIn=function(r,k){return k0(r===11?5:r===9||r===10||r===12?8:r,k)}}
+
+/* ---- an older world gets the new half: every row of land is made longer, and everything that remembers a square by number is moved ---- */
+function widen_(raw){const rows=(a,w0,w1,h,fill)=>{const b=new a.constructor(w1*h);if(fill)b.fill(fill);for(let y=0;y<h;y++)b.set(a.subarray(y*w0,(y+1)*w0),y*w1);return b},P0=OCW/4;
+  for(const k in raw){const a=raw[k],n=a.length;if(n===OCW*CH)raw[k]=rows(a,OCW,CW,CH);else if(n===P0*PHT)raw[k]=rows(a,P0,PW,PHT,k==='O2'?1:0);else if(n===OCW)raw[k]=rows(a,OCW,CW,1,k==='surf'?SY:k==='reg'?8:0);else if(n===P0)raw[k]=rows(a,P0,PW,1,Math.floor(SY/(CS*4)))}}
+const cellTo=i=>Math.floor(i/OCW)*CW+i%OCW;
+function shiftCells(state){const seen=new Set(),todo=[state];const see=v=>{if(v&&typeof v==='object'&&!seen.has(v)&&!ArrayBuffer.isView(v)&&!OUTER.has(v)){seen.add(v);todo.push(v)}};seen.add(state);
+  while(todo.length){const v=todo.pop();if(v instanceof Set||Array.isArray(v)){for(const q of v)see(q);continue}if(v instanceof Map){for(const [a,b] of v){see(a);see(b)}continue}
+    for(const k in v){const q=v[k];if((k==='W'||k==='L')&&q instanceof Set&&!seen.has(q)){seen.add(q);const l=[...q];q.clear();for(const i of l)q.add(cellTo(i));continue}
+      if((k==='plan'||k==='plan_'||k==='down')&&Array.isArray(q)&&!seen.has(q)&&q.every(e=>Array.isArray(e)&&e.length>1)){seen.add(q);for(const e of q)if(!seen.has(e)){seen.add(e);e[0]=cellTo(e[0])}continue}see(q)}}
+  if(Array.isArray(state.propped))state.propped=state.propped.map(cellTo);if(Array.isArray(state.rungs))state.rungs=state.rungs.map(q=>cellTo(Math.floor(q/4))*4+q%4)}
+const BEFORE=' (before the sea)';
+async function keepCopy(w,blob){const m={...w,id:newId(),name:tidyName(w.name.replace(BEFORE,'').slice(0,48-BEFORE.length)+BEFORE),rev:1};await storeWorld(m,blob,0);seaNote='This world is twice as wide now: there is a sea with islands in the east. A copy from before is in your list of worlds.'}
+let seaNote='',sea=null;
+KEEPS.sea=[()=>sea,v=>{sea=v},()=>null];
+
+/* ---- the land under and above the water ---- */
+function growSea(){const R0=R,A=OCW,n_=CW-OCW,ease=t=>{t=cl(t);return t*t*(3-2*t)},flags=[wells,niter,atoms],old=dens;R=seeded(worldSeed+' sea');GA=OCW;GB=CW;try{
+  const n1=noise(),n2=noise(),n3=noise(),n4=noise(),n5=noise(),n6=noise();
+  /* which island lies where */
+  const kinds=SEASET.isles.map(q=>[q[0],q[2]]);for(let i=kinds.length-1;i>1;i--){const j=1+Math.floor(R()*i);[kinds[i],kinds[j]]=[kinds[j],kinds[i]]}
+  const isles=SEASET.isles.map((q,i)=>({k:kinds[i][0],w:kinds[i][1],c:Math.round(A+q[1]+rnd(-150,150))})),bars=[];
+  for(let n=0;n<200&&bars.length<SEASET.bars;n++){const c=Math.floor(rnd(A+500,CW-500)),w=Math.floor(rnd(22,40));if(isles.every(q=>Math.abs(q.c-c)>q.w*2+140)&&bars.every(q=>Math.abs(q.c-c)>300))bars.push({c,w,k:0})}
+  const tr=(isles[2].c+isles[3].c)/2;reg.fill(8,A);regs=regs.filter(r=>r.a<A);regs.push({k:8,a:A,b:CW,far:1});for(const q of isles){reg.fill(q.k,q.c-Math.round(q.w*1.05),q.c+Math.round(q.w*1.05));regs.push({k:q.k,a:q.c-q.w,b:q.c+q.w,far:1})}
+  const s0=surf[A-1];
+  for(let c=A;c<CW;c++){const x=c*CS;let down=SEASET.deep[0]+SEASET.deep[1]*ease((c-A)/2600)+(n1(x/900,3)-.5)*SEASET.rough+(n6(x/260,9)-.5)*70+SEASET.trench*ease(1-Math.abs(c-tr)/170),y=SY+down;
+    for(const q of isles.concat(bars)){const d=Math.abs(c-q.c)/q.w,H=SEASET.tall[q.k]||30;if(d>2.1)continue;let up;if(d<1){up=q.k===10?26+H*Math.pow(1-d,1.35)+(n1(x/170,5)-.5)*70*Math.min(1,(1-d)*4):20+H*ease((1-d)*1.5)*(.72+.5*n1(x/520,8))+(n6(x/150,4)-.5)*H*.22*(1-d)}else up=20-ease((d-1)/1.1)*(down+20);
+      if(q.k===10&&d<.13)up=26+H*Math.pow(1-.13,1.35)-150*ease((.13-d)/.05);y=Math.min(y,SY-up)}
+    const u=ease((c-A)/160);surf[c]=Math.round((s0*(1-u)+y*u)/CS)*CS}
+  for(let c=A;c<CW;c++)surf[c]=cl(surf[c],surf[c-1]-2*CS,surf[c-1]+2*CS);for(let c=CW-2;c>=A;c--)surf[c]=cl(surf[c],surf[c+1]-2*CS,surf[c+1]+2*CS);
+  /* rock, sand, ore and caves, the same way as on land */
+  const r0=Math.floor((SY/CS-200)/4),GH=Math.ceil(CH/4)+2,GW_=Math.ceil(n_/4)+2,F=[0,1,2,3,4,5,6,7].map(()=>new Float32Array(GW_*GH));
+  for(let a=0;a<GW_;a++)for(let b=r0;b<GH;b++){const x=a*20,y=b*20,i=a*GH+b,wx=x+(n3(x/300,y/300+5)-.5)*260,wy=y+(n4(x/260,y/260+77)-.5)*190;F[0][i]=n5(wx/430,wy/235);F[1][i]=n1(wx/240,wy/150+40);F[2][i]=n6(wx/950,wy/430+9);F[5][i]=n2(x/1300+3,y/800);F[6][i]=n5(wx/190+99,wy/950);F[7][i]=n3(wx/900,wy/215+50);F[3][i]=n3(x/46,y/46);F[4][i]=n4(x/38+9,y/38)}
+  const V=F.map(()=>new Float32Array(GH)),O=M.obsidian,salt=M['salt water'],snow=M['packed snow'];
+  for(let c=A;c<CW;c++){const e=c-A,x=c*CS,top_=surf[c]/CS,k=reg[c],land=top_<SEA-2,beach=surf[c]>SY-46,deep=22+n2(x/160,1)*16,mouth=34+n4(x/70,50)*26,cx=e>>2,fx_=(e&3)/4,skin=!land||beach||k===8?M.sand:k===11?snow:k===10?(surf[c]<SY-330?M.stone:M.grass):M.grass,body_=!land||k===8?M.sandstone:k===10&&surf[c]<SY-330?M.stone:M.soil,cap=k===11&&land&&!beach?4+Math.floor(n2(x/90,3)*4):0;
+    for(let f=0;f<8;f++){const G=F[f],v=V[f],p=cx*GH;for(let b=r0;b<GH;b++)v[b]=G[p+b]*(1-fx_)+G[p+GH+b]*fx_}
+    const roof=HELL+Math.floor(n2(x/210,70)*46+n3(x/60,4)*10),bed=CH-22-Math.floor(Math.max(0,n4(x/330,90)-.42)*190+n3(x/50,8)*8);
+    for(let y=0;y<top_;y++){const i=y*CW+c;T[i]=y>=SEA?salt:0;L[i]=0}
+    for(let y=top_;y<CH;y++){const d=y-top_,b=y>>2,u=(y&3)/4,at=f=>V[f][b]*(1-u)+V[f][b+1]*u,q_=(at(5)-.5)*.16;let t;
+      if(y>=CH-4)t=M.bedrock;else if(y>roof)t=y<bed?(y>CH-68?M.lava:0):O;
+      else if(d>mouth&&hollow(d/(HELL-top_)+q_,d,at,k))t=0;
+      else{t=d<cap?snow:d===0||skin===M.sand&&d<5?skin:d<deep?body_:rockAt(d/(HELL-top_)+q_+(at(1)-.5)*.05,O);
+        if(d>=deep){const o=at(3),q=at(4);if(o>.86)t=d<330?(q>.5?M['copper ore']:M['iron ore']):d<700?(q>.5?M['silver ore']:M['iron ore']):d<1250?(q>.5?M['gold ore']:M['silver ore']):q>.5?M['starmetal ore']:M['gold ore'];else if(q>.875)t=d>110?M['crystal ore']:M.coal;else if(d>700&&o<.1)t=M.titanium}}
+      const i=y*CW+c;T[i]=t;L[i]=0}}
+  /* the volcano holds a lake of lava, with a hard bowl around it */
+  for(const q of isles)if(q.k===10){const w=Math.round(q.w*.13)+3,rim=Math.min(surf[q.c-w],surf[q.c+w])/CS+7;for(let c=q.c-w-4;c<=q.c+w+4;c++){const f=surf[c]/CS;for(let y=f;y<Math.max(f,rim)+9;y++)T[y*CW+c]=O;for(let y=Math.floor(rim);y<f;y++)T[y*CW+c]=M.lava}for(let y=0;y<130;y++)for(let a=-2-(y>>4);a<=2+(y>>4);a++){const i=(surf[q.c]/CS+9+y)*CW+q.c+a;T[i]=Math.abs(a)>1+(y>>4)?O:M.lava}}
+  /* lakes in the caves */
+  for(let n=0;n<1100;n++){const c=Math.floor(rnd(A+40,CW-40));let y=Math.floor(rnd(surf[c]/CS+60,HELL-40));if(T[y*CW+c])continue;while(!T[(y+1)*CW+c])y++;const lv=y-Math.floor(rnd(3,12)),dp=(y-surf[c]/CS)/(HELL-surf[c]/CS),t=dp>.72||reg[c]===10&&dp>.3?M.lava:M.water,s=[y*CW+c];let p=0,ok=true;T[s[0]]=t;while(p<s.length){const i=s[p++];if(s.length>3600){ok=false;break}for(const j of[i-1,i+1,i+CW,i-CW])if(!T[j]&&j>=lv*CW&&j%CW>A&&j%CW<CW-2){T[j]=t;s.push(j)}else if(T[j]!==t&&PH[T[j]]===2)ok=false}if(!ok)for(const i of s)T[i]=0}
+  drips();carveDens();dens=dens.slice(0,SEASET.dens);const mine=dens;pockets();
+  hideOil();hideNiter();hideAtoms();
+  /* trees, plants, wrecks, treasure, fish and what lives below */
+  for(const q of isles.concat(bars.map(b=>({...b,k:9})))){const G_=REG[q.k];for(let x=(q.c-q.w+8)*CS+rnd(0,60);x<(q.c+q.w-8)*CS;x+=rnd(...G_.gap)){if(surfaceY(x)>SY-12||q.k===10&&surfaceY(x)<SY-420)continue;const t={x,r:0,h:0,wait:0};if(growTree(t,R()<.7?STG:3+Math.floor(R()*6))){t.kind=t.kind;trees.push(t)}}}
+  const S=seeded(worldSeed+' sea plants');for(const q of isles)for(let x=(q.c-q.w+6)*CS;x<(q.c+q.w-6)*CS;){const w=GROWS[q.k],n=w[0]+w[1]+w[2];let r=S()*n,i=0;while(i<2&&(r-=w[i])>=0)i++;if(!w[i])i=w.findIndex(v=>v>0);if(surfaceY(x)<SY-14)flora.push({x:Math.round(x),k:PLANTS[i],g:q.k,s:Math.round((.8+S()*.45)*100)/100,t:0});x+=w[3]*(.4+S()*1.2)}
+  flora.sort((a,b)=>a.x-b.x);
+  const hull=[];for(let n=0;n<700&&hull.length<SEASET.wrecks;n++){const c=Math.floor(rnd(A+260,CW-260));if(surf[c]<SY+300||Math.abs(surf[c+30]-surf[c-30])>(n<450?70:160)||Math.abs(surf[c+15]-surf[c])>60||hull.some(q=>Math.abs(q-c)<700)||isles.some(q=>Math.abs(q.c-c)<q.w*1.5))continue;hull.push(c);wreckAt(c)}
+  for(const q of isles)hoard(q);
+  for(let n=0;n<SEASET.fish;n++){const x=rnd(A+60,CW-60)*CS,f=surfaceY(x);if(f>SEA*CS+140)addThing('fish',x,SEA*CS+rnd(60,Math.min(700,f-SEA*CS-50)))}
+  for(const q of isles)for(const k of{9:['rabbit','rabbit','bird','bird','cat'],10:['bird'],11:['fox','deer','deer','rabbit','rabbit'],12:['horse','horse','deer','sheep','bird','bird','bird','fox','rabbit','rabbit']}[q.k]){const x=(q.c+rnd(-.6,.6)*q.w)*CS;addThing(k,x,surfaceY(x)-46)}
+  dens=mine;fillDens();denLoot();for(let n=0;n<SEASET.foes;n++)lair();
+  sea={isles:isles.map(q=>({k:q.k,x:q.c*CS,w:q.w*CS})),wrecks:hull.map(c=>c*CS)};
+  }finally{R=R0;GA=0;GB=OCW;dens=old.concat(dens===old?[]:dens);[wells,niter,atoms]=flags}
+  mats=1;for(let k=0;k<AW.length;k++)if(k%KW>=OCW/32)AW[k]=0;mapC=null;return sea}
+/* a box with things in it */
+function filled(type,x,y,L_){const o=addThing(type,x,y);o.pop=0;o.items=L_.map(([k,n])=>LAY[k]?{px:k,n}:{o:newItem(k),n:n||1});return o}
+/* the hull of a ship that never got home, lying on the sand */
+function wreckAt(c){const y=surf[c]/CS,u=R()<.5?-1:1,len=30,put_=(X,Y,t)=>{if(X>OCW+2&&X<CW-3)T[Y*CW+X]=t};for(let a=-len;a<=len;a++){const v=Math.abs(a)/len,bot=y+2-Math.round(Math.pow(v,2.4)*9)+Math.round(a*u*.08),top=y-9-Math.round(v*v*5)+Math.round(a*u*.08),gap=a*u>6&&a*u<15;for(let Y=top;Y<=bot;Y++){if(Y>=surf[c+a]/CS&&Y>bot-2)continue;if(Y>=bot-1||Y<=top+1&&!gap&&(a*7&15)>2||Math.abs(a)>len-2)put_(c+a,Y,M.wood)}for(let Y=bot+1;Y<surf[c+a]/CS+1;Y++)put_(c+a,Y,M.sand)}
+  for(let h=0;h<17;h++)for(let a=0;a<2;a++)put_(c-u*7+a+Math.round(h*u*.35),y-6-h,M.log);
+  filled('chest',(c-u*2)*CS,(y-1)*CS-16,[['gold',Math.floor(rnd(30,90))],['silver',Math.floor(rnd(40,120))],[pick(['rapier','katana','silver sword','gold ring','silver necklace','crown']),1],[pick(['potion','crystal','medicine']),2],[pick(['bullets','gunpowder','leather','radium lantern']),pick([4,8,12])]].map(q=>THINGS[q[0]]&&!stacksOk(q[0])?[q[0],1]:q))}
+const stacksOk=k=>!THINGS[k].slot&&!THINGS[k].box&&!WEP[k];
+/* something worth the trip on every island */
+function hoard(q){const at=(d)=>{const X=q.c+Math.round(q.w*d);return[X,surf[X]/CS]},box=(d,L_,deep=0)=>{const [X,Y]=at(d);if(deep){for(let y=0;y<4;y++)for(let a=-2;a<3;a++)T[(Y+deep-y)*CW+X+a]=0}return filled('chest',X*CS,(Y+(deep?deep+1:0))*CS-16,L_)};
+  if(q.k===9)box(.35,[['bread',4],['silver',60],['throwing knife',12],['bandage',4]].filter(k=>LAY[k[0]]||THINGS[k[0]]),9);
+  if(q.k===10)box(-.55,[['starmetal',30],['titanium',60],['fire staff',1],['potion',3]].filter(k=>LAY[k[0]]||THINGS[k[0]]),12);
+  if(q.k===11)box(.3,[['wool coat',1],['frost staff',1],['silver',90],['crystal',4]].filter(k=>LAY[k[0]]||THINGS[k[0]]),12);
+  if(q.k===12){/* an old temple of the people who once lived here */const X=q.c-Math.round(q.w*.12);let lo=0,hi=1e9;for(let a=-17;a<=17;a++){lo=Math.max(lo,surf[X+a]/CS);hi=Math.min(hi,surf[X+a]/CS)}const F_=Math.round((lo+hi)/2),br=M['stone bricks'];
+    for(let a=-17;a<=17;a++){for(let y=F_-26;y<F_;y++)T[y*CW+X+a]=0;for(let y=F_;y<Math.max(F_+3,surf[X+a]/CS+1);y++)T[y*CW+X+a]=br;surf[X+a]=F_*CS}
+    for(let s=0;s<4;s++)for(let a=-17+s*4;a<=17-s*4;a++)for(let y=0;y<3;y++)T[(F_-14-s*3-y)*CW+X+a]=br;for(const a of[-15,-14,-8,-7,7,8,14,15])for(let y=1;y<=13;y++)if(R()>.06)T[(F_-y)*CW+X+a]=br;
+    for(let i=trees.length-1;i>=0;i--)if(Math.abs(trees[i].x-X*CS)<330){fell(trees[i]);trees.splice(i,1)}
+    filled('chest',X*CS,F_*CS-16,[['gold',160],['starmetal',40],[pick(['katana','greatsword','halberd']),1],['starmetal ring',1],['spellbook',1],['crystal',5]].filter(k=>LAY[k[0]]||THINGS[k[0]]))}}
+FRESH.push(()=>{sea=null;growSea()});
+AFTERLOAD.push(s=>{if(s.slim&&!NET.client){sea=null;growSea();if(seaNote)note(seaNote);seaNote=''}});
+/* which parts of the land were moving is saved too: without that, a world this wide would have to come to rest again after every opening */
+KEEPS.astir=[()=>{const l=[];for(let k=0;k<AW.length;k++)if(AW[k])l.push(k);return l},v=>{if(Array.isArray(v)){AW.fill(0);for(const k of v)if(k>=0&&k<AW.length)AW[k]=KEEP_}},()=>null];
+</script>
+<script>
+'use strict';
+/* ================= boats =================
+   A boat is carried in the bag and put on water with a click. E steps aboard and ashore again. The one at the helm moves it: that body does the
+   moving (boatStep), and the boat, the others aboard and the pets are carried along, the same way as with riding. */
+const BOAT={raft:{n:'Raft',hw:46,dk:7,dr:7,v:2,acc:.035,seats:[0,-28],pets:1,row:1,tip:'click on water to put it down. Slow, and it holds two'},
+  rowboat:{n:'Rowboat',hw:56,dk:4,dr:13,v:3.5,acc:.05,seats:[-6,26],pets:1,row:1,sit:1,tip:'click on water to put it down. Holds two'},
+  sailboat:{n:'Sailboat',hw:96,dk:12,dr:20,v:4.6,acc:.03,seats:[-52,42,66,-26],pets:3,sail:1,tip:'click on water to put it down. Fast with the wind at its back. Holds four'},
+  motorboat:{n:'Motorboat',hw:84,dk:8,dr:17,v:7.8,acc:.045,seats:[-34,-6,22,-58],pets:2,motor:1,sit:1,tip:'click on water to put it down. The fastest, while it has oil. Holds four'}};
+const SAILS={near:130,can:240,most:720,paddle:1.5,land:.8,hold:520};   /* how close to step aboard; seconds from a can, the most it holds; speed without oil; speed when pushed over land */
+const BOATCOST={raft:{wood:20,grass:3},rowboat:{wood:34,iron:3},sailboat:{wood:60,wool:6,iron:6},motorboat:{iron:30,wood:20,copper:10,'oil can':1}};
+for(const k in BOAT)newThing(k,{r:14,bounce:.05},BOATCOST[k],'Equipment',BOAT[k].tip);
+Object.assign(SEE.human,{raft:'It floats. That is all I ask.',rowboat:'Now I need two strong arms.',sailboat:'Let the wind do the work.',motorboat:'This thing is going to be loud.'});
+/* ---- research ---- */
+{const S_={rowing:{n:'Boat building',b:'Sea',at:1,t:40,req:['copper'],cost:{wood:30,iron:2},opens:['rowboat']},sailing_:{n:'Sailing',b:'Sea',at:2,t:80,req:['rowing','iron'],cost:{wood:40,copper:8,iron:8},opens:['sailboat']},
+  motors_:{n:'Motorboats',b:'Sea',at:4,t:120,req:['sailing_','oil'],cost:{iron:30,copper:14,coal:10},opens:['motorboat']}};
+  BRANCH.push('Sea');for(const k in S_){STEPS[k]=STEPS2[k]=S_[k];for(const i of S_[k].opens)LOCKOF[i]=k}}
+
+/* ---- where the water is ---- */
+const wetAt=(x,y)=>BODY[at_(x,y)]==='water';
+/* the top of the water near a height, or null when there is none */
+function waterTop(x,y){if(x<0||x>=W)return null;const X=Math.floor(x/CS);let Y=Math.floor((y-40)/CS);const end=Y+16;if(BODY[T[Y*CW+X]]==='water'){for(let k=0;k<60;k++,Y--)if(BODY[T[(Y-1)*CW+X]]!=='water')return T[(Y-1)*CW+X]?null:Y*CS;return null}
+  for(;Y<end;Y++)if(BODY[T[Y*CW+X]]==='water'&&BODY[T[(Y+1)*CW+X]]==='water')return Y*CS;return null}
+/* where a boat of this kind lies: the line of the water, or the ground */
+function boatLie(B,x,y){let n=0,s=0;for(const d of[-.7,-.25,.25,.7]){const w=waterTop(x+d*B.hw,y);if(w!=null){n++;s+=w}}if(n>1)return{y:s/n,wet:1};let f=1e9;for(const d of[-.5,0,.5])f=Math.min(f,floorAt(x+d*B.hw,y-24));return{y:f-B.dr,wet:0}}
+const boatById=id=>objs.find(o=>o.id===id&&BOAT[o.type]&&!o.holder)||null,boatOf=c=>c&&c.boat?boatById(c.boat):null;
+let crews_=new Map();
+function crewsNow(){crews_.clear();for(const c of chars)if(c.boat&&!c.dead&&!c.ghost&&!(c.limp>0)){let l=crews_.get(c.boat);if(!l)crews_.set(c.boat,l=[]);l.push(c)}for(const l of crews_.values())l.sort((a,b)=>(a.seat||0)-(b.seat||0)||a.id-b.id);return crews_}
+const crewOf=o=>crews_.get(o.id)||[],helmOf=o=>{const l=crewOf(o);return l.length&&!l[0].seat?l[0]:null};
+const deckOf=(o,B)=>o.y-B.dk;   /* o.y is the line of the water */
+
+/* ---- putting it down, stepping aboard, packing it up ---- */
+function launch(c,s){const k=s.o.type,B=BOAT[k],a=reachTo(c,230),x0=c.x+cl(aimX-c.x,-180-B.hw,180+B.hw),y0=cl(aimY,c.fl-260,c.fl+240);c.hcd=.4;c.face=Math.sign(a.ux)||c.face;
+  for(const d of[0,20,-20,50,-50,90,-90,130,-130]){const x=x0+d,w=waterTop(x,y0)??waterTop(x,y0+100)??waterTop(x,c.fl)??waterTop(x,c.fl+100);if(w==null||Math.abs(x-c.x)>B.hw+SAILS.near-10||x<B.hw+20||x>W-B.hw-20)continue;
+    if(![-1,-.5,0,.5,1].every(q=>{const X=x+q*B.hw;return wetAt(X,w+6)&&!SOLID(at_(X,w-14))&&!SOLID(at_(X,w-60))})||!wetAt(x,w+B.dr))continue;if(objs.some(o=>BOAT[o.type]&&!o.holder&&o.stuck&&Math.abs(o.y-w)<60&&Math.abs(o.x-x)<BOAT[o.type].hw+B.hw))continue;
+    const q=spend(c);if(!q)return;q.x=x;q.y=w;q.vx=q.vy=0;q.a=0;q.z=1;q.dir=c.face;q.fixed=true;q.stuck=1;q.pop=.4;q.thrower=null;if(!objs.includes(q))objs.push(q);handOn(c);hudSig='';ding('splash',x,w,{gap:.1});splash(x,w,'#7fb6d8',18);if(!c.boatSaid){c.boatSaid=1;say(c,'E to step aboard.',3)}return}
+  if(c.sayT<=0)say(c,'It needs deeper water, close to me.',2)}
+{const u0=useItem;useItem=function(c,s){if(s.o&&BOAT[s.o.type]){held=held?2:0;return launch(c,s)}return u0(c,s)}}
+const boatNear=c=>{let b=null,bd=1e9;for(const o of objs){const B=BOAT[o.type];if(!B||o.holder||!o.stuck)continue;const d=Math.max(0,Math.abs(o.x-c.x)-B.hw);if(d<SAILS.near&&Math.abs(o.y-c.fl)<130&&d<bd){bd=d;b=o}}return b};
+function aboard(c,o){const B=BOAT[o.type];crewsNow();const used=new Set(crewOf(o).map(q=>q.seat||0)),seat=B.seats.findIndex((_,i)=>!used.has(i));if(seat<0){say(c,'There is no room left.',2);return}
+  c.boat=o.id;c.seat=seat;c.mv=0;c.mdir=o.dir||1;c.hvy=0;c.duck=false;c.stoop=undefined;c.climb=c.jump=c.trek=null;c.x=o.x+B.seats[seat]*c.mdir;c.fl=o.y-B.dk;ding('s_wood',c.x,c.fl,{gap:.1});ding('splash',o.x,o.y,{gap:.2,v:.3});
+  if(!seatHint){seatHint=1;note(B.sail?'A D sail · E step off · faster with the wind':'A D steer · E step off')}}
+let seatHint=0;
+/* the nearest dry place to stand beside the boat, or overboard */
+function ashore(c,why){const o=boatOf(c),u=c.face||1;c.boat=null;c.seat=0;c.mv=0;if(!o||why)return;const B=BOAT[o.type];
+  for(let d=0;d<B.hw+95;d+=10)for(const s of[u,-u]){const x=c.x+s*d,f=floorAt(x,o.y-70);if(Math.abs(x-o.x)<B.hw*.8||x<30||x>W-30)continue;if(f<o.y+16&&f>o.y-70&&!wetAt(x,f-10)&&!SOLID(at_(x,f-30))&&!SOLID(at_(x,f-80*(c.sz||1)))){c.x=x;c.fl=f;c.hvy=0;ding('land',x,f,{gap:.1,v:.4});return}}
+  c.x=cl(o.x+u*(B.hw+16),30,W-30);c.fl-=4;c.hvy=-3}
+function boatAsk(c,o,w){if(!c||!o||!BOAT[o.type]||!objs.includes(o)||o.holder||Math.hypot(o.x-c.x,o.y-c.fl)>420)return;crewsNow();
+  if(w==='pack'){if(crewOf(o).some(q=>q!==c)){say(c,'Not while someone is aboard.',2);return}let k=Math.floor((o.fuel||0)/SAILS.can);objs=objs.filter(q=>q!==o);handTo(c,o.type);while(k-->0)handTo(c,'oil can');ding('pick',o.x,o.y,{gap:.1})}
+  else if(w==='fuel'&&BOAT[o.type].motor){o.fuel=Math.min(SAILS.most,(o.fuel||0)+SAILS.can);ding('pour',o.x,o.y,{gap:.2})}}
+const askBoat=(o,w)=>onGuest()?NET.boat(o,w):boatAsk(hero,o,w);
+function packBoat(o){if(hero.boat===o.id)ashore(hero);askBoat(o,'pack')}
+function fuelBoat(o){if(!BOAT[o.type].motor||(o.fuel||0)>SAILS.most-SAILS.can*.5||invHas(hero,'oil can')<1)return;invTake(hero,'oil can',1);askBoat(o,'fuel')}
+{const n0=useNear;useNear=function(){const c=hero;if(c&&!c.ghost&&!c.dead&&!(c.limp>0)&&c.boat){ashore(c);return}
+    if(c&&!c.ghost&&!c.dead&&!(c.limp>0)&&!c.mount&&c.inv&&!opened&&!shopT&&!boxT&&!TRADE&&!MART&&!PETC){const o=boatNear(c);if(o&&(c.wet>4||Math.abs(o.x-c.x)<BOAT[o.type].hw+SAILS.near||aimX&&Math.abs(aimX-o.x)<BOAT[o.type].hw&&Math.abs(aimY-o.y)<70)){aboard(c,o);return}}return n0()}}
+
+/* ---- at the helm ---- */
+function sailPush(x,u){const w=windAt(x);return 1+cl(w*u*1.1,-.35,.7)}
+function boatStep(c,o){const dt=1/60,B=BOAT[o.type],crew=crewOf(o),lf=keys.a||keys.arrowleft||pad.a,rt=keys.d||keys.arrowright||pad.d,u=(rt?1:0)-(lf?1:0);
+  c.trek=null;c.stuck=0;c.walk=0;c.pose='stand';c.duck=false;c.run=false;c.hvy=0;c.hcd=(c.hcd||0)-dt;if(!(c.hcd>.02)&&!c.arc)c.reach=null;c.strike=c.arc?c.strike:null;
+  /* two in one seat: the later one moves over. Nobody at the helm: the first one takes it */
+  {const twin_=crew.find(q=>q!==c&&(q.seat||0)===(c.seat||0)&&q.id<c.id);if(twin_){const used=new Set(crew.map(q=>q.seat||0)),k=B.seats.findIndex((_,i)=>!used.has(i));if(k<0){ashore(c);return}c.seat=k}else if(c.seat&&crew[0]===c)c.seat=0}
+  if(c.arc)c.face=c.arc.f;else if(c.hcd>0&&aimX)c.face=Math.sign(aimX-c.x)||c.face;else if(u&&!c.seat)c.face=u;
+  const helm=c.seat?helmOf(o):c;if(helm===c){
+    if(c.bx==null||c.bfor!==o.id){c.bx=o.x;c.by=o.y;c.bfor=o.id}if(u)c.mdir=u;const lie=boatLie(B,c.bx,c.by),dry=!lie.wet,go_=B.motor&&o.fuel>0,v=dry?SAILS.land:B.motor?(go_?B.v:SAILS.paddle):B.sail?B.v*sailPush(c.bx,u||c.mdir):B.v;
+    c.mv=(c.mv||0)+(u*v-(c.mv||0))*(u?B.acc:dry?.2:B.sail?.012:.02);if(Math.abs(c.mv)<.05&&!u)c.mv=0;const s=Math.sign(c.mv);
+    if(s){const nose=c.bx+s*(B.hw+4)+c.mv,y=c.by;let stop=nose<20||nose>W-20;for(const h of[-10,-34,-70])if(SOLID(at_(nose,y+h)))stop=true;if(!stop&&lie.wet&&!wetAt(nose,y+8)&&SOLID(at_(nose,y+4)))stop=Math.abs(nose-c.bx)>0;
+      if(B.sail&&SOLID(at_(c.bx+s*20,y-150)))stop=true;if(stop){if(Math.abs(c.mv)>3){ding('thump',nose,y,{gap:.5});splash(nose,y,'#8a5c33',5)}c.mv=0}else c.bx+=c.mv}
+    c.by+=cl(lie.y-c.by,-3,dry?7:4);
+    if(lie.wet&&Math.abs(c.mv)>.6){if(R()<Math.abs(c.mv)*.06)splash(c.bx+s*B.hw*.9,c.by-2,'#e4f2f8',B.motor&&go_?3:1);c.oar=(c.oar||0)+Math.abs(c.mv);if(c.oar>(B.row?150:320)){c.oar=0;ding('s_water',c.bx,c.by,{gap:.2,v:B.row?.9:.5})}if(B.motor&&go_)ding('motor',c.bx-s*B.hw,c.by,{gap:.28,v:.5})}
+    if(u&&B.motor&&!go_&&!(c.dryT>time)){c.dryT=time+12;say(c,'No oil. This will take all day.',2.6)}
+  }else c.mv=helm?helm.mv||0:0;
+  seatAt(c,o,B);hands(c,dt)}
+/* where the boat is, on this screen: with the one at the helm, or where it was left */
+const hullAt=o=>{const h=helmOf(o);return h&&h.bx!=null&&h.bfor===o.id&&Math.abs(h.bx-h.x)<220?{x:h.x-BOAT[o.type].seats[0]*(h.mdir||1),y:h.fl+BOAT[o.type].dk-swell(h.x),d:h.mdir||1,v:h.mv||0}:{x:o.x,y:o.y,d:o.dir||1,v:0}};
+const swell=x=>Math.sin(time*1.5+x*.006)*2.2;
+function seatAt(c,o,B){if(!c.seat){c.x=cl(c.bx+B.seats[0]*(c.mdir||1),30,W-30);c.fl=c.by-B.dk+swell(c.x);return}const h=hullAt(o);c.mdir=h.d;c.x=cl(h.x+B.seats[c.seat]*h.d,30,W-30);c.fl=h.y-B.dk+swell(c.x)}
+{const h0=heroStep;heroStep=function(c){if(!c.boat){const r=h0(c);if(c.wet>8&&c.hvy&&!c.mount&&!(keys.s||keys.arrowdown||pad.s||keys.w||keys.arrowup||keys[' ']||pad.w)){/* you tread water by yourself; S dives, W still swims up */const k=c.sz||1,w=waterTop(c.x,c.fl-60*k);if(w!=null&&c.fl-w>40*k&&c.fl-w<135*k)c.hvy=cl((w+74*k-c.fl)*.06,-1.6,1.6)||.01}return r}const o=boatOf(c);if(!o||c.limp>0||c.dead||c.ghost||c.mount){ashore(c,1);return h0(c)}crewsNow();return boatStep(c,o)};
+  /* seated: hips on the bench, knees up in front */
+  const t0=targets;targets=function(c){const o=c.boat&&!(c.limp>0)&&!c.dead?boatOf(c):null,B=o&&BOAT[o.type];if(!B||!B.sit)return t0(c);const z=c.sz||1,f=c.mdir||1,w=c.walk,fl=c.fl,s=c.stoop,H=20;c.walk=0;c.stoop=undefined;c.fl=fl+(58.6-H)*z;let t;try{t=t0(c)}finally{c.walk=w;c.fl=fl;c.stoop=s}
+    const h=t.hip,r=ik(h[0],h[1],h[0]+f*34,h[1]+(H-2)*z,30,30,-f);for(const l of['A','B']){t['kn'+l]=[r[0],r[1]];t['ft'+l]=[r[2],r[3]]}
+    if(B.row&&!c.seat&&!c.reach){const k=Math.abs(c.mv||0)>.3?Math.sin(c.x*.05):0,n=t.neck,q=ik(n[0],n[1],n[0]+f*(26+k*9),n[1]+26-Math.abs(k)*3,22,22,f);for(const l of c.hold?['B']:['A','B']){t['el'+l]=[q[0],q[1]];t['ha'+l]=[q[2],q[3]]}for(const q_ of['neck','head'])if(t[q_])t[q_][0]+=f*k*3}return t}}
+
+/* ---- the boats themselves, on the side that runs the world ---- */
+const BOATPETS=new Map();
+function boatsTick(){crewsNow();for(const o of objs){const B=BOAT[o.type];if(!B||o.holder||!o.stuck)continue;const h=helmOf(o);
+    if(h&&h.bfor===o.id&&h.bx!=null){o.x=h.bx;o.y=h.by;o.dir=h.mdir||1;if(B.motor&&o.fuel>0&&Math.abs(h.mv||0)>SAILS.paddle+.2)o.fuel=Math.max(0,o.fuel-1/60)}
+    else if(!(drag&&drag.o===o)&&(gridT+o.id)%4===0){const q=boatLie(B,o.x,o.y);if(Math.abs(q.y-o.y)>.5)o.y+=cl(q.y-o.y,-12,20)}}
+  if(gridT%20===0||BOATPETS.size){if(gridT%20===0){BOATPETS.clear();for(const p of beasts()){if(p.owner==null||p.stay!=null||p.holder)continue;const w=ownerOf(p),o=w&&!w.dead&&w.boat?boatById(w.boat):null;if(!o||Math.abs(p.x-o.x)>BOAT[o.type].hw+190||Math.abs(p.y-o.y)>190)continue;let l=BOATPETS.get(o.id);if(!l)BOATPETS.set(o.id,l=[]);if(l.length<BOAT[o.type].pets)l.push(p)}}
+    for(const [id,l] of BOATPETS){const o=boatById(id);if(!o)continue;const B=BOAT[o.type];l.forEach((p,i)=>{p.x=o.x+petSeat(B,i)*(o.dir||1);p.y=o.y-B.dk-p.r;p.vx=p.vy=0;p.dir=o.dir||1;p.st='idle';p.goal=null;p.scare=0;p.deck=o.id;p.deckN=i})}
+    for(const p of objs)if(p.deck&&!(BOATPETS.get(p.deck)||[]).includes(p)){p.deck=0;p.vy=-3}}}
+const petSeat=(B,i)=>[B.hw*.62,B.hw*.3,-B.hw*.72][i]*(B.hw<60?.9:1);
+{const s0=step;step=function(){crewsNow();const r=s0.apply(this,arguments);if(!onGuest()){if(gridT%30===0)for(const c of chars)if(c.boat&&c!==hero&&!c.net){c.boat=null;c.seat=0;c.mv=0}boatsTick()}
+    /* the others aboard, on this screen, sit where the boat is */
+    for(const [id,l] of crewsNow()){const o=boatById(id);if(!o)continue;for(const c of l)if(c!==hero&&c.seat&&c.p){const x=c.x,y=c.fl;const h=hullAt(o),B=BOAT[o.type],X=h.x+B.seats[c.seat]*h.d,Y=h.y-B.dk+swell(X);if(Math.hypot(X-x,Y-y)>260)continue;for(const k in c.p){const q=c.p[k];q.x+=X-x;q.px+=X-x;q.y+=Y-y;q.py+=Y-y}c.x=X;c.fl=Y}}return r};
+  const c0=critter;critter=function(o){if(o.deck&&BOATPETS.get(o.deck)&&BOATPETS.get(o.deck).includes(o))return;return c0(o)};
+  const k0=knock;knock=function(c,vx,vy,...a){if(c&&c.boat&&!c.dead&&boatOf(c)&&Math.hypot(vx||0,vy||0)<TAMESET.throws)return;return k0(c,vx,vy,...a)}}
+
+/* ---- how they look. The back of the hull is drawn with the things, the front over the people ---- */
+const plank=(a,b,y0,y1,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(a,y0);g.lineTo(b,y0);g.lineTo(b,y1);g.lineTo(a,y1);g.fill()};
+function hullPath(w,top,bot,bow,stern=8){g.beginPath();g.moveTo(-w,top);g.lineTo(w-6,top);g.quadraticCurveTo(w+2,top-bow,w+7,top-bow-3);g.quadraticCurveTo(w-2,bot-3,w-24,bot);g.lineTo(-w+stern+6,bot);g.quadraticCurveTo(-w+1,bot-3,-w,top);g.closePath()}
+const BOATART={
+  raft:{back(){},front(v){for(let i=0;i<7;i++){const x=-39+i*13;spot_(x,3,6.6,'#6b4526');spot_(x,3,5,'#a87848');spot_(x,3,2.2,'#7f5630')}rect_('#8a5c33',-46,-7,92,5,1.5);rect_('#b98a58',-46,-7,92,1.8,1);for(const x of[-30,2,32])rect_('#d8c08a',x,-8,3,14,1)},oar:1},
+  rowboat:{back(){g.fillStyle='#5a3a1e';hullPath(56,-15,8,9);g.fill()},front(v){g.fillStyle='#8a5c33';hullPath(56,-13,13,9);g.fill();g.save();g.clip();plank(-60,66,-6,-4.4,'#6b4526');plank(-60,66,2,3.4,'#6b4526');plank(-60,66,8,14,'#5a3a1e');g.restore();g.strokeStyle='#c79a63';g.lineWidth=3;g.beginPath();g.moveTo(-56,-13);g.lineTo(50,-13);g.quadraticCurveTo(58,-22,63,-25);g.stroke()},oar:1},
+  sailboat:{back(v,o,s){g.fillStyle='#4d3420';hullPath(96,-24,8,13,14);g.fill();/* mast and sails */rect_('#6b4a2c',4,-196,6,186,2);g.save();g.translate(7,0);const b=8+20*Math.min(1,Math.abs(s)),q=(c,f)=>{g.fillStyle=c;g.beginPath();f();g.fill()};
+      q('#f3ecda',()=>{g.moveTo(-3,-190);g.quadraticCurveTo(-40-b*.6,-110,-80,-48);g.quadraticCurveTo(-40,-42+b*.2,-3,-48)});q('rgba(190,72,56,.9)',()=>{g.moveTo(-3,-132);g.quadraticCurveTo(-22-b*.4,-126,-39-b*.5,-122);g.lineTo(-55-b*.4,-92);g.quadraticCurveTo(-30,-92,-3,-98)});q('#e6dcc4',()=>{g.moveTo(3,-184);g.quadraticCurveTo(36+b*.5,-100,82,-40);g.quadraticCurveTo(38,-46+b*.3,3,-52)});
+      g.strokeStyle='#6b4a2c';g.lineWidth=4;g.beginPath();g.moveTo(0,-46);g.lineTo(-84,-46);g.stroke();g.strokeStyle='rgba(60,48,36,.7)';g.lineWidth=1.2;g.beginPath();g.moveTo(0,-194);g.lineTo(92,-36);g.moveTo(0,-194);g.lineTo(-92,-24);g.stroke();g.restore();const w=s>=0?1:-1;g.fillStyle='#be4838';g.beginPath();g.moveTo(7,-206);g.lineTo(7+w*24,-201+Math.sin(time*7)*2);g.lineTo(7,-196);g.fill()},
+    front(v){g.fillStyle='#7a5232';hullPath(96,-22,20,13,14);g.fill();g.save();g.clip();plank(-100,110,-14,-12.2,'#5a3a1e');plank(-100,110,-5,-3.4,'#5a3a1e');plank(-100,110,2,22,'#3f5d6b');plank(-100,110,2,3.6,'#e6dcc4');g.restore();g.strokeStyle='#c79a63';g.lineWidth=3.4;g.beginPath();g.moveTo(-96,-22);g.lineTo(90,-22);g.quadraticCurveTo(98,-35,103,-38);g.stroke()}},
+  motorboat:{back(v){g.fillStyle='#39464b';hullPath(84,-20,8,10,4);g.fill();rect_('#2b3639',-100,-28,18,20,4);rect_('#c8553d',-100,-28,18,6,3);rect_('#46555a',-94,-8,6,26,1);if(Math.abs(v)>2){g.fillStyle='rgba(240,250,255,.7)';for(let i=0;i<4;i++){g.beginPath();g.arc(-104-i*9-Math.random()*6,2-Math.random()*8,5-i*.8,0,7);g.fill()}}g.fillStyle='rgba(180,220,236,.55)';g.beginPath();g.moveTo(34,-20);g.lineTo(48,-20);g.lineTo(38,-44);g.lineTo(31,-44);g.fill();g.strokeStyle='#dfe6e9';g.lineWidth=2;g.stroke()},
+    front(v){g.fillStyle='#dfe6e9';hullPath(84,-18,17,10,4);g.fill();g.save();g.clip();plank(-90,100,-6,-1,'#c8553d');plank(-90,100,4,20,'#39464b');g.restore();g.strokeStyle='#8b9aa3';g.lineWidth=3;g.beginPath();g.moveTo(-84,-18);g.lineTo(78,-18);g.quadraticCurveTo(86,-28,91,-31);g.stroke()}}};
+for(const k in BOAT)ITEMART[k]=function(){const s=k==='sailboat'?.13:15/BOAT[k].hw;g.save();g.scale(s,s);if(k==='sailboat')g.translate(0,80);BOATART[k].back(0,null,0);BOATART[k].front(0);g.restore()};
+/* the hull leans with the speed and rocks with the swell */
+function boatDraw(o,part){const B=BOAT[o.type],h=hullAt(o),A=BOATART[o.type];g.save();g.translate(h.x,h.y+swell(h.x));if(o.pop>0){const z=Math.max(.05,1-o.pop*2);g.scale(z,z)}const lean=boatLean(o,h);g.rotate(lean);g.scale(h.d,1);
+  if(part)A.front(h.v,o);else A.back(h.v,o,windAt(h.x)*h.d+Math.abs(h.v)*.1);
+  if(part&&A.oar&&helmOf(o)){const k=Math.abs(h.v)>.25?h.x*.05:.6,x=BOAT[o.type].seats[0]+20;g.strokeStyle='#d0a873';g.lineWidth=4;g.lineCap='round';g.beginPath();g.moveTo(x+Math.sin(k)*7,-30);g.lineTo(x-Math.sin(k)*24,12+Math.cos(k)*5);g.stroke();g.lineWidth=9;g.beginPath();g.moveTo(x-Math.sin(k)*21,5+Math.cos(k)*4);g.lineTo(x-Math.sin(k)*25,15+Math.cos(k)*5);g.stroke()}g.restore();
+  if(part&&B.motor&&hero&&hero.boat===o.id){g.fillStyle='rgba(16,22,24,.6)';g.fillRect(h.x-32,h.y+24,64,6);g.fillStyle=(o.fuel||0)>40?'#d9a02b':'#e0584a';g.fillRect(h.x-31,h.y+25,62*cl((o.fuel||0)/SAILS.most),4)}}
+const boatLean=(o,h)=>Math.sin(time*1.1+h.x*.004)*.014-(BOAT[o.type].motor?cl(h.v/90,-.06,.06):0)*1;
+{const d0=drawThing;drawThing=function(o){if(BOAT[o.type]&&o.stuck&&!o.holder){boatDraw(o,0);return}if(o.deck&&!o.holder){const b=boatById(o.deck);if(b){const h=hullAt(b),B=BOAT[b.type],{x,y,dir}=o;o.x=h.x+petSeat(B,o.deckN||0)*h.d;o.y=h.y-B.dk-o.r+swell(o.x);o.dir=h.d;try{d0(o)}finally{o.x=x;o.y=y;o.dir=dir}return}}return d0(o)};
+  const f0=drawFalling;drawFalling=function(){crewsNow();const [a,b]=VX();for(const o of objs)if(BOAT[o.type]&&o.stuck&&!o.holder&&o.x>a-260&&o.x<b+260&&(!hero||hero.boat===o.id||inSight(o.x,o.y-20)))boatDraw(o,1);return f0.apply(this,arguments)}}
+
+/* ---- a small panel while aboard ---- */
+let boatP=null,boatSig='';
+function boatPanel(){const c=hero,o=c&&!c.ghost&&!c.dead&&c.boat?boatOf(c):null;if(!o){if(boatP){boatP.remove();boatP=null;boatSig=''}return}const B=BOAT[o.type],cans=B.motor?invHas(c,'oil can'):0,alone=crewOf(o).length<2,s=[o.id,cans,Math.round((o.fuel||0)/10),alone,c.seat].join();if(boatP&&boatP.isConnected&&s===boatSig)return;boatSig=s;if(!boatP||!boatP.isConnected)boatP=el('div',null,hud);boatP.replaceChildren();
+  boatP.style.cssText='position:absolute;top:64px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;padding:8px 12px;border-radius:10px;background:rgba(22,30,32,.86);pointer-events:auto;font-size:14px;white-space:nowrap';boatP.setAttribute('role','group');boatP.setAttribute('aria-label',B.n);
+  el('b',B.n,boatP);if(c.seat)el('span','Passenger',boatP);const bt=(t,f,off)=>{const q=el('button',t,boatP);q.disabled=!!off;q.onclick=()=>{q.blur();f()}};if(B.motor){el('span',o.fuel>0?'Oil for '+Math.max(1,Math.round(o.fuel/60))+' min':'No oil',boatP);bt('Fill up ('+cans+(cans===1?' can)':' cans)'),()=>fuelBoat(o),!cans||(o.fuel||0)>SAILS.most-SAILS.can*.5)}bt('Step off (E)',()=>ashore(c));if(alone)bt('Pack up',()=>packBoat(o))}
+{const d0=draw;draw=function(){const r=d0.apply(this,arguments);boatPanel();return r}}
+</script>
+<script>
+'use strict';
 /* ================= sound =================
    Every sound is worked out in code, so the game stays one file.
    1 synth: small functions that draw a sound into a list of numbers
@@ -7043,6 +7520,7 @@ const SOUND={
   /* animals */
   bark:[3,.42,()=>{const b=blank(.42);for(const at of Math.random()<.5?[0]:[0,.21])mouth(b,{at,len:.14,f:rr(330,390),g:210,v:'a',w:'o',k:1.05,air:.25,rough:.12,atk:.008});return b}],
   whine:[2,.34,()=>call(.34,{f:760,g:520,v:'i',w:'e',k:1.2,air:.05})],
+  whistle:[1,.4,()=>{const b=blank(.75);tone(b,{len:.24,f:1500,g:2350,a:.8,atk:.03,dec:.2,vib:.01,vr:9});return tone(b,{at:.3,len:.36,f:2350,g:1650,a:.8,atk:.03,dec:.25,vib:.015,vr:9})}],
   meow:[3,.3,()=>call(rr(.4,.6),{f:rr(520,600),g:rr(400,470),v:'i',w:'a',k:1.4,air:.06,vib:.03})],
   yowl:[2,.45,()=>call(.55,{f:640,g:900,v:'a',w:'i',k:1.35,rough:.14,air:.2})],
   bleat:[3,.4,()=>call(rr(.5,.75),{f:rr(270,330),g:250,v:'e',w:'a',k:1.05,buzz:rr(14,18),air:.1})],
@@ -7240,7 +7718,11 @@ const PLACE=[
   {bed:{b_snow:1},calls:[['howl',1,'n'],['icecrack',.7,'a']],still:1},
   {bed:{b_leaves:.9,b_wind:.5},calls:[['chirp',4,'d'],['song',2,'d'],['owl',2,'n']]},
   {bed:{b_odd:1,b_wind:.3},calls:[['chime',5,'a'],['moan',.5,'n']],still:1},
-  {bed:{b_surf:1,b_wind:.4},calls:[['gull',3,'d']]}];
+  {bed:{b_surf:1,b_wind:.4},calls:[['gull',3,'d']]},
+  {bed:{b_surf:.6,b_wind:.3},calls:[['gull',3,'d'],['parrot',2,'d'],['cicada',1.5,'n']]},
+  {bed:{b_surf:.4,b_wind:.8},calls:[['moan',.4,'a']],still:1},
+  {bed:{b_snow:.9,b_surf:.3},calls:[['icecrack',.7,'a'],['gull',1,'d']],still:1},
+  {bed:{b_jungle:1,b_surf:.3},calls:[['parrot',5,'d'],['chirp',6,'d'],['frog',5,'n']]}];
 function bedOn(n,v,pan=0,cut=18000){let b=N.beds[n];if(!b){if(v<.01||!bufs.has(n)&&queue.length)return;const A=S.ac,s=A.createBufferSource(),g=A.createGain(),f=A.createBiquadFilter();s.buffer=buffer(n);s.loop=true;f.type='lowpass';f.Q.value=.3;g.gain.value=0;s.connect(f);f.connect(g);let z=g,p=null;if(A.createStereoPanner){p=A.createStereoPanner();g.connect(p);z=p}z.connect(N.ambIn);s.start(0,Math.random()*s.buffer.duration);b=N.beds[n]={s,g,f,p,idle:0}}
   glide(b.g.gain,v*SOUND[n][1],.5);glide(b.f.frequency,cut,.4);if(b.p)glide(b.p.pan,pan,.4);b.v=v;b.idle=v<.01?b.idle+1:0;if(b.idle>60){try{b.s.stop()}catch{}b.g.disconnect();if(b.p)b.p.disconnect();delete N.beds[n]}}
 let want={},scanT=0;
@@ -7282,7 +7764,7 @@ const TUNE={
   deep:{key:45,scale:[0,3,5,7,8],chords:[[0,7,12],[-2,5,10],[0,3,7],[-4,3,8]],lead:'i_mallet',bpm:48},
   hell:{key:40,scale:[0,1,3,6,7],chords:[[0,7,12],[1,8,13],[0,6,12],[-2,1,6]],lead:'i_low',bpm:50},
   ghost:{key:57,scale:[0,2,3,7,10],chords:[[0,3,7],[-2,3,7],[-4,0,7],[0,3,10]],lead:'i_flute',bpm:46}};
-const BYREG=['meadow','sea','desert','wood','jungle','snow','autumn','odd','sea'];
+const BYREG=['meadow','sea','desert','wood','jungle','snow','autumn','odd','sea','sea','desert','snow','jungle'];
 const mus={next:0,bar:0,rest:4,piece:null,motif:[],fNext:0,fBar:0,riff:[]};S.mus=mus;
 function note(n,midi,at,v,out,pan=0){const b=buffer(n);if(!b)return;const A=S.ac,s=A.createBufferSource(),g=A.createGain();s.buffer=b;s.playbackRate.value=2**((midi-57)/12);g.gain.value=v*SOUND[n][1];s.connect(g);let z=g;if(pan&&A.createStereoPanner){const p=A.createStereoPanner();p.pan.value=pan;g.connect(p);z=p}z.connect(out);s.start(at);if(S.log)S.log.push('#'+n)}
 function moodNow(){const e=S.ear;if(!world&&!chars.length||onScreen&&!hero&&!world)return'meadow';if(hero&&hero.ghost)return'ghost';if(e.hell>.4)return'hell';if(e.under>.7)return'deep';if(night()>.6)return'night';return BYREG[reg[cl(Math.floor(e.x/CS),0,CW-1)]]||'meadow'}
@@ -7343,7 +7825,7 @@ const LAN={port:8321,every:3,      /* send every 3rd step, 20 times a second */
   ease:.34,snap:260,               /* how others glide to where they are, and when they jump instead */
   lag:40};                         /* wait for a slow computer after this many unanswered messages */
 {
-const N=NET;N.V=23;N.me=null;N.port=LAN.port;N.stats={out:0,in:0,ms:0,n:0,patch:{}};
+const N=NET;N.V=26;N.me=null;N.port=LAN.port;N.stats={out:0,in:0,ms:0,n:0,patch:{}};
 const te=new TextEncoder(),td=new TextDecoder();
 let ws=null,peers=new Map(),reg_=new Map(),ids=new WeakMap(),nextId=1,SEQ=1,tickNo=0,stepNo=0,SH=null,slabY=0,joinNo=0,fxSeen=new WeakSet(),turn=0,who=[],myNid=0,myM=null,mail=[],hostNews='',addresses=[],uidStep=1e6;
 /* every kind of thing that is shared: how to get the list and put it back */
@@ -7354,7 +7836,7 @@ const FLY={d:1,s:1,k:1},SLOW={h:1,t:1,w:1,m:1,r:1};
 const WHOLE=['raids','links','villages','zones','shafts','ruins','dens','rels','laws','propped','happen','webs','timber','wires','swires','research','elements'];
 /* what never needs to travel */
 const S_=(...a)=>new Set(a.join(' ').split(' '));
-const SKIP={c:S_('memory why ties inv hcd digT scan trek warm heatT heat stuck path pushT nextT hungT typeT tooT seenDead ax0 hinted boom lx'),f:S_('p tr look cd ph fl bond memory need trait age life bag hvy grip go spin jam off spit rest pw bk call hx hy tome lord'),o:S_('jolt x0 bt sq was still ground heat pop claim lift'),d:S_('hit'),s:S_('hit'),k:S_('hit'),h:S_('bangT homeT'),t:S_('gt y'),w:S_('zz'),m:S_('zz'),r:S_('zz'),
+const SKIP={c:S_('memory why ties inv hcd digT scan trek warm heatT heat stuck path pushT nextT hungT typeT tooT seenDead ax0 hinted boom lx'),f:S_('p tr look cd ph fl bond memory need trait age life bag hvy grip go spin jam off spit rest pw bk call hx hy tome lord'),o:S_('jolt x0 bt sq was still ground heat pop claim lift goal goalN goalV fedT biteT barkT findT comeT love bredT prey'),d:S_('hit'),s:S_('hit'),k:S_('hit'),h:S_('bangT homeT'),t:S_('gt y'),w:S_('zz'),m:S_('zz'),r:S_('zz'),
   mine:S_('net player scan trek warm heatT digT hcd boom')};
 /* small clocks: sent in halves, so that they do not change on every step */
 const CLOCK=S_('sayT limp burn frozen web venom hitT wait hurt atk ward allyT tm lost castT sham swing fuse busy left run_ sick bleed alt air');
@@ -7497,6 +7979,8 @@ RUN.set('cast',(p,kind,w,x,y,k)=>{if(!p.c||typeof kind!=='string')return;const w
 RUN.set('flora',(p,i,s)=>{if(!Number.isInteger(i)||!flora[i]||!(s>0))return;s=Math.min(s,900);plantGone0(i,s);for(const q of peers.values())if(q!==p)tell_(q,'flora',i,s)});
 RUN.set('well',(p,o,w)=>{if(p.c&&isThing(o)&&(o.type==='oil pump'||o.type==='gas heater')&&(w==='take'||w==='fuel'))wellAsk(p.c,o,w)});
 RUN.set('feed',(p,o)=>{if(p.c&&isThing(o)&&GRAZE.includes(o.type)&&Math.hypot(o.x-p.c.x,o.y-p.c.fl)<260)feedIt(p.c,o)});
+RUN.set('pet',(p,o,w,x)=>{if(p.c&&typeof w==='string'&&(w==='whistle'||isThing(o)))petAsk(p.c,o,w,x)});N.pet=(o,w,x)=>call('pet',o,w,x??null);
+RUN.set('boat',(p,o,w)=>{if(p.c&&isThing(o)&&(w==='pack'||w==='fuel'))boatAsk(p.c,o,w)});N.boat=(o,w)=>call('boat',o,w);
 RUN.set('mem',(p,c,s)=>{if(c&&c.memory)remember(c,s)});
 RUN.set('let',(p,c)=>{if(c&&c.p&&!c.net)release(c)});
 RUN.set('log',(p,s,col,loud)=>log(s,col,loud));

@@ -14,7 +14,7 @@ const LAN={port:8321,every:3,      /* send every 3rd step, 20 times a second */
   ease:.34,snap:260,               /* how others glide to where they are, and when they jump instead */
   lag:40};                         /* wait for a slow computer after this many unanswered messages */
 {
-const N=NET;N.V=23;N.me=null;N.port=LAN.port;N.stats={out:0,in:0,ms:0,n:0,patch:{}};
+const N=NET;N.V=26;N.me=null;N.port=LAN.port;N.stats={out:0,in:0,ms:0,n:0,patch:{}};
 const te=new TextEncoder(),td=new TextDecoder();
 let ws=null,peers=new Map(),reg_=new Map(),ids=new WeakMap(),nextId=1,SEQ=1,tickNo=0,stepNo=0,SH=null,slabY=0,joinNo=0,fxSeen=new WeakSet(),turn=0,who=[],myNid=0,myM=null,mail=[],hostNews='',addresses=[],uidStep=1e6;
 /* every kind of thing that is shared: how to get the list and put it back */
@@ -25,7 +25,7 @@ const FLY={d:1,s:1,k:1},SLOW={h:1,t:1,w:1,m:1,r:1};
 const WHOLE=['raids','links','villages','zones','shafts','ruins','dens','rels','laws','propped','happen','webs','timber','wires','swires','research','elements'];
 /* what never needs to travel */
 const S_=(...a)=>new Set(a.join(' ').split(' '));
-const SKIP={c:S_('memory why ties inv hcd digT scan trek warm heatT heat stuck path pushT nextT hungT typeT tooT seenDead ax0 hinted boom lx'),f:S_('p tr look cd ph fl bond memory need trait age life bag hvy grip go spin jam off spit rest pw bk call hx hy tome lord'),o:S_('jolt x0 bt sq was still ground heat pop claim lift'),d:S_('hit'),s:S_('hit'),k:S_('hit'),h:S_('bangT homeT'),t:S_('gt y'),w:S_('zz'),m:S_('zz'),r:S_('zz'),
+const SKIP={c:S_('memory why ties inv hcd digT scan trek warm heatT heat stuck path pushT nextT hungT typeT tooT seenDead ax0 hinted boom lx'),f:S_('p tr look cd ph fl bond memory need trait age life bag hvy grip go spin jam off spit rest pw bk call hx hy tome lord'),o:S_('jolt x0 bt sq was still ground heat pop claim lift goal goalN goalV fedT biteT barkT findT comeT love bredT prey'),d:S_('hit'),s:S_('hit'),k:S_('hit'),h:S_('bangT homeT'),t:S_('gt y'),w:S_('zz'),m:S_('zz'),r:S_('zz'),
   mine:S_('net player scan trek warm heatT digT hcd boom')};
 /* small clocks: sent in halves, so that they do not change on every step */
 const CLOCK=S_('sayT limp burn frozen web venom hitT wait hurt atk ward allyT tm lost castT sham swing fuse busy left run_ sick bleed alt air');
@@ -168,6 +168,8 @@ RUN.set('cast',(p,kind,w,x,y,k)=>{if(!p.c||typeof kind!=='string')return;const w
 RUN.set('flora',(p,i,s)=>{if(!Number.isInteger(i)||!flora[i]||!(s>0))return;s=Math.min(s,900);plantGone0(i,s);for(const q of peers.values())if(q!==p)tell_(q,'flora',i,s)});
 RUN.set('well',(p,o,w)=>{if(p.c&&isThing(o)&&(o.type==='oil pump'||o.type==='gas heater')&&(w==='take'||w==='fuel'))wellAsk(p.c,o,w)});
 RUN.set('feed',(p,o)=>{if(p.c&&isThing(o)&&GRAZE.includes(o.type)&&Math.hypot(o.x-p.c.x,o.y-p.c.fl)<260)feedIt(p.c,o)});
+RUN.set('pet',(p,o,w,x)=>{if(p.c&&typeof w==='string'&&(w==='whistle'||isThing(o)))petAsk(p.c,o,w,x)});N.pet=(o,w,x)=>call('pet',o,w,x??null);
+RUN.set('boat',(p,o,w)=>{if(p.c&&isThing(o)&&(w==='pack'||w==='fuel'))boatAsk(p.c,o,w)});N.boat=(o,w)=>call('boat',o,w);
 RUN.set('mem',(p,c,s)=>{if(c&&c.memory)remember(c,s)});
 RUN.set('let',(p,c)=>{if(c&&c.p&&!c.net)release(c)});
 RUN.set('log',(p,s,col,loud)=>log(s,col,loud));

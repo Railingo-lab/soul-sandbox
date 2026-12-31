@@ -145,7 +145,7 @@ hook("say(c,smallTalk(c,w));","say(c,smallTalk(c,w));teachMe(c,w);")
 hook("const c=bodyAt(k==='revive');if((k==='mend'||k==='revive')&&!c)return;","const c=bodyAt(k==='revive'||k==='raise');if(['mend','revive','raise','between'].includes(k)&&!c)return;")
 hook("spellbook:': click to learn a spell',","spellbook:': click to learn a spell',...TOMETIP,")
 hook("  for(const q of shots){g.globalAlpha=.35;","  drawHexes();for(const q of shots){g.globalAlpha=.35;")
-s=re.sub(r"A D move · Shift sprint[^']*Esc leave","A D move · Shift sprint · W jump, climb · S down (C on planks) · Click use · Right click place · Tab bag · B build · Z magic · F cast · V spell · E pick up, talk · Q throw · X tip out · Esc leave",s)
+s=re.sub(r"A D move · Shift sprint[^']*Esc leave","A D move · Shift sprint · W jump, climb · S down (C on planks) · Click use · Right click place · Tab bag · B build · Z magic · F cast · V spell · E use · H whistle · Q throw · X tip out · Esc leave",s)
 
 # the oldest spells moved to the magic menu
 hook(",Magic:['Spells','Powers']},groupOf","},groupOf")

@@ -20,7 +20,7 @@ Object.assign(STYLE.beasts,{
 const HERDS={0:['cow','cow','cow','horse','horse'],2:['horse','horse'],3:['cow','horse'],5:['cow','cow','sheep'],6:['cow','cow','horse','horse']};
 let flora=[];
 KEEPS.flora=[()=>flora,v=>{flora=v||[]},()=>null];
-function herds(){for(const v of villages){const near_=v.k===0?[900,5200]:[250,1800];for(const k of HERDS[v.k]||[]){if(beasts().length>=125)return;for(let n=0;n<12;n++){const x=cl(v.x+(R()<.5?-1:1)*rnd(...near_),LX0,LX1),y=surfaceY(x);if(inZone(x,40)||underHome(x)||BODY[at_(x,y-15)])continue;addThing(k,x,y-45);break}}}}
+function herds(){for(const v of villages){const near_=v.k===0?[900,5200]:[250,1800];for(const k of HERDS[v.k]||[]){if(beasts().filter(q=>q.x<OW).length>=125)return;for(let n=0;n<12;n++){const x=cl(v.x+(R()<.5?-1:1)*rnd(...near_),LX0,LX1),y=surfaceY(x);if(inZone(x,40)||underHome(x)||BODY[at_(x,y-15)])continue;addThing(k,x,y-45);break}}}}
 
 function bigLook(o){const t=o.type,young=(o.size||1)<1,q=o.id%3,key=t+q+(young?'y':'')+(o.owner?'o':'');let K=chrBeastLooks.get(key);if(K)return K;
   const D=STYLE.beasts[t],c=D.coats[q],dk=chrSh(c,.8);K={young,D,c,dk,far:chrSh(c,.68),body:[],head:[],tail:[],q,legC:c};const Bd=K.body,Hd=K.head,Tl=K.tail,l=D.len,d=D.deep;
@@ -87,9 +87,9 @@ const give_=(c,k,x,y)=>{const q=newItem(k);if(stash(c,q))return true;q.x=x;q.y=y
 /* ---- plants on the ground: [grass, herbs, spices, usual gap] in each region ---- */
 const GROWS={0:[5,2,0,115],1:[2,0,1,260],2:[1,0,3,230],3:[3,4,0,105],4:[2,1,4,95],5:[0,2,0,300],6:[4,1,2,120],7:[2,2,2,160],8:[2,0,1,260]};
 const PLANTS=['grass','herbs','spices'];
-function sow(){const S=seeded(worldSeed+' plants'),L=[];for(let x=80;x<W-80;){const k=reg[Math.floor(x/CS)],q=GROWS[k]||GROWS[0],n=q[0]+q[1]+q[2];let r=S()*n,i=0;while(i<2&&(r-=q[i])>=0)i++;if(!q[i])i=q.findIndex(v=>v>0);
+function sow(){const S=seeded(worldSeed+' plants'),L=[];for(let x=80;x<OW-80;){const k=reg[Math.floor(x/CS)],q=GROWS[k]||GROWS[0],n=q[0]+q[1]+q[2];let r=S()*n,i=0;while(i<2&&(r-=q[i])>=0)i++;if(!q[i])i=q.findIndex(v=>v>0);
     /* a few of a kind grow together */
-    for(let m=1+Math.floor(S()*3);m>0&&x<W-80;m--){L.push({x:Math.round(x),k:PLANTS[i],g:k,s:Math.round((.8+S()*.45)*100)/100,t:0});x+=16+S()*16}x+=q[3]*(.35+S()*1.3)}flora=L}
+    for(let m=1+Math.floor(S()*3);m>0&&x<OW-80;m--){L.push({x:Math.round(x),k:PLANTS[i],g:k,s:Math.round((.8+S()*.45)*100)/100,t:0});x+=16+S()*16}x+=q[3]*(.35+S()*1.3)}flora=L}
 /* where a plant stands now, or null when its ground is gone, covered or under water */
 const GREEN=new Set(['grass','soil','dirt','mud','sand','snow','packed snow','gravel'].map(n=>M[n]).filter(v=>v!=null));
 function rootOf(q){const X=Math.floor(q.x/CS),s=Math.floor(surf[X]/CS);for(let d=0;d<9;d++)for(const b of d?[s-d,s+d]:[s]){if(b<1||b>=CH)continue;const t=T[b*CW+X],u=T[(b-1)*CW+X];if(SOLID(t)&&!SOLID(u))return GREEN.has(t)&&(!u||PH[u]===3)?b*CS:null}return null}

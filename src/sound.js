@@ -122,6 +122,7 @@ const SOUND={
   /* animals */
   bark:[3,.42,()=>{const b=blank(.42);for(const at of Math.random()<.5?[0]:[0,.21])mouth(b,{at,len:.14,f:rr(330,390),g:210,v:'a',w:'o',k:1.05,air:.25,rough:.12,atk:.008});return b}],
   whine:[2,.34,()=>call(.34,{f:760,g:520,v:'i',w:'e',k:1.2,air:.05})],
+  whistle:[1,.4,()=>{const b=blank(.75);tone(b,{len:.24,f:1500,g:2350,a:.8,atk:.03,dec:.2,vib:.01,vr:9});return tone(b,{at:.3,len:.36,f:2350,g:1650,a:.8,atk:.03,dec:.25,vib:.015,vr:9})}],
   meow:[3,.3,()=>call(rr(.4,.6),{f:rr(520,600),g:rr(400,470),v:'i',w:'a',k:1.4,air:.06,vib:.03})],
   yowl:[2,.45,()=>call(.55,{f:640,g:900,v:'a',w:'i',k:1.35,rough:.14,air:.2})],
   bleat:[3,.4,()=>call(rr(.5,.75),{f:rr(270,330),g:250,v:'e',w:'a',k:1.05,buzz:rr(14,18),air:.1})],
@@ -319,7 +320,11 @@ const PLACE=[
   {bed:{b_snow:1},calls:[['howl',1,'n'],['icecrack',.7,'a']],still:1},
   {bed:{b_leaves:.9,b_wind:.5},calls:[['chirp',4,'d'],['song',2,'d'],['owl',2,'n']]},
   {bed:{b_odd:1,b_wind:.3},calls:[['chime',5,'a'],['moan',.5,'n']],still:1},
-  {bed:{b_surf:1,b_wind:.4},calls:[['gull',3,'d']]}];
+  {bed:{b_surf:1,b_wind:.4},calls:[['gull',3,'d']]},
+  {bed:{b_surf:.6,b_wind:.3},calls:[['gull',3,'d'],['parrot',2,'d'],['cicada',1.5,'n']]},
+  {bed:{b_surf:.4,b_wind:.8},calls:[['moan',.4,'a']],still:1},
+  {bed:{b_snow:.9,b_surf:.3},calls:[['icecrack',.7,'a'],['gull',1,'d']],still:1},
+  {bed:{b_jungle:1,b_surf:.3},calls:[['parrot',5,'d'],['chirp',6,'d'],['frog',5,'n']]}];
 function bedOn(n,v,pan=0,cut=18000){let b=N.beds[n];if(!b){if(v<.01||!bufs.has(n)&&queue.length)return;const A=S.ac,s=A.createBufferSource(),g=A.createGain(),f=A.createBiquadFilter();s.buffer=buffer(n);s.loop=true;f.type='lowpass';f.Q.value=.3;g.gain.value=0;s.connect(f);f.connect(g);let z=g,p=null;if(A.createStereoPanner){p=A.createStereoPanner();g.connect(p);z=p}z.connect(N.ambIn);s.start(0,Math.random()*s.buffer.duration);b=N.beds[n]={s,g,f,p,idle:0}}
   glide(b.g.gain,v*SOUND[n][1],.5);glide(b.f.frequency,cut,.4);if(b.p)glide(b.p.pan,pan,.4);b.v=v;b.idle=v<.01?b.idle+1:0;if(b.idle>60){try{b.s.stop()}catch{}b.g.disconnect();if(b.p)b.p.disconnect();delete N.beds[n]}}
 let want={},scanT=0;
@@ -361,7 +366,7 @@ const TUNE={
   deep:{key:45,scale:[0,3,5,7,8],chords:[[0,7,12],[-2,5,10],[0,3,7],[-4,3,8]],lead:'i_mallet',bpm:48},
   hell:{key:40,scale:[0,1,3,6,7],chords:[[0,7,12],[1,8,13],[0,6,12],[-2,1,6]],lead:'i_low',bpm:50},
   ghost:{key:57,scale:[0,2,3,7,10],chords:[[0,3,7],[-2,3,7],[-4,0,7],[0,3,10]],lead:'i_flute',bpm:46}};
-const BYREG=['meadow','sea','desert','wood','jungle','snow','autumn','odd','sea'];
+const BYREG=['meadow','sea','desert','wood','jungle','snow','autumn','odd','sea','sea','desert','snow','jungle'];
 const mus={next:0,bar:0,rest:4,piece:null,motif:[],fNext:0,fBar:0,riff:[]};S.mus=mus;
 function note(n,midi,at,v,out,pan=0){const b=buffer(n);if(!b)return;const A=S.ac,s=A.createBufferSource(),g=A.createGain();s.buffer=b;s.playbackRate.value=2**((midi-57)/12);g.gain.value=v*SOUND[n][1];s.connect(g);let z=g;if(pan&&A.createStereoPanner){const p=A.createStereoPanner();p.pan.value=pan;g.connect(p);z=p}z.connect(out);s.start(at);if(S.log)S.log.push('#'+n)}
 function moodNow(){const e=S.ear;if(!world&&!chars.length||onScreen&&!hero&&!world)return'meadow';if(hero&&hero.ghost)return'ghost';if(e.hell>.4)return'hell';if(e.under>.7)return'deep';if(night()>.6)return'night';return BYREG[reg[cl(Math.floor(e.x/CS),0,CW-1)]]||'meadow'}

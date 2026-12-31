@@ -167,7 +167,7 @@ function readBook(c,o){const L=tomesLeft();c.hcd=.5;if(!L.length||o.id%3===0){sa
 let tomesAt=null;const VAULT={w:15,h:13,near:14,from:2600,to:9500,hear:1500,close:420};
 KEEPS.tomes=[()=>tomesAt,v=>{tomesAt=v},()=>null];
 const tomesLeft=()=>(tomesAt||[]).filter(q=>objs.some(o=>!o.holder&&FORBID[o.type]===q.k&&Math.hypot(o.x-q.x,o.y-q.y)<120));
-function hideTomes(){const r=seeded(worldSeed+' tomes'),rr_=(a,b)=>a+r()*(b-a);tomesAt=[];const xs=villages.map(v=>v.x).filter(Number.isFinite),A=Math.max(LX0*1+600,Math.min(...xs,W/2)-1500),B=Math.min(LX1-600,Math.max(...xs,W/2)+1500),L=Object.keys(FORBID);for(let i=L.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[L[i],L[j]]=[L[j],L[i]]}
+function hideTomes(){const r=seeded(worldSeed+' tomes'),rr_=(a,b)=>a+r()*(b-a);tomesAt=[];const xs=villages.map(v=>v.x).filter(Number.isFinite),A=Math.max(LX0*1+600,Math.min(...xs,OW/2)-1500),B=Math.min(LX1-600,Math.max(...xs,OW/2)+1500),L=Object.keys(FORBID);for(let i=L.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[L[i],L[j]]=[L[j],L[i]]}
   const hard=t=>PH[t]===4||PH[t]===1&&SOLID(t),{w,h}=VAULT,free=(X,Y)=>{for(let b=-3;b<h+4;b++)for(let a=-4;a<w+4;a++){const t=T[(Y+b)*CW+X+a];if(!hard(t)||built(X+a,Y+b))return false}return !mines.some(m=>Math.abs(m.x-X*CS)<350)&&!tomesAt.some(q=>Math.hypot(q.x-X*CS,q.y-Y*CS)<1500)};
   L.forEach((name,i)=>{const a=A+(B-A)*i/L.length,b=A+(B-A)*(i+1)/L.length;for(let n=0;n<5000;n++){const X=Math.floor(rr_(a,b)/CS),top=surf[X],Y=Math.floor(rr_(top+VAULT.from,Math.min(top+VAULT.to,(HELL-60)*CS))/CS);if(Y*CS<top+VAULT.from||!free(X,Y))continue;
       if(n<4000){/* close to a cave, so it can be reached */let ok=false;for(let d=4;d<=VAULT.near&&!ok;d+=2)ok=!T[(Y+h-4)*CW+X-d]||!T[(Y+h-4)*CW+X+w+d];if(!ok)continue}
