@@ -76,7 +76,7 @@ const NEWARMS={
   javelin:{n:'Javelin',how:'throw',d:.44,t:.72,kb:6,dt:'pierce',thru:.3,shot:'javelin',v:14.5,g:.08,make:3,cost:{iron:3,wood:6},tip:'a heavy throw that pins armor, but slow'}};
 SHOT.stone={col:'#8d8a82',r:3.4};SHOT.axe={};SHOT.javelin={};
 const BALL={stone:'blunt',axe:'cut',glob:'blunt',acid:'burn',hex:'dark',ember:'burn',magma:'burn',flame:'burn'};
-const SOME=['armour','boots','medicine','bread','meat','cooked meat','chainmail','padded armor','leather armor','scale armor'],PLAIN={armour:'plate armor'},called=k=>PLAIN[k]||k;
+let SOME=['armour','boots','medicine','bread','meat','cooked meat','chainmail','padded armor','leather armor','scale armor'],PLAIN={armour:'plate armor'},called=k=>PLAIN[k]||k;
 for(const k in NEWARMS){const q=NEWARMS[k];WEP[k]=q;EDGE[k]={dt:q.dt,tip:q.tip};if(q.L)LONG[k]=q.L;if(q.two)TWOHANDS.push(k);THINGS[k]={r:q.how==='throw'?8:10,bounce:.1,dir:1};RECIPE[k]=q.cost;if(q.make)YIELD[k]=q.make;KEEP.push(k);TABS.Equipment.push(k);if(q.how==='shoot')AIMED.push(k)}
 TIP.sling=[13,0];TIP.longbow=[11,0];BYHAND.push('club','sling');
 for(const k in WEP){const e=EDGE[baseOf(k)]||{dt:'blunt'};for(const f in e)if(f!=='tip'||e.tip&&!(baseOf(k)==='metal sword'))WEP[k][f]=e[f];BLADE[k]=WEP[k].dt}

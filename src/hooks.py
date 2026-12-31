@@ -260,7 +260,7 @@ hook("ACT[M.ice]=(i,x,y,nb)=>{eachNear(nb,(j,q)=>{if(q===2){","ACT[M.ice]=(i,x,y
 hook("const power=c=>{","let power=c=>{")
 hook("if(q.k==='axe'||q.k==='javelin')drawFlying(q)","if(q.k==='axe'||q.k==='javelin'||q.k==='firebomb')drawFlying(q)")
 # rainwater: runs like water, soaks in or dries up (sky.js)
-hook("for(let i=1;i<DEF.length;i++){const o=DEF[i].o;if(o.hot){","E('Rainwater','Liquids',Q_,[78,140,190,150],{d:3,c:1,hot:['Steam',.25],body:'water'},'Fallen from the sky. Soaks into the ground or dries up.');E('Bloater gas','Gases',G_,[160,200,60,125],{haz:1,body:'toxic',life:[200,45]},'Spreads along the ground, then drifts up and thins out.');\nfor(let i=1;i<DEF.length;i++){const o=DEF[i].o;if(o.hot){")
+hook("for(let i=1;i<DEF.length;i++){const o=DEF[i].o;if(o.hot){","E('Rainwater','Liquids',Q_,[78,140,190,150],{d:3,c:1,hot:['Steam',.25],body:'water'},'Fallen from the sky. Soaks into the ground or dries up.');E('Bloater gas','Gases',G_,[160,200,60,125],{haz:1,body:'toxic',life:[200,45]},'Spreads along the ground, then drifts up and thins out.');E('Machine steel','Solids',S_,[104,116,124],{ind:1},'Part of a machine. Only the machine moves it.');E('Saltpeter','Powders',S_,[232,226,206],{f:.05,b:60},'White crust from cave walls. One of the three parts of gunpowder.');\n"+open('src/atoms-data.js').read()+"\nfor(let i=1;i<DEF.length;i++){const o=DEF[i].o;if(o.hot){")
 
 # the gas a bloater leaves spreads, lifts and is gone (air.js)
 hook("paint(M['poison gas'],c.x,c.fl-50,4,.7)","paint(M['bloater gas'],c.x,c.fl-50,4,.7)")
@@ -285,3 +285,30 @@ hook("  saucer:{n:'Saucer',","""  lich:{n:'Lich',a:'the Lich',r:22,h:118,hp:5.5,
   plague:{n:'Plague bearer',a:'the plague bearer',r:36,h:124,hp:6.5,v:.95,dmg:.26,rate:1.5,reach:64,see:760,shot:'spew',guard:1,th:4.2,m:4.5,col:'#8d9a45',d:[1e9,1e9],why:'It guards the tome of withering. Slow, and nothing near it stays healthy. It burns well.'},
   hound:{n:'Bone hound',a:'a bone hound',r:18,h:48,hp:.6,v:3.5,dmg:.11,rate:.8,reach:44,see:620,climb:1,undead:1,th:1.2,m:.7,col:'#e4dfcb',d:[1e9,1e9],why:'Someone called it, and it came.'},
   saucer:{n:'Saucer',""")
+# wires hang behind people (power.js)
+hook("drawTimber(seen);drawWebs(seen);","drawTimber(seen);drawWires();drawWebs(seen);")
+
+hook("const nearBox=c=>","let nearBox=c=>")
+
+# the town store makes only what has been researched (research.js)
+hook("Object.keys(RECIPE).filter(k=>kindOf(k)===makeTab)","Object.keys(RECIPE).filter(k=>kindOf(k)===makeTab&&openTo(k))")
+
+# sulfur and saltpeter are carried and stored like coal (research.js)
+hook("coal:'coal',copper:'copper',iron:'iron'","coal:'coal',sulfur:'sulfur',saltpeter:'saltpeter',copper:'copper',iron:'iron'")
+hook("coal:'#3a383b',copper:'#c8784a'","coal:'#3a383b',sulfur:'#e2cc46',saltpeter:'#e8e2ce',copper:'#c8784a'")
+hook("coal:['Coal',()=>M.coal]}","coal:['Coal',()=>M.coal],sulfur:['Sulfur',()=>M.sulfur],saltpeter:['Saltpeter',()=>M.saltpeter]}")
+hook("PIXOF[i]=/^copper/.test(n)?'copper':","PIXOF[i]=n==='sulfur'||n==='saltpeter'?n:/^copper/.test(n)?'copper':")
+hook("if(o.ammo<=0){if((c.bag.iron||0)>=2){c.bag.iron-=2;o.ammo=THINGS[t].ammo;hudSig='';c.hcd=1.1;say(c,'Reloading.',1)}else{c.hcd=.6;if(c.sayT<=0)say(c,'Empty. I need 2 iron pixels to reload.')}return}","if(o.ammo<=0){loadGun(c,o,t);return}")
+
+# ---- elements ----
+hook("const spawn_=(i,t)=>put(i,t,newLife(t));","const spawn_=(i,t)=>put(i,t,t===M['molten element']?(ATOMOF[T[i]]?ATOMOF[T[i]].z:82):newLife(t));")
+hook("if(neu){if(q===M.uranium","if(neu){if(neutronHit(cur,j,q))return;if(q===M.uranium")
+hook("function stow(c,t,over=1){const k=PIXOF[t];","function stow(c,t,over=1){const k=diggerGets(c,t);")
+hook("px[k+3]=q[3]??255;if(ph===2||ph===3)","px[k+3]=q[3]??255;if(z&&LIT[t]){const w=LIT[t];px[k]=w[0]+v;px[k+1]=w[1]+v;px[k+2]=w[2]+v;px[k+3]=235}if(ph===2||ph===3)")
+hook("'Explosives','Electric','Particles','Impossible']){const b=","'Explosives','Electric','Particles','Impossible','Elements']){const b=")
+hook("t.res[k]=(t.res[k]||0)+n;c.bag[k]-=n}drawStore()","if(n>0){t.res[k]=(t.res[k]||0)+n;c.bag[k]-=n}}drawStore()")
+hook("Object.entries(t.res).map(([k,v])=>Math.floor(v)","Object.entries(t.res).filter(([k,v])=>v>=1||Object.keys(STUFF).includes(k)).map(([k,v])=>Math.floor(v)")
+hook("if(k!=='food')s+=c.bag[k]||0;return s}","if(k!=='food')s+=c.bag[k]||0;if(c===hero)for(const k of EKIND)s+=c.bag[k]||0;return s}")
+
+# ---- village life ----
+hook("if(hm)kit.push('Home: '","if(c.trade&&GUILD[c.trade.k]&&alive(c)&&!c.dead)kit.push('Trade: '+tradeWord(c).replace(/^./,q=>q.toLowerCase()));if(hm)kit.push('Home: '")

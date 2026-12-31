@@ -15,7 +15,7 @@ const GASES=[M['natural gas'],M.hydrogen],wellKind=t=>t===M.oil?'oil':GASES.incl
   WEP['motor drill']={...WEP.pickaxe,n:'Motor drill',d:.24,t:.3,crit:.05,tip:'digs almost anything, twice as fast, while it has oil'};TIER['motor drill']={base:'pickaxe',p:6,m:'iron'};EDGE['motor drill']={dt:'stab',thru:.5,tip:WEP['motor drill'].tip};add('motor drill',{...THINGS.pickaxe},{iron:18,copper:6,silver:4},'Equipment')}
 SOME.push();HEARTH.push('gas heater');GLIM['gas heater']=18;ELEMENT.fire.o.push('gas heater');
 partOf_('oil pump',{n:'Oil pump',group:'Useful',kind:'thing',cost:RECIPE['oil pump']});partOf_('gas heater',{n:'Gas heater',group:'Useful',kind:'thing',cost:RECIPE['gas heater']});
-Object.assign(TOMETIP,{'empty can':': click on oil or gas to fill it','oil can':': runs a motor drill or a lamp, or makes fire bombs','gas can':': runs a gas heater','fire bomb':': click to throw. It breaks and spills burning oil','oil pump':': click to set it down over a field. It says what it finds below','gas heater':': click to set it down. Warms, lights and cooks, for one gas can every '+WELL.heat/60+' minutes'});
+Object.assign(TOMETIP,{'empty can':': click on oil or gas to fill it','oil can':': runs a generator, a motor drill or a lamp, or makes fire bombs','gas can':': runs a generator or a gas heater','fire bomb':': click to throw. It breaks and spills burning oil','oil pump':': click to set it down over a field. It says what it finds below','gas heater':': click to set it down. Warms, lights and cooks, for one gas can every '+WELL.heat/60+' minutes'});
 Object.assign(SEE.human,{'oil can':'Heavy. And it stinks.','gas can':'No flames near this.','oil pump':'There is oil under all this somewhere.','fire bomb':'I should throw this far away from me.','motor drill':'Now we are getting somewhere.'});
 
 /* ---- where the oil lies ---- */
@@ -45,7 +45,7 @@ function wellAsk(c,o,what){if(!o||!objs.includes(o)||!c||Math.abs(o.x-c.x)>190)r
 const askWell=(o,what)=>NET.client?NET.well(o,what):wellAsk(hero,o,what);
 
 /* ---- what the panels show ---- */
-function drawPump(c,b,p){el('p',pumpSays(b),p);const n=(b.oil||0)+(b.gas||0);el('p','Ready: '+(b.oil||0)+' oil, '+(b.gas||0)+' gas. It fills a can every '+WELL.every+' seconds.',p);const a=el('div',null,p);a.className='acts';const t=el('button','Take the cans',a);t.disabled=!n;t.onclick=()=>{askWell(b,'take');makeSig=''};
+function drawPump(c,b,p){el('p',pumpSays(b)+(b.pow?' The electric motor makes it fast.':''),p);const n=(b.oil||0)+(b.gas||0);el('p','Ready: '+(b.oil||0)+' oil, '+(b.gas||0)+' gas. It fills a can every '+(b.pow&&typeof VOLT!=='undefined'?VOLT.pump:WELL.every)+' seconds.',p);const a=el('div',null,p);a.className='acts';const t=el('button','Take the cans',a);t.disabled=!n;t.onclick=()=>{askWell(b,'take');makeSig=''};
   const u=el('button','Pick up',a);u.title='Carry the pump somewhere else';u.onclick=()=>{if(n)askWell(b,'take');if(!stash(c,b)){say(c,'My slots are full.');return}b.st='';b.oil=b.gas=0;shutMake();opened=false;hudSig=''}}
 /* true when the heater is burning, so there is something to cook on */
 function drawHeater(c,b,p){const on=b.fuel>0,a=el('div',null,p);a.className='acts';const f=el('button','Put in a gas can',a);f.disabled=invHas(c,'gas can')<1||b.fuel>WELL.heat*2;f.onclick=()=>{invTake(c,'gas can',1);askWell(b,'fuel');makeSig=''};
@@ -55,7 +55,7 @@ function drawHeater(c,b,p){const on=b.fuel>0,a=el('div',null,p);a.className='act
 function spillFire(x,y){const r=WELL.fire;for(let b=-4;b<=4;b++)for(let a=-4;a<=4;a++){if(a*a+b*b>r*r+R()*5)continue;const X=Math.floor(x/CS)+a,Y=Math.floor(y/CS)+b,i=Y*CW+X;if(X<1||Y<1||X>=CW-1||Y>=CH-1)continue;if(!T[i]||PH[T[i]]===3)put(i,R()<.55?M.oil:4,R()<.5?20:34)}mats=1;fx.push({x,y,vx:0,vy:0,t:.7,col:'#ff9a3c',big:46});if(typeof SND!=='undefined'&&SND.play)SND.play('crack',x,y,{gap:.05})}
 SHOT.firebomb={};
 {const step0=step,use0=useItem,foes0=foesTick,act0=heroAct,boon0=boon,power0=power,open0=openBox,weather0=weather,fill0=fillLamp,about0=about,flying0=drawFlying;
-  useItem=function(c,s){const t=s.o.type;if(t==='empty can')return fillCan(c,s);if(t==='oil can'||t==='gas can'){if(c.sayT<=0)say(c,t==='oil can'?'For a drill, a lamp or a fire bomb.':'For a gas heater.');c.hcd=.35;return}
+  useItem=function(c,s){const t=s.o.type;if(t==='empty can')return fillCan(c,s);if(t==='oil can'||t==='gas can'){if(c.sayT<=0)say(c,t==='oil can'?'For a generator, a drill, a lamp or a fire bomb.':'For a generator or a gas heater.');c.hcd=.35;return}
     if(t==='fire bomb'){const a=reachTo(c,40),n=c.p.neck;spend(c);c.hcd=.7;c.kick=1;c.face=Math.sign(a.ux)||c.face;c.reach={x:a.x,y:a.y};darts.push({k:'firebomb',by:c,x:n.x+a.ux*26,y:n.y+8+a.uy*26,vx:a.ux*11,vy:a.uy*11-1.2,g:.16,d:.06,t:4});handOn(c);hudSig='';return}
     const o=s.o;use0(c,s);if(t==='oil pump'&&objs.includes(o)&&!o.holder){const i=below(o.x,o.y+o.r);say(c,i<0?'Nothing below here. I should try another place.':'There is '+wellKind(T[i])+' about '+Math.max(1,Math.round((Math.floor(i/CW)*CS-o.y)/45))+' meters down!',3.5)}};
   foesTick=function(){const B=darts.filter(q=>q.k==='firebomb');foes0();for(const q of B)if(q.t<=0||!darts.includes(q)||FLUID(at_(q.x,q.y))){q.t=0;spillFire(q.x-q.vx,q.y-q.vy)}if(B.length)darts=darts.filter(q=>q.t>0)};

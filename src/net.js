@@ -14,7 +14,7 @@ const LAN={port:8321,every:3,      /* send every 3rd step, 20 times a second */
   ease:.34,snap:260,               /* how others glide to where they are, and when they jump instead */
   lag:40};                         /* wait for a slow computer after this many unanswered messages */
 {
-const N=NET;N.V=17;N.me=null;N.port=LAN.port;N.stats={out:0,in:0,ms:0,n:0,patch:{}};
+const N=NET;N.V=22;N.me=null;N.port=LAN.port;N.stats={out:0,in:0,ms:0,n:0,patch:{}};
 const te=new TextEncoder(),td=new TextDecoder();
 let ws=null,peers=new Map(),reg_=new Map(),ids=new WeakMap(),nextId=1,SEQ=1,tickNo=0,stepNo=0,SH=null,slabY=0,joinNo=0,fxSeen=new WeakSet(),turn=0,who=[],myNid=0,myM=null,mail=[],hostNews='',addresses=[],uidStep=1e6;
 /* every kind of thing that is shared: how to get the list and put it back */
@@ -22,10 +22,10 @@ const LISTS={c:[()=>chars,v=>chars=v],f:[()=>foes,v=>foes=v],o:[()=>objs,v=>objs
   h:[()=>homes,v=>homes=v],t:[()=>trees,v=>trees=v],w:[()=>towns,v=>towns=v],m:[()=>mines,v=>mines=v],r:[()=>realms,v=>realms=v]};
 const FLY={d:1,s:1,k:1},SLOW={h:1,t:1,w:1,m:1,r:1};
 /* smaller tables, sent whole when they change */
-const WHOLE=['raids','links','villages','zones','shafts','ruins','dens','rels','laws','propped','happen','webs','timber'];
+const WHOLE=['raids','links','villages','zones','shafts','ruins','dens','rels','laws','propped','happen','webs','timber','wires','swires','research','elements'];
 /* what never needs to travel */
 const S_=(...a)=>new Set(a.join(' ').split(' '));
-const SKIP={c:S_('memory why ties inv hcd digT scan trek warm heatT heat stuck path pushT nextT hungT typeT tooT seenDead ax0 hinted boom lx'),f:S_('p tr look cd ph fl bond memory need trait age life bag hvy grip go spin jam off spit rest pw bk call hx hy tome lord'),o:S_('still ground heat pop claim lift'),d:S_('hit'),s:S_('hit'),k:S_('hit'),h:S_('bangT homeT'),t:S_('gt y'),w:S_('zz'),m:S_('zz'),r:S_('zz'),
+const SKIP={c:S_('memory why ties inv hcd digT scan trek warm heatT heat stuck path pushT nextT hungT typeT tooT seenDead ax0 hinted boom lx'),f:S_('p tr look cd ph fl bond memory need trait age life bag hvy grip go spin jam off spit rest pw bk call hx hy tome lord'),o:S_('jolt x0 bt sq was still ground heat pop claim lift'),d:S_('hit'),s:S_('hit'),k:S_('hit'),h:S_('bangT homeT'),t:S_('gt y'),w:S_('zz'),m:S_('zz'),r:S_('zz'),
   mine:S_('net player scan trek warm heatT digT hcd boom')};
 /* small clocks: sent in halves, so that they do not change on every step */
 const CLOCK=S_('sayT limp burn frozen web venom hitT wait hurt atk ward allyT tm lost castT sham swing fuse busy left run_ sick bleed alt air');
@@ -147,6 +147,10 @@ RUN.set('claim',(p,o)=>{o=o||{};let c=null;const ok=q=>q&&chars.includes(q)&&!q.
   if(!c){const sp=PEOPLES.includes(o.species)?o.species:'human',h=N.me||hero;let x=h&&!h.ghost&&Math.abs(h.fl-surfaceY(h.x))<260?h.x+rnd(-70,70):villages[0]?villages[0].x+rnd(-150,150):cam.x;x=cl(x,LX0+60,LX1-60);c=addBeing(sp,x,surfaceY(x)-150);c.arr=0;if(young(c)||aged(c))c.age=18+R()*8;c.sz=c.sz&&c.sz<.8?1:c.sz;c.name=p.name;const t=towns.slice().sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];if(t&&Math.abs(t.x-x)<1800)c.town=t.id;census();log(p.name+' has arrived.','#4f8a5b',true)}
   give(p,c)});
 RUN.set('free',p=>freePuppet(p));
+RUN.set('market',(p,t,w,o,f,k,n)=>{if(p.c&&typeof w==='string'&&typeof o==='string')dealAt(p.c,t,w,o,f,k,n)});N.market=(...a)=>call('market',...a);N.given=(c,o,f)=>{const p=owner(c);if(p)tell_(p,'given',o,f)};
+RUN.set('foundAtom',(p,z)=>{if(p.c)foundAtom(+z,p.c)});N.foundAtom=z=>call('foundAtom',z);
+RUN.set('study',(p,k,q)=>{if(p.c&&typeof k==='string'&&q&&typeof q==='object')studyAsk(p.c,k,q)});N.study=(k,q)=>call('study',k,q);N.repay=(c,q)=>{const p=owner(c);if(p)tell_(p,'repay',q)};
+RUN.set('elec',(p,o,w,x)=>{if(p.c&&isThing(o)&&elecOf(o)&&['wire','cut','fuel','turn','take','swire','scut','tap','set','smash'].includes(w))elecAsk(p.c,o,w,x)});N.elec=(o,w,x)=>call('elec',o,w,x??null);N.haul=(c,got)=>{const p=owner(c);if(p)tell_(p,'haul',got)};
 RUN.set('snip',(p,id,k)=>{if(p.c)snipWeb(id,k>=1?1:SPIN.cut.fists)});N.snip=(id,k)=>call('snip',id,k);
 RUN.set('hew',(p,w,id,k,r)=>{if(p.c)hew(p.c,w,id,Math.min(8,+k||1),r)});N.hew=(...a)=>call('hew',...a);RUN.set('log+',(p,id)=>{const o=TIMBER.logs.find(q=>q.id===id);if(!o||!p.c)return;TIMBER.logs=TIMBER.logs.filter(q=>q!==o);tell_(p,'wood',o.n)});N.takeLog=id=>call('log+',id);
 RUN.set('died',(p,by)=>{const c=p.c;if(!c)return;p.c=null;delete c.net;delete c.player;c.inv=null;c.hold=null;const m=metaOf(c);if(m){p.seen.set(m.id,0);m.tx=m.tf=m.tp=null}c.hp=Math.min(c.hp,0);c.dead=false;die(c,by&&by.p?by:null)});
@@ -210,7 +214,7 @@ function fromHost(j){if(j.no){farewell(j.no);return}if(j.ids){N.pre_=j;return}N.
   for(const f of j.fx||[]){fx.push(f);fxSeen.add(f)}if(typeof SND==='object'&&SND.raw)for(const s of j.sd||[])SND.raw(s[0],s[1],s[2],s[3]||{});for(const l of j.lg||[])log0(...l);
   const c=myM&&hero===myM.e?hero:null;if(c){for(const k in j.fix||{})obey(c,k,j.fix[k]);if(j.push){const [x,y]=j.push;c.x+=x;c.fl+=y;for(const k of P){const q=c.p[k];q.x+=x;q.px+=x;q.y+=y;q.py+=y}}if(c.hp<=0&&!c.dead)die(c,null)}
   for(const a of j.r||[]){const f=TOLD[a[0]];if(f)try{f(...(a[0]==='yours'?a.slice(1):a.slice(1).map(dec)))}catch(x){console.error('lan',a[0],x)}}}
-const TOLD={wood(n){if(hero)gotWood(hero,n)},tree(id,L){if(L&&L[id]){lineage=L;drawTree(id)}},
+const TOLD={given(o,f){if(hero&&hero.inv&&THINGS[o])handTo(hero,o,f)},repay(q){if(hero&&q)giveBack_(hero,q)},haul(got){if(hero&&got)haulIn(hero,got)},wood(n){if(hero)gotWood(hero,n)},tree(id,L){if(L&&L[id]){lineage=L;drawTree(id)}},
   yours(id,f){const m=reg_.get(id);if(!m)return;const c=m.e;for(const k of Object.keys(f)){if(k==='p'){m.tp=f.p;continue}setField(c,k,f[k])}m.tx=f.x;m.tf=f.fl;snapTo(m);m.k=Object.create(null);myM=m;myNid=id;if(c.hold){const h=metaOf(c.hold);if(h)h.own=1}delete c.net;if(!c.memory)c.memory=[];
     if(survival()){if(!seenT)seenT=new Uint8Array(N_);const G=hero&&hero.ghost;if(me&&N.host_){Object.assign(me,{own:!!N.baby,host:c.id,since:time,strain:0,slip:0});if(N.baby)me.name=c.name}else me={name:c.name,own:true,host:c.id,since:time,strain:0,slip:0,bodies:[],deaths:0};if(G)hero=null}
     wearSoul(c,true);if(N.baby)showCard('A new life','Your ghost faded away, and somewhere far off a child opened their eyes. You are '+c.name+' now.',[['Begin again',null,1]]);else if(N.host_)note('You are '+c.name+' now. The body remembers its own friends.');N.host_=N.baby=false;asking=-1e9;joinBox.hidden=true;for(const k in keys)keys[k]=false},
