@@ -12,7 +12,7 @@ const ducking=c=>c===hero&&!!c.duck;
 function roomUp(x,y,most=132,from=44){for(let h=from;h<=most+CS;h+=CS)if(SOLID(at_(x,y-h)))return Math.max(0,Math.min(most,y-(Math.floor((y-h)/CS)+1)*CS));return most}
 /* the lowest ceiling over the body; a column that is wall all the way down is not a ceiling */
 function headRoom(c,ahead=0){const k=c.sz||1,most=CROUCH.tall*k;let r=most;for(const d of[-9,0,9,...ahead?[ahead]:[]]){const q=roomUp(c.x+d*k,c.fl,most,44*k);if(q>=CROUCH.gap*k-4&&q<r)r=q}return r}
-function duckStep(c,dn,climbing,wet){const k=c.sz||1,f=floorAt(c.x,c.fl-38*k,null,true),down=!(c.hvy>0||c.hvy<0)&&f<=c.fl+9,room=headRoom(c),plank=at_(c.x,f+2)===M.platform;
+function duckStep(c,dn,climbing,wet){const k=c.sz||1,f=holdAt(c,c.x,c.fl,floorAt(c.x,c.fl-38*k,null,true)),down=!(c.hvy>0||c.hvy<0)&&f<=c.fl+9,room=headRoom(c),plank=at_(c.x,f+2)===M.platform;
   c.duck=!climbing&&(room<CROUCH.stand*k||down&&!wet&&!crawling(c)&&(!!keys.c||dn&&!plank));
   const want=climbing||!down&&!c.duck?CROUCH.tall:Math.min(c.duck?CROUCH.squat:CROUCH.tall,Math.min(room,headRoom(c,c.face*26))/k);c.stoop=(c.stoop??CROUCH.tall)+cl(want-(c.stoop??CROUCH.tall),-7,6)}
 /* is there room for a crouched body one step ahead? */

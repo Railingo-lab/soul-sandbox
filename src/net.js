@@ -14,7 +14,7 @@ const LAN={port:8321,every:3,      /* send every 3rd step, 20 times a second */
   ease:.34,snap:260,               /* how others glide to where they are, and when they jump instead */
   lag:40};                         /* wait for a slow computer after this many unanswered messages */
 {
-const N=NET;N.V=27;N.me=null;N.port=LAN.port;N.stats={out:0,in:0,ms:0,n:0,patch:{}};
+const N=NET;N.V=29;N.me=null;N.port=LAN.port;N.stats={out:0,in:0,ms:0,n:0,patch:{}};
 const te=new TextEncoder(),td=new TextDecoder();
 let ws=null,peers=new Map(),reg_=new Map(),ids=new WeakMap(),nextId=1,SEQ=1,tickNo=0,stepNo=0,SH=null,slabY=0,joinNo=0,fxSeen=new WeakSet(),turn=0,who=[],myNid=0,myM=null,mail=[],hostNews='',addresses=[],uidStep=1e6;
 /* every kind of thing that is shared: how to get the list and put it back */
@@ -144,6 +144,7 @@ RUN.set('claim',(p,o)=>{o=o||{};let c=null;const ok=q=>q&&chars.includes(q)&&!q.
   if(o.old){const q=chars.find(q=>q.player===p.name);if(ok(q))c=q;else{p.calls.push(['pick']);return}}
   else if(o.id){const m=reg_.get(o.id);if(m&&m.kind==='c'&&ok(m.e))c=m.e;else{p.calls.push(['refused','Someone else is there already.']);return}}
   else if(o.baby){/* a ghost that faded: a new life far away */const far=q=>Math.abs(q.x-p.x)>4000,k=chars.filter(q=>ok(q)&&young(q)&&far(q)).sort((a,b)=>a.age-b.age)[0];if(k&&k.age<4)c=k;else{const a=chars.find(q=>ok(q)&&q.mate&&grown(q)&&far(q)&&byId(q.mate)&&!byId(q.mate).dead);c=a?birth(a,byId(a.mate)):k||null}}
+  else if(o.home){const h=o.home,q=wakeBody(p.name,{id:+h.id||0,x:Number.isFinite(h.x)?h.x:p.x},p.x);if(!q){p.calls.push(['refused','No village stands any more. You have to find a host.']);return}c=q;census()}
   if(!c){const sp=PEOPLES.includes(o.species)?o.species:'human',h=N.me||hero;let x=h&&!h.ghost&&Math.abs(h.fl-surfaceY(h.x))<260?h.x+rnd(-70,70):villages[0]?villages[0].x+rnd(-150,150):cam.x;x=cl(x,LX0+60,LX1-60);c=addBeing(sp,x,surfaceY(x)-150);c.arr=0;if(young(c)||aged(c))c.age=18+R()*8;c.sz=c.sz&&c.sz<.8?1:c.sz;c.name=p.name;const t=towns.slice().sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];if(t&&Math.abs(t.x-x)<1800)c.town=t.id;census();log(p.name+' has arrived.','#4f8a5b',true)}
   give(p,c)});
 RUN.set('free',p=>freePuppet(p));
@@ -170,6 +171,7 @@ RUN.set('well',(p,o,w)=>{if(p.c&&isThing(o)&&(o.type==='oil pump'||o.type==='gas
 RUN.set('feed',(p,o)=>{if(p.c&&isThing(o)&&GRAZE.includes(o.type)&&Math.hypot(o.x-p.c.x,o.y-p.c.fl)<260)feedIt(p.c,o)});
 RUN.set('pet',(p,o,w,x)=>{if(p.c&&typeof w==='string'&&(w==='whistle'||isThing(o)))petAsk(p.c,o,w,x)});N.pet=(o,w,x)=>call('pet',o,w,x??null);
 RUN.set('boat',(p,o,w)=>{if(p.c&&isThing(o)&&(w==='pack'||w==='fuel'))boatAsk(p.c,o,w)});N.boat=(o,w)=>call('boat',o,w);
+RUN.set('rule',(p,w,a,b)=>{if(p.c&&typeof w==='string')ruleAsk(p.c,w,a,b)});N.rule=(w,a,b)=>call('rule',w,a,b);
 RUN.set('mem',(p,c,s)=>{if(c&&c.memory)remember(c,s)});
 RUN.set('let',(p,c)=>{if(c&&c.p&&!c.net)release(c)});
 RUN.set('log',(p,s,col,loud)=>log(s,col,loud));
@@ -220,9 +222,9 @@ function fromHost(j){if(j.no){farewell(j.no);return}if(j.ids){N.pre_=j;return}N.
 {let got=[],last=0;N.puffs=(i,col,n)=>{if(N.host&&peers.size&&got.length<60)got.push([i,col,n]);if(performance.now()-last>120&&got.length){last=performance.now();const L=got;got=[];for(const p of peers.values()){const c=p.c;if(!c)continue;const m=L.filter(([i])=>Math.abs(i%CW*CS-c.x)<1700&&Math.abs(Math.floor(i/CW)*CS-c.fl)<1100);if(m.length)tell_(p,'puffs',m.flat())}}}}
 const TOLD={puffs(L){if(Array.isArray(L))for(let k=0;k+2<L.length;k+=3)puffAt(L[k],String(L[k+1]),Math.min(8,+L[k+2]||1))},given(o,f){if(hero&&hero.inv&&THINGS[o])handTo(hero,o,f)},repay(q){if(hero&&q)giveBack_(hero,q)},haul(got){if(hero&&got)haulIn(hero,got)},wood(n){if(hero)gotWood(hero,n)},tree(id,L){if(L&&L[id]){lineage=L;drawTree(id)}},
   yours(id,f){const m=reg_.get(id);if(!m)return;const c=m.e;for(const k of Object.keys(f)){if(k==='p'){m.tp=f.p;continue}setField(c,k,f[k])}m.tx=f.x;m.tf=f.fl;snapTo(m);m.k=Object.create(null);myM=m;myNid=id;if(c.hold){const h=metaOf(c.hold);if(h)h.own=1}delete c.net;if(!c.memory)c.memory=[];
-    if(survival()){if(!seenT)seenT=new Uint8Array(N_);const G=hero&&hero.ghost;if(me&&N.host_){Object.assign(me,{own:!!N.baby,host:c.id,since:time,strain:0,slip:0});if(N.baby)me.name=c.name}else me={name:c.name,own:true,host:c.id,since:time,strain:0,slip:0,bodies:[],deaths:0};if(G)hero=null}
-    wearSoul(c,true);if(N.baby)showCard('A new life','Your ghost faded away, and somewhere far off a child opened their eyes. You are '+c.name+' now.',[['Begin again',null,1]]);else if(N.host_)note('You are '+c.name+' now. The body remembers its own friends.');N.host_=N.baby=false;asking=-1e9;joinBox.hidden=true;for(const k in keys)keys[k]=false},
-  pick(){asking=-1e9;picker()},refused(s){asking=-1e9;N.host_=N.baby=false;note(s||'That did not work.');if(!hero)picker()},
+    if(survival()){if(!seenT)seenT=new Uint8Array(N_);const G=hero&&hero.ghost;if(me&&N.host_){Object.assign(me,{own:!!N.baby||!!N.home_,host:c.id,since:time,strain:0,slip:0});if(N.baby||N.home_)me.name=c.name}else me={name:c.name,own:true,host:c.id,since:time,strain:0,slip:0,bodies:[],deaths:0};if(G)hero=null}
+    wearSoul(c,true);if(N.home_)wokeCard(c,me&&me.home);else if(N.baby)showCard('A new life','Your ghost faded away, and somewhere far off a child opened their eyes. You are '+c.name+' now.',[['Begin again',null,1]]);else if(N.host_)note('You are '+c.name+' now. The body remembers its own friends.');N.host_=N.baby=N.home_=false;asking=-1e9;joinBox.hidden=true;for(const k in keys)keys[k]=false},
+  pick(){asking=-1e9;picker()},refused(s){asking=-1e9;N.host_=N.baby=N.home_=false;note(s||'That did not work.');if(!hero)picker()},
   wound(c,by,s,...a){if(c&&c===hero&&!c.dead&&!pals(by,c))blow([...s,c],()=>wound0(c,by,...a))},knock(c,...a){if(c&&c===hero&&!c.dead)knock0(c,...a)},mem(c,s){if(c&&c===hero)remember0(c,s)},say(c,s,t){if(c===hero)say(c,s,t)},note(s){note(s)},die(by){if(hero&&!hero.dead&&!hero.ghost)die(hero,by)},
   flora(i,s){plantGone0(i,s)},
   rung(X,Y,v){rung0(X,Y,v)},prop(i,on){if(on)PROPPED.add(i);else PROPPED.delete(i)},
@@ -329,8 +331,9 @@ N.isHost=c=>{const w=who.find(q=>q[0]===0);return!!w&&!!c&&w[2]>0&&ids.get(c)===
   leaveSoul=function(){if(!N.client)return leave0();if(!hero||hero.dead&&!hero.ghost||!hero.ghost&&!chars.includes(hero)){quietLeave();setBars(false);picker();return}menu_()};
   pauseMenu=function(){if(N.client)return menu_();return menu0()};
   takeOver=function(c){if(c&&c.net>0){note('Another player lives there.');return}if(N.client&&!(myM&&myM.e===c))return;return take0(c)};
-  enterHost=function(c){if(!N.client){if(c.net>0)return;return enter0(c)}const G=spirit();if(asking>performance.now()-4000)return;N.host_=true;const m=metaOf(c);if(m){if(G)G.hold_=.5;claim({id:m.id})}};
-  fadeOut=function(G){if(!N.client)return fade0(G);if(asking>performance.now()-4000)return;N.baby=true;N.host_=true;G.left=1;claim({baby:1})};
+  enterHost=function(c){if(!N.client){if(c.net>0)return;return enter0(c)}const G=spirit();if(asking>performance.now()-4000)return;N.home_=false;N.host_=true;const m=metaOf(c);if(m){if(G)G.hold_=.5;claim({id:m.id})}};
+  N.letGo=function(h,x){if(asking>performance.now()-4000)return;N.home_=N.host_=true;claim({home:{id:h?h.id:0,x:h?h.x:x}})};
+  fadeOut=function(G){if(!N.client)return fade0(G);if(asking>performance.now()-4000)return;N.home_=false;N.baby=true;N.host_=true;G.left=1;claim({baby:1})};
 }
 function menu_(){const l=[['Keep playing',null,1]];if(hero&&!hero.ghost&&!survival())l.push(['Be someone else',()=>{const c=hero;if(!c||!myM)return;playerTick();call('free');const m=myM;myM=null;if(c.hold){const h=metaOf(c.hold);if(h)h.own=0}m.tx=c.x;m.tf=c.fl;m.tp=null;m.lx=c.x;m.ly=c.fl;quietLeave();setBars(false);picker()}]);if(typeof SND==='object')l.push(['Sound',()=>SND.open(menu_)]);l.push(['Leave this world',()=>{ws&&ws.close();farewell('You left the world.')}]);showCard('Playing together',who.map(w=>w[1]).join(', '),l,'pause')}
 

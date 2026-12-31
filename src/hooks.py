@@ -28,7 +28,7 @@ hook("  if(lod===0){cg.fillStyle=C.hd;cg.fillRect(h.x-w","  if(nh)return handStu
 # crouching
 hook("  const v=SPEED[c.species]*1.9*(.6+.4*c.hp)","  duckStep(c,!!dn,shaft&&(up||dn)&&c.fl>=m.y0-2&&!(dn&&c.fl>=m.depth),wet);const small=c.duck||crawling(c);\n  const v=(c.duck&&!crawling(c)?CROUCH.speed:1)*SPEED[c.species]*1.9*(.6+.4*c.hp)")
 hook("c.run=!!((keys.shift||pad.r)&&u","c.run=!!((keys.shift||pad.r)&&!c.duck&&u")
-hook("for(const h of[36,58,tall*.8])if(SOLID(at_(ax,c.fl-h*Math.min(1,k+.1))))wall=true;","if(small)wall=duckWall(c,ax)||duckWall(c,ax+u*k*(crawling(c)?36:c.stoop<90?14:0));else for(const h of[36,58,tall*.8])if(SOLID(at_(ax,c.fl-h*Math.min(1,k+.1))))wall=true;")
+hook("for(const h of[36,58,tall*.8])if(SOLID(at_(ax,c.fl-h*Math.min(1,k+.1))))wall=true;","if(small)wall=duckWall(c,ax)||duckWall(c,ax+u*k*(crawling(c)?36:c.stoop<90?14:0));else for(const h of[36,46,56,66,76,80])if(SOLID(at_(ax,c.fl-h*Math.min(1,k+.1))))wall=true;")
 hook("if(up&&wall&&u&&c.need.energy>.02){","if(up&&wall&&u&&c.need.energy>.02&&!(small&&noLeap(c))){")
 hook("c.hvy=0;if(up&&!low){","c.hvy=0;if(up&&!low&&!noLeap(c)){")
 hook("y0+20>o.fl-(o.foe?o.K.h:98*(o.sz||1))","y0+20>o.fl-(o.foe?o.K.h:(ducking(o)?60:98)*(o.sz||1))")
@@ -145,7 +145,7 @@ hook("say(c,smallTalk(c,w));","say(c,smallTalk(c,w));teachMe(c,w);")
 hook("const c=bodyAt(k==='revive');if((k==='mend'||k==='revive')&&!c)return;","const c=bodyAt(k==='revive'||k==='raise');if(['mend','revive','raise','between'].includes(k)&&!c)return;")
 hook("spellbook:': click to learn a spell',","spellbook:': click to learn a spell',...TOMETIP,")
 hook("  for(const q of shots){g.globalAlpha=.35;","  drawHexes();for(const q of shots){g.globalAlpha=.35;")
-s=re.sub(r"A D move · Shift sprint[^']*Esc leave","A D move · Shift sprint · W jump, climb · S down (C on planks) · Click use · Right click place · Tab bag · B build · Z magic · F cast · V spell · E use · H whistle · Q throw · X tip out · Esc leave",s)
+s=re.sub(r"A D move · Shift sprint[^']*Esc leave","A D move · Shift sprint · W jump · S down (C on planks) · Right click place · Tab bag · B build · Z magic · F cast · V spell · E use · H whistle · J orders · K kingdom · Q throw · X tip out · Esc leave",s)
 
 # the oldest spells moved to the magic menu
 hook(",Magic:['Spells','Powers']},groupOf","},groupOf")
@@ -312,3 +312,13 @@ hook("if(k!=='food')s+=c.bag[k]||0;return s}","if(k!=='food')s+=c.bag[k]||0;if(c
 
 # ---- village life ----
 hook("if(hm)kit.push('Home: '","if(c.trade&&GUILD[c.trade.k]&&alive(c)&&!c.dead)kit.push('Trade: '+tradeWord(c).replace(/^./,q=>q.toLowerCase()));if(hm)kit.push('Home: '")
+# holes, ways out, timbers, houses (N.V 29)
+hook("function footAt(c,x,y){const f=floorAt(x,y,null,true),","function footAt(c,x,y){const f=holdAt(c,x,c.fl,floorAt(x,y,null,true)),")
+hook("const g_=floorAt(c.x,c.fl-38,null,!(dn&&!shaft)),low","const g_=holdAt(c,c.x,c.fl,floorAt(c.x,c.fl-38,null,!(dn&&!shaft)),dn&&!shaft),low")
+hook("const f=floorAt(c.x,y0-6,null,!dn);if(c.fl>=f)c.fl=f","const f=holdAt(c,c.x,y0,floorAt(c.x,y0-6,null,!dn),dn);if(c.fl>=f)c.fl=f")
+hook("break}c.shaft=null;if(!a.dir){","break}c.shaft=null;climbOut(c,a,dt);break}\n  case'dugout':{if(!a.dir){")
+hook("const X=m.x+s.dir*d;g.fillRect(X-3,l.y-154,5,154);g.fillRect(X-24,l.y-155,47,6);","const X=m.x+s.dir*d;braceArt(X,l.y);g.fillStyle='#6b4a2c';")
+hook("g.fillStyle='#8a6238';g.fillRect(x-10,y,3,m.depth-y);g.fillRect(x+7,y,3,m.depth-y);for(let k=y+9;k<m.depth;k+=13)g.fillRect(x-9,k,17,3)","shaftLadder(x,y,m.depth)")
+hook("if(bad||hi-lo>60)continue;","if(bad||hi-lo>60||!plotFits(a,w,lo,hi))continue;")
+hook("(t.pole??t.x)+18,step=17,","heapSpot(t),step=!h&&heapLeft(t)?-17:17,")
+hook("const supports=(m,s)=>[0,...s.p.slice().sort((a,b)=>a-b),Math.max(0,Math.abs(s.x-m.x))];","function supports(m,s){return[0,...s.p.slice().sort((a,b)=>a-b),Math.max(0,Math.abs(s.x-m.x))]}")

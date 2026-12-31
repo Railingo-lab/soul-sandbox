@@ -10,7 +10,7 @@ const BUILDER={reach:200,         /* how far you can build in Survival, from the
 const LADDER_=1,ROPE_=2,RUNGS=new Uint8Array(N_),rungKeys=new Set();   /* one entry for each 2 by 2 square */
 const rungIx=(X,Y)=>(Y&~1)*CW+(X&~1);
 function setRung(X,Y,v){const i=rungIx(X,Y);if(i<0||i>=N_)return;RUNGS[i]=v;if(v)rungKeys.add(i);else rungKeys.delete(i)}
-const rungAt=(x,y)=>{const X=Math.floor(x/CS),Y=Math.floor(y/CS);if(X<0||Y<0||X>=CW||Y>=CH)return 0;const v=RUNGS[rungIx(X,Y)];return v&&!SOLID(T[Y*CW+X])?v:0};
+const rungAt=(x,y)=>{const X=Math.floor(x/CS),Y=Math.floor(y/CS);if(X<0||Y<0||X>=CW||Y>=CH)return 0;const v=RUNGS[rungIx(X,Y)];return v&&v<3&&!SOLID(T[Y*CW+X])?v:0};
 /* you can stand on the top of a ladder */
 const rungTop=(a,b)=>rungKeys.size>0&&!(b&1)&&b>1&&RUNGS[rungIx(a,b)]===LADDER_&&RUNGS[rungIx(a,b-2)]!==LADDER_&&!SOLID(T[(b-1)*CW+a]);
 const clearRungs=()=>{for(const i of rungKeys)RUNGS[i]=0;rungKeys.clear()};
@@ -30,7 +30,7 @@ function climbStep(c,up,dn,u){const at=y=>rungAt(c.x,y)||rungAt(c.x-8,y)||rungAt
   return false}
 function rungPose(c,u){if(!u){const X=(Math.floor(c.x/20)*20)+10,q=[X,X-20,X+20].find(x=>rungAt(x,c.fl-3)||rungAt(x,c.fl-40));if(q!=null)c.x+=(q-c.x)*.2}c.ph+=.13;if(!(c.hcd>.02)&&!c.arc)c.reach={x:c.x+6*c.face,y:c.p.neck.y-14+Math.sin(c.fl*.12)*14};c.rungN=(c.rungN||0)+1;if(c.rungN%16===0&&typeof SND!=='undefined'&&SND.play)SND.play('s_wood',c.x,c.fl,{v:.35,gap:.1})}
 function drawRungs(){if(!rungKeys.size||cam.z<.12)return;const [x0,x1,b0,b1]=vis;
-  for(const i of rungKeys){const X=i%CW,Y=(i-X)/CW;if(X<x0-2||X>x1+2||Y<b0-2||Y>b1+2||SOLID(T[i])&&SOLID(T[i+CW+1]))continue;rungArt(X*CS,Y*CS,RUNGS[i],RUNGS[i-2*CW]!==RUNGS[i],RUNGS[i+2*CW]!==RUNGS[i])}}
+  for(const i of rungKeys){const X=i%CW,Y=(i-X)/CW;if(X<x0-2||X>x1+2||Y<b0-2||Y>b1+2||SOLID(T[i])&&SOLID(T[i+CW+1]))continue;if(RUNGS[i]===3){const q=d=>RUNGS[i+d]===3;timberArt(X*CS,Y*CS,q(-2),q(2),q(-2*CW),q(2*CW));continue}rungArt(X*CS,Y*CS,RUNGS[i],RUNGS[i-2*CW]!==RUNGS[i],RUNGS[i+2*CW]!==RUNGS[i])}}
 const worldInk=()=>g;
 function rungArt(x,y,v,top,end,ink){const g=ink||worldInk();if(v===LADDER_){g.fillStyle='#4f331d';g.fillRect(x+1,y,4,20);g.fillRect(x+15,y,4,20);g.fillStyle='#8a5c33';g.fillRect(x+1.8,y,2,20);g.fillRect(x+15.8,y,2,20);for(const h of[3,13]){g.fillStyle='#4f331d';g.fillRect(x,y+h,20,4);g.fillStyle='#b98a55';g.fillRect(x,y+h,20,2)}return}
   g.lineCap='round';for(const [w,c] of[[4.4,'#5b4526'],[2.4,'#c2a068']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x+10,y);g.lineTo(x+10,y+(end?16:20));g.stroke()}g.strokeStyle='rgba(91,69,38,.8)';g.lineWidth=1;g.beginPath();for(let k=2;k<18;k+=4){g.moveTo(x+8.8,y+k+1.6);g.lineTo(x+11.2,y+k-.4)}g.stroke();
@@ -45,6 +45,7 @@ partOf_('wall',{n:'Back wall',group:'Structure',kind:'block',cell:()=>M.wallpape
 partOf_('floor',{n:'Planks',group:'Structure',kind:'block',cell:()=>M.platform,cost:{wood:1},d:'Stand on it, jump up through it, press S to drop'});
 partOf_('ladder',{n:'Ladder',group:'Structure',kind:'rung',cost:{wood:1},d:'Drag up or down. W climbs, S goes down, and you can stand on top'});
 partOf_('rope',{n:'Rope',group:'Structure',kind:'rope',cost:{wood:1},d:'Hang it from a ledge or a ceiling. It unrolls down to the floor'});
+partOf_('timber',{n:'Mine timbers',group:'Structure',kind:'rung',v:3,cost:{wood:1},d:'Posts and beams that stand behind you. They hold up the roof of a mine, and other pieces can rest on them'});
 partOf_('door',{n:'Door',group:'Structure',kind:'door',cost:{wood:8},d:'Opens by itself for people and shuts behind them. Set it into a wall and it cuts its own opening'});
 for(const k of['workbench','stove','fireplace','anvil','barrel','chest','iron vault','crate'])partOf_(k,{n:capital(k),group:'Useful',kind:'thing',cost:RECIPE[k]||FCOST[k]||{wood:8}});
 for(const k of['bed','cot','chair','table','sofa','bath','lamp','rug','shelf','painting','clock','throne'])partOf_(k,{n:capital(k),group:'Furniture',kind:'thing',cost:FCOST[k]||{wood:8}});
@@ -54,13 +55,14 @@ const SHAPES={
   one:{n:'One',c:[[0,0]]},big:{n:'Three by three',c:row_(9,i=>[i%3-1,Math.floor(i/3)-1])},
   up:{n:'Pillar',c:row_(6,i=>[0,i])},side:{n:'Beam',c:row_(6,i=>[i-2,0])},
   stairR:{n:'Stairs, right',c:row_(5,i=>[i,i])},stairL:{n:'Stairs, left',c:row_(5,i=>[-i,i])},
+  brace:{n:'Brace, 3 by 8',c:row_(8,i=>[0,i]).concat([[-1,7],[1,7]])},
   frame:{n:'Room, 12 by 8',c:row_(12,i=>[i-6,0]).concat(row_(12,i=>[i-6,8]),row_(7,i=>[-6,i+1]),row_(7,i=>[5,i+1]))},
   fill:{n:'Wall, 10 by 7',c:row_(70,i=>[i%10-5,Math.floor(i/10)])}};
 const GROUPS_=['Blocks','Structure','Useful','Furniture'];
 let builder=null;   /* {part, shape, group, box, down, next, sig} while the menu is open */
 let lastBuild={part:'wood',shape:'one',group:'Blocks'};
 const freeBuild=()=>!survival(),builderOn=()=>!!builder&&(hero?!hero.ghost&&!hero.dead:freeBuild());
-const shapesFor=p=>p.kind==='block'?p===BPARTS.floor?['one','side']:Object.keys(SHAPES):p.kind==='rung'?['one','up']:['one'];
+const shapesFor=p=>p.kind==='block'?p===BPARTS.floor?['one','side']:Object.keys(SHAPES):p.kind==='rung'?p.v===3?['brace','one','up','side']:['one','up']:['one'];
 const have_=(c,q)=>freeBuild()||!!c&&Object.keys(q).every(k=>ownHas(c,k)>=q[k]);
 const payFor=(c,q)=>freeBuild()||!!c&&ownPay(c,q);
 const giveBack_=(c,q)=>{if(!c||freeBuild())return;for(const k in q)c.bag[k]=(c.bag[k]||0)+q[k];hudSig=''};
@@ -101,7 +103,7 @@ const nay=(c,s)=>{if(c&&!(c.nayT>time)&&!(c.sayT>0)){c.nayT=time+2.5;say(c,s,1.6
 /* ---- placing and taking back ---- */
 function layPart(){const p=BPARTS[builder.part],c=hero;let n=0;if(c){aimX=mouse.x;aimY=mouse.y;c.face=Math.sign(mouse.x-c.x)||c.face}
   const need=()=>nay(c,'I need '+costText(p.cost)+'.');
-  if(p.kind==='block'||p.kind==='rung'){for(const [X,Y,ok] of shapeAt(p,builder.shape)){if(!ok)continue;if(!have_(c,p.cost)){need();break}payFor(c,p.cost);if(p.kind==='rung')setRung(X,Y,LADDER_);else{const t=p.cell();const L=quad_(X,Y);if(p===BPARTS.window)for(const i of L)if(RIPE.has(T[i])){const q=partFrom(T[i]);if(q&&c&&!freeBuild())for(const k in q.cost)c.bag[k]=(c.bag[k]||0)+q.cost[k]/4;put(i,0)}if(L.some(i=>SOLID(T[i]))){for(const i of L)if(!SOLID(T[i]))put(i,t);if(typeof SND!=='undefined'&&SND.play)SND.play('place',mouse.x,mouse.y,{gap:.06})}else setSquare(X,Y,t,!!SINKS[builder.part]);if(SOLID(t)&&RUNGS[rungIx(X,Y)])setRung(X,Y,0)}n++}}
+  if(p.kind==='block'||p.kind==='rung'){for(const [X,Y,ok] of shapeAt(p,builder.shape)){if(!ok)continue;if(!have_(c,p.cost)){need();break}payFor(c,p.cost);if(p.kind==='rung')setRung(X,Y,p.v||LADDER_);else{const t=p.cell();const L=quad_(X,Y);if(p===BPARTS.window)for(const i of L)if(RIPE.has(T[i])){const q=partFrom(T[i]);if(q&&c&&!freeBuild())for(const k in q.cost)c.bag[k]=(c.bag[k]||0)+q.cost[k]/4;put(i,0)}if(L.some(i=>SOLID(T[i]))){for(const i of L)if(!SOLID(T[i]))put(i,t);if(typeof SND!=='undefined'&&SND.play)SND.play('place',mouse.x,mouse.y,{gap:.06})}else setSquare(X,Y,t,!!SINKS[builder.part]);if(SOLID(t)&&RUNGS[rungIx(X,Y)])setRung(X,Y,0)}n++}}
   else if(p.kind==='rope'){const r=ropeAt();let k=r.n;if(!k)return nay(c,'A rope needs a ledge or a ceiling to hang from.');while(k>0&&!have_(c,ropeCost(k)))k--;if(!k)return need();payFor(c,ropeCost(k));for(let i=0;i<k;i++)setRung(r.X,r.Y+i*2,ROPE_);n=k;builder.down=0}
   else if(p.kind==='door'){const d=doorSpot();if(!d.ok)return nay(c,'A door needs a floor and enough room.');if(!have_(c,p.cost))return need();payFor(c,p.cost);for(let b=0;b<d.h;b++)for(let a=0;a<2;a++){const i=(d.Y+b)*CW+d.X+a,q=partFrom(T[i]);if(q&&c&&!freeBuild())for(const k in q.cost)c.bag[k]=(c.bag[k]||0)+q.cost[k]/4;put(i,M.door)}n=1;builder.down=0}
   else{const q=thingSpot(builder.part);if(!q.ok)return nay(c,'Not here.');if(!have_(c,p.cost))return need();payFor(c,p.cost);const o=addThing(builder.part,q.x,q.y);if(c)o.mine=c.id;n=1;builder.down=0}
@@ -109,7 +111,7 @@ function layPart(){const p=BPARTS[builder.part],c=hero;let n=0;if(c){aimX=mouse.
 function takePart(){const c=hero,X=Math.floor(mouse.x/CS)&~1,Y=Math.floor(mouse.y/CS)&~1,x=X*CS+10,y=Y*CS+10;if(!inReach(x,y))return;
   const o=objs.filter(o=>o.fixed&&!o.holder&&BPARTS[o.type]&&Math.abs(o.x-mouse.x)<(o.hw||o.r)&&Math.abs(o.y-mouse.y)<Math.max(o.r,12)).sort((a,b)=>Math.hypot(a.x-mouse.x,a.y-mouse.y)-Math.hypot(b.x-mouse.x,b.y-mouse.y))[0];
   if(o&&!homes.some(h=>o.x>h.x0&&o.x<h.x1&&o.y<h.y+8&&o.y>h.y-300)){if(o.items&&o.items.some(Boolean))return nay(c,'I should empty it first.');objs=objs.filter(q=>q!==o);giveBack_(c,BPARTS[o.type].cost);splash(o.x,o.y,'#c69a63',8);builder.down=0;return}
-  const r=RUNGS[rungIx(X,Y)];if(r){if(r===ROPE_){let a=Y,n=0;while(RUNGS[rungIx(X,a-2)]===ROPE_)a-=2;for(;RUNGS[rungIx(X,a)]===ROPE_;a+=2){setRung(X,a,0);n++}giveBack_(c,ropeCost(n));builder.down=0}else{setRung(X,Y,0);giveBack_(c,BPARTS.ladder.cost)}splash(x,y,'#8a5c33',4);return}
+  const r=RUNGS[rungIx(X,Y)];if(r){if(r===ROPE_){let a=Y,n=0;while(RUNGS[rungIx(X,a-2)]===ROPE_)a-=2;for(;RUNGS[rungIx(X,a)]===ROPE_;a+=2){setRung(X,a,0);n++}giveBack_(c,ropeCost(n));builder.down=0}else{setRung(X,Y,0);giveBack_(c,(r===3?BPARTS.timber:BPARTS.ladder).cost)}splash(x,y,'#8a5c33',4);return}
   if(built(x,y))return nay(c,NOT_);const L=quad_(X,Y);
   if(L.some(i=>T[i]===M.door)){const d=DOORSEEN.find(d=>X>=d.a-1&&X<d.a+d.w&&Y>=d.b-1&&Y<d.b+d.h);if(d){for(let q=0;q<d.h;q++)for(let a=0;a<d.w;a++)put(d.i+q*CW+a,0);giveBack_(c,BPARTS.door.cost);splash(x,y,'#86582f',14);builder.down=0}return}
   let k=0;for(const i of L){const t=T[i];if(!t||openCell(t)||!RIPE.has(t)&&!(freeBuild()&&SOLID(t)))continue;const p=partFrom(t);put(i,0);k++;if(p&&c&&!freeBuild())for(const s in p.cost)c.bag[s]=(c.bag[s]||0)+p.cost[s]/4}
@@ -124,7 +126,7 @@ function partPic(id){if(partPics[id])return partPics[id];const p=BPARTS[id];if(p
   else if(id==='wall'){q.fillStyle='#d6c4a0';q.fillRect(8,8,56,56);q.fillStyle='#bda983';for(let x=14;x<64;x+=14)q.fillRect(x,8,3,56)}
   else if(id==='floor'){q.drawImage(TILE[M.platform],0,0,40,16,6,28,60,18)}
   else if(id==='door'){for(const [c,x,y,w,h] of[['#4a2d16',20,4,32,64],['#8a5a32',23,7,26,58],['#734723',30,7,3,58],['#734723',39,7,3,58],['#4b5054',23,15,26,4],['#4b5054',23,50,26,4],['#d9a93a',43,34,4,4]]){q.fillStyle=c;q.fillRect(x,y,w,h)}}
-  else{q.scale(1.6,1.6);q.translate(12.5,2);const v=id==='rope'?ROPE_:LADDER_;rungArt(0,0,v,true,false,q);rungArt(0,20,v,false,true,q)}return partPics[id]=c}
+  else{q.scale(1.6,1.6);q.translate(12.5,2);if(id==='timber'){timberArt(0,4,0,1,0,1,q);timberArt(0,24,0,0,1,1,q);timberArt(20,4,1,0,0,0,q);return partPics[id]=c}const v=id==='rope'?ROPE_:LADDER_;rungArt(0,0,v,true,false,q);rungArt(0,20,v,false,true,q)}return partPics[id]=c}
 function shapePic(s){const c=document.createElement('canvas');c.width=c.height=48;const q=c.getContext('2d'),L=SHAPES[s].c,xs=L.map(a=>a[0]),ys=L.map(a=>a[1]),w=Math.max(...xs)-Math.min(...xs)+1,h=Math.max(...ys)-Math.min(...ys)+1,z=Math.min(14,40/Math.max(w,h));q.fillStyle='#f2d9a0';for(const [a,b] of L)q.fillRect(24+(a-Math.min(...xs)-w/2)*z+.4,24+(h/2-1-b+Math.min(...ys))*z+.4,z-.8,z-.8);return c}
 const paste=(p,z)=>{const q=document.createElement('canvas');q.width=z.width;q.height=z.height;q.getContext('2d').drawImage(z,0,0);p.append(q)};
 const builderSig=()=>builder.part+builder.shape+builder.group+(hero?hero.id:'')+freeBuild()+(typeof RES==='object'?RES.know.length:0)+(hero&&!freeBuild()?Object.keys(STUFF).map(k=>ownHas(hero,k)).join():'');
@@ -140,7 +142,7 @@ function openBuilder(){if(builder||hero&&(hero.ghost||hero.dead)||!hero&&!freeBu
 function closeBuilder(){if(!builder)return;lastBuild={part:builder.part,shape:builder.shape,group:builder.group};builder=null;buildBox.hidden=true;cv.style.cursor=''}
 /* the part you are about to place, where it will go */
 function drawPlan(){if(!builderOn())return;const p=BPARTS[builder.part],c=hero;if(c&&c.ax!=null){mouse.x=(c.ax-innerWidth/2)/cam.z+cam.x;mouse.y=(c.ay-viewH()/2)/cam.z+cam.y}const ok_=have_(c,p.cost),col=ok=>ok&&ok_?'rgba(150,235,140,.95)':'rgba(240,110,90,.9)';g.save();g.lineWidth=1.6;
-  if(p.kind==='block'||p.kind==='rung'){const rgb=p.cell?RGB[p.cell()].slice(0,3):null;for(const [X,Y,ok] of shapeAt(p,builder.shape)){g.globalAlpha=ok?.6:.25;if(rgb){g.fillStyle='rgb('+rgb+')';g.fillRect(X*CS,Y*CS,20,20)}else rungArt(X*CS,Y*CS,LADDER_);g.globalAlpha=.9;g.strokeStyle=col(ok);g.strokeRect(X*CS+.8,Y*CS+.8,18.4,18.4)}}
+  if(p.kind==='block'||p.kind==='rung'){const rgb=p.cell?RGB[p.cell()].slice(0,3):null;for(const [X,Y,ok] of shapeAt(p,builder.shape)){g.globalAlpha=ok?.6:.25;if(rgb){g.fillStyle='rgb('+rgb+')';g.fillRect(X*CS,Y*CS,20,20)}else if(p.v===3){const L=shapeAt(p,builder.shape),has=(a,b)=>L.some(q=>q[0]===X+a&&q[1]===Y+b)||RUNGS[rungIx(X+a,Y+b)]===3;timberArt(X*CS,Y*CS,has(-2,0),has(2,0),has(0,-2),has(0,2))}else rungArt(X*CS,Y*CS,LADDER_);g.globalAlpha=.9;g.strokeStyle=col(ok);g.strokeRect(X*CS+.8,Y*CS+.8,18.4,18.4)}}
   else if(p.kind==='rope'){const r=ropeAt();g.globalAlpha=.65;for(let i=0;i<r.n;i++)rungArt(r.X*CS,(r.Y+i*2)*CS,ROPE_,!i,i===r.n-1);g.globalAlpha=1;g.strokeStyle=col(r.n>0);g.strokeRect(r.X*CS+1,r.Y*CS+1,18,18)}
   else if(p.kind==='door'){const d=doorSpot(),h=Math.max(d.h,2),y=d.h?d.Y:d.Y-DOORH;g.globalAlpha=.6;g.fillStyle='#8a5a32';g.fillRect(d.X*CS,y*CS,20,(d.h||DOORH)*CS);g.globalAlpha=1;g.strokeStyle=col(d.ok);g.strokeRect(d.X*CS+1,y*CS+1,18,(d.h||DOORH)*CS-2)}
   else{const q=thingSpot(builder.part);g.globalAlpha=.6;drawThing({type:builder.part,x:q.x,y:q.y,a:0,...THINGS[builder.part],pop:0});g.globalAlpha=1;g.strokeStyle=col(q.ok);g.beginPath();g.ellipse(q.x,q.y+THINGS[builder.part].r,(THINGS[builder.part].hw||THINGS[builder.part].r)+5,5,0,0,7);g.stroke()}

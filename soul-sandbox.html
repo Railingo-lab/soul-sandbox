@@ -622,7 +622,7 @@ function breathe(c,tell){const org=c.species!=='android',h=c.p.head,q=openAir(ai
   if(c.air<0){c.hp-=c.out?.0005:.0014;if(c.hp<.3&&!c.out&&!c.buried&&!wetHead){c.out=1;say(c,'...');remember(c,'Passed out from bad air')}}
   const m=deep?c.shaft||mineOf(c):null;if(!wetHead&&!c.buried&&(fresh<.5||burn>4)&&c.limp<=0){if(!(c.gasp>time)){c.gasp=time+5;if(c.sayT<=0)say(c,burn>4?(c.species==='alien'?'The air smells of fire!':'I smell gas!'):pick(GASPS[c.species]||GASPS.human));remember(c,burn>4?'Smelled gas underground':'Struggled to breathe')}if(!mask||fresh<.35)leave(c,m)}}
 /* ---------- cave-ins ---------- */
-const supports=(m,s)=>[0,...s.p.slice().sort((a,b)=>a-b),Math.max(0,Math.abs(s.x-m.x))];
+function supports(m,s){return[0,...s.p.slice().sort((a,b)=>a-b),Math.max(0,Math.abs(s.x-m.x))]}
 function looseAhead(c,u){let n=0;for(let y=c.fl-120;y<c.fl-4;y+=10)for(let d=16;d<44;d+=6)if(PH[at_(c.x+u*d,y)]===1)n++;return n>3}
 /* scoop rubble out of the way; true while there is still some to move */
 function scoop(c,u,dt){if(!looseAhead(c,u))return false;c.face=u;c.walk=0;c.sc=(c.sc||0)+dt;const n=c.p.neck,k=c.sc/.4;c.reach={x:n.x+u*(k<.6?14:38),y:n.y+(k<.6?0:44)};if(k>=1){c.sc=0;const a=Math.floor((c.x+u*28)/CS),b=Math.floor(c.fl/CS);let got=0;for(let y=b-1;y>=b-14;y--)for(let X=a-1;X<=a+1;X++)if(PH[T[y*CW+X]]===1){stow(c,T[y*CW+X],1.4);put(y*CW+X,0);got++}splash(c.x+u*26,c.fl-30,'#9a958c',3,-u)}return true}
@@ -761,7 +761,7 @@ function sinkLakes(){lakes=[];const L_=lands.filter(s=>s.k==='lake').map(s=>({c:
   for(const q of L_){const a=q.c-(q.w>>1),b=a+q.w,lv=Math.max(surf[a],surf[b])+CS;for(let c=a+1;c<b;c++){const u=(c-a)/q.w,e=Math.min(u,1-u)*2;surf[c]=lv+Math.round(q.h*Math.min(1,e*1.7)*(.82+.18*Math.sin(c*.13+a))/CS)*CS}q.lv=lv}
   evenOut();for(const q of L_){let a=q.c,b=q.c;while(a>492&&surf[a-1]>=q.lv+CS)a--;while(b<OCW-492&&surf[b+1]>=q.lv+CS)b++;if(b-a<30||surf[q.c]<q.lv+40)continue;lakes.push({a:a*CS,b:b*CS+CS,y:q.lv,d:Math.max(...surf.slice(a,b+1))-q.lv});zones.push({a:a*CS-60,b:b*CS+70,d:90})}}
 /* ---------- swimming: in deep water people float with their heads out ---------- */
-function footAt(c,x,y){const f=floorAt(x,y,null,true),l=lakeAt(x);if(!l||l.y>=f||c.fl<l.y-60)return f;const s=l.y+66*(c.sz||1);return f>s&&BODY[at_(x,l.y+45)]==='water'?s:f}
+function footAt(c,x,y){const f=holdAt(c,x,c.fl,floorAt(x,y,null,true)),l=lakeAt(x);if(!l||l.y>=f||c.fl<l.y-60)return f;const s=l.y+66*(c.sz||1);return f>s&&BODY[at_(x,l.y+45)]==='water'?s:f}
 /* ---------- weather on water: it freezes over in the cold, thaws in the warm, and boils away near the underworld ---------- */
 const highCold=y=>cl((SY-y-850)/1500)*.62,climeAt=X=>(CLIME[reg[X]]||0)-.22*night()-highCold(surf[X])+coldOf(X);
 function waters(){for(let n=0;n<420;n++){const X=Math.floor(R()*CW),l=lakeAt(X*CS),t0=climeAt(X),end_=Math.floor(surf[X]/CS)+2;let y=l?Math.floor(l.y/CS)-2:Math.floor(surf[X]/CS)-14;for(;y<end_;y++){const i=y*CW+X,t=T[i];if(!t||PH[t]===3)continue;if(t===M.water){if(t0<-.5){if(T[i+CW]!==M.ice&&T[i+2*CW]!==M.ice&&T[i+3*CW]!==M.ice&&R()<.5)put(i,M.ice)}else if(t0>-.36)for(let k=1;k<24;k++){const u=T[i+k*CW];if(u===M.ice){if(R()<.6)put(i+k*CW,M.water);break}if(u!==M.water)break}}else if(t===M.ice){if(t0>-.36){if(R()<.4)put(i,M.water)}else if(t0<-.5){let k=1;while(k<4&&T[i+k*CW]===M.ice)k++;if(k<3&&T[i+k*CW]===M.water&&R()<.3)put(i+k*CW,M.ice)}}break}}
@@ -901,7 +901,7 @@ function styleOf(c){return c.species==='android'&&knows(c,'metal')?'metal':c.spe
 function pickPlot(c,w_){
   const w=w_||(styleOf(c)==='keep'?23:c.species==='alien'?25:(knows(c,'carpentry')?25:21)+2*Math.floor(c.trait.playful*2)),mates=chars.filter(o=>(c.bond[o.id]||0)>.15&&!o.dead);let best=null,bs=-1e9;
   for(let n=0;n<260;n++){const nx=n%3===0&&homes.length?pick(homes):null,a=2*Math.floor(cl(nx&&Math.abs(nx.x-c.x)<4000?(R()<.5?nx.x1/CS+5:nx.x0/CS-5-w):c.x/CS+rnd(-1,1)*(n<120?260:480),LX0/CS+10,LX1/CS-w-10)/2),x0=a*CS,x1=(a+w)*CS;if(homes.some(h=>x0<h.x1+34&&x1>h.x0-34)||objs.some(o=>o.type==='grave'&&o.x>x0-20&&o.x<x1+20)||zones.some(z=>x0<z.b&&x1>z.a)||shafts.some(([m,u])=>x0<m+(u>0?330:60)&&x1>m-(u<0?330:60))||mines.some(m=>!m.deep&&x0<m.x+80&&x1>m.x-80)||c.town&&towns.some(t=>t.id!==c.town&&x1>t.a&&x0<t.b&&Math.abs(x0-t.x)<Math.abs(x0-(townOf(c)||t).x)))continue;
-    let lo=1e9,hi=-1e9,bad=false;for(let k=0;k<=w;k++){const y=floorAt((a+k)*CS,surfaceY((a+k)*CS)-90);if(y>surfaceY((a+k)*CS)+20||T[Math.floor(y/CS)*CW+a+k]===M.platform){bad=true;break}lo=Math.min(lo,y);hi=Math.max(hi,y)}if(bad||hi-lo>60)continue;
+    let lo=1e9,hi=-1e9,bad=false;for(let k=0;k<=w;k++){const y=floorAt((a+k)*CS,surfaceY((a+k)*CS)-90);if(y>surfaceY((a+k)*CS)+20||T[Math.floor(y/CS)*CW+a+k]===M.platform){bad=true;break}lo=Math.min(lo,y);hi=Math.max(hi,y)}if(bad||hi-lo>60||!plotFits(a,w,lo,hi))continue;
     let s=-Math.abs(x0-c.x)/1800-(hi-lo)/50+rnd(0,.5)-trees.filter(t=>t.x>x0-30&&t.x<x1+30).length*.5;const near_=homes.length?Math.min(...homes.map(h=>Math.abs(h.x-x0))):900;
     if(c.trait.kind>.5){const m=mates.map(homeOf).filter(Boolean);s+=m.length?1.6-Math.min(...m.map(h=>Math.abs(h.x-x0)))/500:.4-near_/2500}else if(c.trait.kind<.35)s+=Math.min(1.8,near_/900);
     if(s>bs){bs=s;best={a,w,f:2*Math.round((lo+hi)/4/CS)}}}
@@ -1301,7 +1301,8 @@ function act(c){
   case'sleep':{const h=a.h;if(!h.base&&Math.abs(c.fl-h.y)>160&&c.fl>h.y)return done(c);if(night()<.3||!homes.includes(h)&&!h.camp||a.bedO&&!objs.includes(a.bedO)){if(a.s){say(c,pick(['Good morning.','What a dream...','Slept well.']));remember(c,a.bedO?(h.camp?'Slept under the stars in a real bed':'Slept in my own '+({dock:'dock',cocoon:'floating nest'}[a.bedO.type]||a.bedO.type)):'Slept on the floor of my own home');if(a.bedO)feel(c,.06)}return done(c)}
     if(!a.bedO&&!(a.look>a.t)){a.look=a.t+1;a.bedO=bedFor(c,h);if(a.bedO)a.s=0;else if(h.camp)return done(c);else if(h.bedAt&&h.owner===c.id&&!h.todo.length&&!objs.some(o=>SLEEPS.includes(o.type)&&o.type!=='cot'&&inRoom(o,h)))h.todo=[[...h.bedAt]]}const B=a.bedO;if(B&&a.s&&Math.abs(B.x-c.x)>20)a.s=0;
     if(a.s||go(c,B?B.x:h.x+((c.id%3)-1)*30,B?5:10,1.3)){if(!a.s)a.s=1;c.walk=0;c.bed=B||null;c.pose=B?(B.type==='dock'?'stand':'lie'):'sit';c.cosy=B&&c.mate&&c.mate<c.id&&taken(B,c)?7:0;a.t=Math.min(a.t,20);c.need.energy=cl(c.need.energy+dt*(B?.1:.05));c.hp=cl(c.hp+dt*.01*race(c,'heal'));if(R()<.012)fx.push({x:c.p.head.x+8,y:c.p.head.y-14,vx:.2,vy:-.5,t:1,text:'z'})}break}
-  case'surface':{c.shaft=c.shaft||mineOf(c)||null;if(c.shaft&&(a.lost=(a.lost||0))<9){const m=c.shaft;if(c.fl<=m.y0+8){c.shaft=null;return done(c,.2)}a.lost+=dt;const lv=m.lv.find(l=>Math.abs(l.y-c.fl)<30);if(Math.abs(c.x-m.x)<=28){c.climb={x:m.x,y:m.y0};a.lost=0}else{const was=c.x;if(scoop(c,Math.sign(m.x-c.x),dt))a.lost=0;else go(c,m.x,4,a.fast?2:1.3);if(Math.abs(c.x-was)>.3)a.lost=0}break}c.shaft=null;if(!a.dir){let best=1,bs=1e9;for(const u of[-1,1])for(let k=0;k<1800;k+=40){const x=c.x+u*k;if(x<60||x>W-60)break;if(!guarded(x,surfaceY(x)+10)&&!guarded(x+u*120,surfaceY(x)+10)){if(k<bs){bs=k;best=u}break}}a.dir=best;if(R()<.3)say(c,c.species==='android'?'Ascending.':'I miss the sky.')}
+  case'surface':{c.shaft=c.shaft||mineOf(c)||null;if(c.shaft&&(a.lost=(a.lost||0))<9){const m=c.shaft;if(c.fl<=m.y0+8){c.shaft=null;return done(c,.2)}a.lost+=dt;const lv=m.lv.find(l=>Math.abs(l.y-c.fl)<30);if(Math.abs(c.x-m.x)<=28){c.climb={x:m.x,y:m.y0};a.lost=0}else{const was=c.x;if(scoop(c,Math.sign(m.x-c.x),dt))a.lost=0;else go(c,m.x,4,a.fast?2:1.3);if(Math.abs(c.x-was)>.3)a.lost=0}break}c.shaft=null;climbOut(c,a,dt);break}
+  case'dugout':{if(!a.dir){let best=1,bs=1e9;for(const u of[-1,1])for(let k=0;k<1800;k+=40){const x=c.x+u*k;if(x<60||x>W-60)break;if(!guarded(x,surfaceY(x)+10)&&!guarded(x+u*120,surfaceY(x)+10)){if(k<bs){bs=k;best=u}break}}a.dir=best;if(R()<.3)say(c,c.species==='android'?'Ascending.':'I miss the sky.')}
     if(c.fl<surfaceY(c.x)+14)return done(c,.2);if(c.x<70||c.x>W-70)a.dir=c.x<70?1:-1;const u=c.face=a.dir;if([-10,-60].some(y=>HAZ[at_(c.x+u*45,c.fl+y)])){a.dir=-u;a.flips=(a.flips||0)+1;if(a.flips>3)return done(c,1)}
     a.s=(a.s||0)+dt;const n=c.p.neck;c.walk=.6;c.reach={x:n.x+u*26,y:n.y-20+Math.sin(time*20)*10};if(a.s>.3){a.s=0;const x=c.x+u*20;carve(c,guarded(x,c.fl-20)?0:-12);if(SOLID(at_(x,c.fl-45))||SOLID(at_(x,c.fl-95))){a.dir=-u;if((a.flips=(a.flips||0)+1)>5)return done(c,1)}else c.x=cl(x,30,W-30)}break}
   case'ride':{const l=a.deck;if(!links.includes(l))return done(c);const A=end(l.a),B=end(l.b),m=(A.x+B.x)/2;if(!a.s){if(go(c,m,16,1.3))a.s=a.t}else{c.walk=0;c.pose='sit';c.x+=(m-c.x)*.1;if(!a.spoke){a.spoke=1;c.seen.ride=cl((c.seen.ride||0)+.3);say(c,c.species==='android'?'I am a passenger.':c.species==='alien'?'My ship was like this!':"Let's go!");for(const e of ends(l))if(e.o&&e.o.type==='motor'&&!e.o.run)e.o.run=c.x<W/2?1:-1}if(a.t-a.s>9){feel(c,.1);remember(c,'Went for a ride');done(c)}}break}
@@ -1393,8 +1394,8 @@ function mineAct(c,a,dt){if(!a.m){a.m=c.shaft||pickMine(c);if(!a.m||!a.m.lv)retu
   const got=dig(c,xa,xb,y-16,y);planks(xa,xb,y);{let n=0;for(let Y=y-16;Y<y;Y++)if(PH[T[Y*CW+xa+1]]===1||PH[T[(y-17)*CW+xa+1]]===1)n++;if(n<3||(g_.wait=(g_.wait||0)+1)>14){g_.wait=0;g_.x+=u*20}else if(R()<.1)say(c,'It keeps pouring in!')}if(got<4&&R()<.25){say(c,'A cave!');remember(c,'Discovered a cave')}}
 const mineOf=c=>mines.find(m=>c.fl>m.y0+30&&c.fl<=m.depth+20&&(Math.abs(c.x-m.x)<26||m.lv.some(l=>Math.abs(l.y-c.fl)<40&&c.x>Math.min(...l.g.map(s=>s.x))-30&&c.x<Math.max(...l.g.map(s=>s.x))+30)));
 function drawMines(s0,s1){for(const m of mines){if(m.x<s0-1000||m.x>s1+1000)continue;const x=m.x,y=m.y0;
-    for(const l of m.lv){g.fillStyle='#6b4a2c';for(const s of l.g)for(const d of s.p){const X=m.x+s.dir*d;g.fillRect(X-3,l.y-154,5,154);g.fillRect(X-24,l.y-155,47,6);if(Math.round(d/130)%2){g.fillStyle='#ffdf8a';g.fillRect(X+6,l.y-128,6,9);g.fillStyle='rgba(255,214,120,.13)';g.beginPath();g.arc(X+9,l.y-122,58,0,7);g.fill();g.fillStyle='#6b4a2c'}}}
-    if(m.depth>y+10){g.fillStyle='#8a6238';g.fillRect(x-10,y,3,m.depth-y);g.fillRect(x+7,y,3,m.depth-y);for(let k=y+9;k<m.depth;k+=13)g.fillRect(x-9,k,17,3)}
+    for(const l of m.lv){g.fillStyle='#6b4a2c';for(const s of l.g)for(const d of s.p){const X=m.x+s.dir*d;braceArt(X,l.y);g.fillStyle='#6b4a2c';if(Math.round(d/130)%2){g.fillStyle='#ffdf8a';g.fillRect(X+6,l.y-128,6,9);g.fillStyle='rgba(255,214,120,.13)';g.beginPath();g.arc(X+9,l.y-122,58,0,7);g.fill();g.fillStyle='#6b4a2c'}}}
+    if(m.depth>y+10){shaftLadder(x,y,m.depth)}
     g.strokeStyle='#6b4a2c';g.lineWidth=6;g.lineCap='round';g.beginPath();g.moveTo(x-34,y+2);g.lineTo(x-7,y-132);g.moveTo(x+34,y+2);g.lineTo(x+7,y-132);g.moveTo(x-24,y-48);g.lineTo(x+24,y-48);g.stroke();g.fillStyle='#8a5a36';g.beginPath();g.moveTo(x-30,y-128);g.lineTo(x,y-150);g.lineTo(x+30,y-128);g.fill();g.strokeStyle='#4c5459';g.lineWidth=3;g.beginPath();g.arc(x,y-108,11,0,7);g.stroke();const w=crew(m).length?time*2:m.seed;g.lineWidth=2;for(let i=0;i<3;i++){const q=w+i*Math.PI/3;g.beginPath();g.moveTo(x-Math.cos(q)*11,y-108-Math.sin(q)*11);g.lineTo(x+Math.cos(q)*11,y-108+Math.sin(q)*11);g.stroke()}}}
 /* ---------- knowledge: each kingdom works these out for itself ---------- */
 const TECH={
@@ -1503,7 +1504,7 @@ const TILE={};{const mk=(k,f)=>{const c=document.createElement('canvas');c.width
 function drawTiles(){if(cam.z<.3)return;const [x0,x1,b0,b1]=vis;g.imageSmoothingEnabled=false;for(let y=b0&~1;y<b1;y+=2)for(let x=x0&~1;x<x1;x+=2){const i=y*CW+x,t=T[i],q=TILE[t];if(q&&T[i+1]===t&&T[i+CW]===t&&T[i+CW+1]===t)g.drawImage(q,x*CS,y*CS,CS*2,CS*2)}}
 function square(x,y,k,s=16){g.fillStyle=PIXCOL[k];g.fillRect(x,y,s,s);g.fillStyle='rgba(255,255,255,.22)';g.fillRect(x,y,s,2);g.fillRect(x,y,2,s);g.fillStyle='rgba(20,12,8,.35)';g.fillRect(x,y+s-2,s,2);g.fillRect(x+s-2,y,2,s)}
 /* the village store, stacked where anyone can see it */
-function drawStock(t){const h=homes.find(h=>h.pub==='store'&&h.done&&h.town===t.id),l=Object.keys(STUFF).filter(k=>k!=='food'&&t.res[k]>=1);if(!l.length)return;const x0=h?h.x0+24:(t.pole??t.x)+18,step=17,cols=h?Math.floor((h.x1-h.x0-40)/step):99;let i=0;for(const k of l){let n=Math.ceil(t.res[k]/(h?26:12));while(n>0&&i<cols){const x=x0+i*step,y=h?h.y:surfaceY(x+8);for(let j=0;j<Math.min(n,h?6:5);j++)square(x,y-16*(j+1),k);n-=h?6:5;i++}}}
+function drawStock(t){const h=homes.find(h=>h.pub==='store'&&h.done&&h.town===t.id),l=Object.keys(STUFF).filter(k=>k!=='food'&&t.res[k]>=1);if(!l.length)return;const x0=h?h.x0+24:heapSpot(t),step=!h&&heapLeft(t)?-17:17,cols=h?Math.floor((h.x1-h.x0-40)/step):99;let i=0;for(const k of l){let n=Math.ceil(t.res[k]/(h?26:12));while(n>0&&i<cols){const x=x0+i*step,y=h?h.y:surfaceY(x+8);for(let j=0;j<Math.min(n,h?6:5);j++)square(x,y-16*(j+1),k);n-=h?6:5;i++}}}
 /* a loaded sack on the back of anyone carrying a lot */
 function drawSack(c){const n=Math.min(load(c),cap(c));if(n<30||c.dead||c.limp>0||c.pose==='lie')return;const f=n/cap(c),p=c.p.neck,h=c.p.hip,s=12+f*12,x=(p.x+h.x)/2-c.face*(11+s*.35),y=p.y+16,k=Object.keys(PIXCOL).filter(k=>k!=='food').sort((a,b)=>(c.bag[b]||0)-(c.bag[a]||0))[0];g.fillStyle='#8a6a44';g.strokeStyle='#3b2a1c';g.lineWidth=2;g.beginPath();g.roundRect(x-s/2,y-2,s,s*1.25,5);g.fill();g.stroke();for(let i=0;i<1+Math.floor(f*2.9);i++)square(x-s/2+1+i*(s/3),y-7-(i%2)*2,k,7)}
 const FCOST={bed:{wood:24},dock:{rock:20},cocoon:{wood:12},sofa:{wood:20},table:{wood:12},lamp:{wood:5},shelf:{wood:14},rug:{wood:5},painting:{wood:8},clock:{wood:8},stove:{rock:24},fireplace:{rock:36},bath:{rock:20},cot:{wood:12},anvil:{rock:20},throne:{wood:30},crop:{},grave:{}};
@@ -1562,7 +1563,7 @@ function march(c,k,x,extra){release(c);c.trek={k,x:cl(x,LX0+30,LX1-30),until:tim
 const homeward=c=>{const t=townOf(c);c.blade=0;if(t)march(c,'home',t.x+rnd(-200,200));else c.trek=null};
 function raidOn(r,foe){const [,p]=gap(r,foe);if(!p)return;const [s,t]=p,f=folkOf(s).filter(c=>!young(c)&&c.limp<=0&&!c.trek&&!(c.arr>0)&&c.hp>.6&&!(c.rout>time)&&!aged(c)).sort((a,b)=>b.trait.brave-a.trait.brave),n=Math.min(5,Math.floor(f.length*.65));if(n<2)return;
   const z={id:uid++,by:r.id,on:foe.id,town:t.id,born:time,clear:0,ids:[]};f.slice(0,n).forEach((c,i)=>{z.ids.push(c.id);c.blade=c.hold&&isArm(c.hold.type)?0:s.res.iron>=3?1:0;if(c.blade&&!c.hold)s.res.iron-=3;march(c,'raid',t.x+(i-n/2)*40,{raid:z});say(c,i?'For '+r.name+'!':'To '+t.name+'!',4);remember(c,'Marched on '+t.name)});raids.push(z);log(r.name+' marches on '+t.name+' with '+n+' fighters.',r.col,true)}
-const enemy=(c,o)=>o!==c&&grown(o)&&o.limp<=0&&!(o.rout>time)&&!!o.town&&!!c.town&&(c.trek&&c.trek.k==='raid'||o.trek&&o.trek.k==='raid')&&atWar(realmOf(townOf(c)),realmOf(townOf(o)));
+const enemy=(c,o)=>o!==c&&grown(o)&&o.limp<=0&&!(o.rout>time)&&!!o.town&&!!c.town&&(c.trek&&c.trek.k==='raid'||o.trek&&o.trek.k==='raid'||band_(c)||band_(o))&&atWar(realmOf(townOf(c)),realmOf(townOf(o)));
 function martial(c){if(!c.town||c.rout>time||c.act&&['battle','flee','brawl'].includes(c.act.type)||!raids.length)return;const f=near(c,chars.filter(o=>enemy(c,o)),young(c)?320:440);if(!f)return;
   if(young(c)||c.trait.brave<.25&&!c.trek){start(c,'flee',f,{gun:1});say(c,'Raiders!');return}if(!c.blade&&!c.hold&&!c.trek&&pay(c,{iron:3}))c.blade=1;start(c,'battle',null,{who:f})}
 function fallTo(t,z){const win=realms.find(r=>r.id===z.by),lose=realmOf(t);if(!win||!lose)return;t.realm=win.id;t.from=t.from||lose;t.taken=time;{const k=lose.know.find(k=>ready(win,k));if(k)teach(win,k,'seized the secrets of')}const loot=20;for(const k in t.res)t.res[k]=Math.max(0,t.res[k]-loot);log(win.name+' captured '+t.name+'!',win.col,true);for(const c of folkOf(t)){feel(c,-.25);remember(c,t.name+' fell to '+win.name)}
@@ -3072,7 +3073,7 @@ function takeOver(c){if(!c||c.dead||!alive(c)||c.arr>0)return;setTool(null);sele
 function leaveSoul(){const c=hero;if(c&&!c.dead&&chars.includes(c))shutKit(c);boxT=null;hero=null;opened=false;hud.hidden=true;for(const k in pad)pad[k]=0;for(const q of[bar,panel,zoomer,document.getElementById('hint'),undoB])if(q)q.classList.remove('off');if(c&&chars.includes(c)){if(!c.dead){release(c);c.hvy=0;c.wait=1;say(c,'What was I doing?')}select(c)}follow=null;cam.z=oldZ;resize()}
 const hb={};
 function drawHud(){const c=hero;hud.replaceChildren();const a=el('div',null,hud);a.className='me';el('h2',c.name,a);hb.what=el('p','',a);for(const [k,n,col] of[['hp','Health','#c8453d'],['food','Fed','#d9742b'],['energy','Stamina','#2f6fb0'],['mana','Mana','#7d6fd0'],['air','Air','#7fb6c9']]){if(k==='food'&&!EATS(c))continue;const r=el('div',null,a);r.className='row';el('span',n,r);const t=el('div',null,r);t.className='track';hb[k]=el('i',null,t);hb[k].style.background=col}hb.bag=el('p','Carrying nothing',a);hb.store=hb.box=null;shopT=boxT=null;
-  const b=el('button','Leave body',a);b.onclick=leaveSoul;buildKit();if(!touchy){hb.tip=el('p','A D move · Shift sprint · W jump, climb · S down (C on planks) · Click use · Right click place · Tab bag · B build · Z magic · F cast · V spell · E use · H whistle · Q throw · X tip out · Esc leave',hud);hb.tip.className='tip'}
+  const b=el('button','Leave body',a);b.onclick=leaveSoul;buildKit();if(!touchy){hb.tip=el('p','A D move · Shift sprint · W jump · S down (C on planks) · Right click place · Tab bag · B build · Z magic · F cast · V spell · E use · H whistle · J orders · K kingdom · Q throw · X tip out · Esc leave',hud);hb.tip.className='tip'}
   else{hud.classList.add('touch');const p=el('div',null,hud);p.className='pad';for(const [k,t] of[['a','◀'],['d','▶'],['w','▲'],['s','▼'],['r','Run'],['e','Use'],['q','Throw']]){const q=el('button',t,p);q.setAttribute('aria-label',{a:'Left',d:'Right',w:'Jump',s:'Crouch, or climb down',r:'Sprint, press again to stop',e:'Pick up, talk or open a store',q:'Throw what you hold'}[k]);q.onpointerdown=e=>{e.preventDefault();if(k==='e')useNear();else if(k==='q'){aimX=hero.x+hero.face*90;aimY=hero.p.neck.y;toss(hero)}else if(k==='r'){pad.r=pad.r?0:1;q.setAttribute('aria-pressed',!!pad.r);q.style.background=pad.r?'#8a6420':''}else pad[k]=1};q.onpointerup=q.onpointerleave=q.onpointercancel=()=>{if(k!=='r')pad[k]=0}}}}
 function hudTick(){const c=hero;if(!c)return;const S=c.species[0].toUpperCase()+c.species.slice(1),w=(k,v)=>{if(hb[k])hb[k].style.width=Math.round(cl(v)*100)+'%'};w('hp',c.hp);w('food',c.need.food);w('energy',c.need.energy);w('mana',c.mana);w('air',(c.air??6)/6);const d=Math.round((c.fl-surfaceY(c.x))/45);hb.what.textContent=S+sexWord(c)+(d>2?', '+d+' m down':'')+(feelsLike(c)?', '+feelsLike(c):'')+(c.sick>0?', infected':'')+(fed(c)?'':', hungry'); kitHud();if(shopT&&nearStore(c)!==shopT)closeStore()}
 addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!touchy){touchy=true;if(hero)drawHud()}},true);
@@ -3081,15 +3082,15 @@ function heroStep(c){const dt=1/60,U=k=>keys[k]||pad[k[0]],lf=keys.a||keys.arrow
   const k=c.sz||1,tall=100*k,wet=c.wet>8,m=mineOf(c)||mines.find(m=>Math.abs(c.x-m.x)<26&&Math.abs(c.fl-m.y0)<34),shaft=m&&Math.abs(c.x-m.x)<24;
   duckStep(c,!!dn,shaft&&(up||dn)&&c.fl>=m.y0-2&&!(dn&&c.fl>=m.depth),wet);const small=c.duck||crawling(c);
   const v=(c.duck&&!crawling(c)?CROUCH.speed:1)*SPEED[c.species]*1.9*(.6+.4*c.hp)*(has(c,'swift')?1.7:1)*(c.gear.feet?1.25:1)*suitPace(c)*boon(c,'speed')*(wet?.6:1)*(c.web>0?.5:1)*(young(c)?.85:1)*(hungry(c)?.85:1)*((c.run=!!((keys.shift||pad.r)&&!c.duck&&u&&fed(c)&&c.need.energy>.06))?1.6:1);let wall=false;if(c.run)c.need.energy=cl(c.need.energy-dt*.012);
-  if(u){c.face=u;const ax=c.x+u*(v+13*k);if(small)wall=duckWall(c,ax)||duckWall(c,ax+u*k*(crawling(c)?36:c.stoop<90?14:0));else for(const h of[36,58,tall*.8])if(SOLID(at_(ax,c.fl-h*Math.min(1,k+.1))))wall=true;if(!wall&&c.x+u*v>30&&c.x+u*v<W-30){c.x+=u*v;c.walk=v;c.ph+=v*.085}}
+  if(u){c.face=u;const ax=c.x+u*(v+13*k);if(small)wall=duckWall(c,ax)||duckWall(c,ax+u*k*(crawling(c)?36:c.stoop<90?14:0));else for(const h of[36,46,56,66,76,80])if(SOLID(at_(ax,c.fl-h*Math.min(1,k+.1))))wall=true;if(!wall&&c.x+u*v>30&&c.x+u*v<W-30){c.x+=u*v;c.walk=v;c.ph+=v*.085}}
   if(c.arc)c.face=c.arc.f;else if(c.hcd>0&&aimX)c.face=Math.sign(aimX-c.x)||c.face;
   if(climbStep(c,up,dn,u)){hands(c,dt);return}
   if(shaft&&(up||dn)&&c.fl>=m.y0-2&&!(dn&&c.fl>=m.depth)){c.hvy=0;c.x+=(m.x-c.x)*.15;c.fl=cl(c.fl+(dn?2.6:-2.6),m.y0,m.depth);c.reach={x:c.x+6*c.face,y:c.p.neck.y-14+Math.sin(c.fl*.12)*14};hands(c,dt);return}
   if(shaft&&!u&&c.fl>m.y0&&c.fl<m.depth-4&&m.lv.every(l=>Math.abs(l.y-c.fl)>5)){c.hvy=0;hands(c,dt);return}
-  const g_=floorAt(c.x,c.fl-38,null,!(dn&&!shaft)),low=SOLID(at_(c.x,c.fl-tall-10));c.hvy=c.hvy||0;
+  const g_=holdAt(c,c.x,c.fl,floorAt(c.x,c.fl-38,null,!(dn&&!shaft)),dn&&!shaft),low=SOLID(at_(c.x,c.fl-tall-10));c.hvy=c.hvy||0;
   if(up&&wall&&u&&c.need.energy>.02&&!(small&&noLeap(c))){c.hvy=0;if(!low)c.fl-=2;else for(const q of[-u,u]){const x=c.x+q*9;if(!SOLID(at_(x,c.fl-tall-10))&&!SOLID(at_(x,c.fl-tall*.6))){c.x+=q*1.5;break}}c.need.energy=cl(c.need.energy-dt*.012);c.ph+=.1;c.reach={x:c.x+u*16,y:c.p.neck.y-18+Math.sin(time*9)*14}}
   else if(c.hvy>=0&&c.fl>=g_-9){/* on the ground, stepping over small bumps */if(!(low&&g_<c.fl-14))c.fl+=cl(g_-c.fl,-4,7);c.hvy=0;if(up&&!low&&!noLeap(c)&&!(c.rungHold>time)){c.hvy=-(has(c,'strong')||has(c,'swift')?11:9.4);c.fl-=1}}
-  else{c.hvy=Math.min(wet?2.2:17.5,c.hvy+(wet?.12:.42));if(wet&&up)c.hvy=-2.4;if(has(c,'flight')&&up)c.hvy=Math.max(-4,c.hvy-.9);if(c.hvy<0&&low){c.hvy=0}const y0=c.fl;c.fl+=c.hvy;if(c.hvy>0){const f=floorAt(c.x,y0-6,null,!dn);if(c.fl>=f)c.fl=f}}
+  else{c.hvy=Math.min(wet?2.2:17.5,c.hvy+(wet?.12:.42));if(wet&&up)c.hvy=-2.4;if(has(c,'flight')&&up)c.hvy=Math.max(-4,c.hvy-.9);if(c.hvy<0&&low){c.hvy=0}const y0=c.fl;c.fl+=c.hvy;if(c.hvy>0){const f=holdAt(c,c.x,y0,floorAt(c.x,y0-6,null,!dn),dn);if(c.fl>=f)c.fl=f}}
   hands(c,dt)}
 function hands(c,dt){if(!c.inv)openKit(c);arcStep(c,dt);boomStep(c,dt);if(held)heroAct(c);if(held2)heroPlace(c)}
 /* ---- hands ---- */
@@ -3927,7 +3928,7 @@ const ducking=c=>c===hero&&!!c.duck;
 function roomUp(x,y,most=132,from=44){for(let h=from;h<=most+CS;h+=CS)if(SOLID(at_(x,y-h)))return Math.max(0,Math.min(most,y-(Math.floor((y-h)/CS)+1)*CS));return most}
 /* the lowest ceiling over the body; a column that is wall all the way down is not a ceiling */
 function headRoom(c,ahead=0){const k=c.sz||1,most=CROUCH.tall*k;let r=most;for(const d of[-9,0,9,...ahead?[ahead]:[]]){const q=roomUp(c.x+d*k,c.fl,most,44*k);if(q>=CROUCH.gap*k-4&&q<r)r=q}return r}
-function duckStep(c,dn,climbing,wet){const k=c.sz||1,f=floorAt(c.x,c.fl-38*k,null,true),down=!(c.hvy>0||c.hvy<0)&&f<=c.fl+9,room=headRoom(c),plank=at_(c.x,f+2)===M.platform;
+function duckStep(c,dn,climbing,wet){const k=c.sz||1,f=holdAt(c,c.x,c.fl,floorAt(c.x,c.fl-38*k,null,true)),down=!(c.hvy>0||c.hvy<0)&&f<=c.fl+9,room=headRoom(c),plank=at_(c.x,f+2)===M.platform;
   c.duck=!climbing&&(room<CROUCH.stand*k||down&&!wet&&!crawling(c)&&(!!keys.c||dn&&!plank));
   const want=climbing||!down&&!c.duck?CROUCH.tall:Math.min(c.duck?CROUCH.squat:CROUCH.tall,Math.min(room,headRoom(c,c.face*26))/k);c.stoop=(c.stoop??CROUCH.tall)+cl(want-(c.stoop??CROUCH.tall),-7,6)}
 /* is there room for a crouched body one step ahead? */
@@ -4657,7 +4658,7 @@ const BUILDER={reach:200,         /* how far you can build in Survival, from the
 const LADDER_=1,ROPE_=2,RUNGS=new Uint8Array(N_),rungKeys=new Set();   /* one entry for each 2 by 2 square */
 const rungIx=(X,Y)=>(Y&~1)*CW+(X&~1);
 function setRung(X,Y,v){const i=rungIx(X,Y);if(i<0||i>=N_)return;RUNGS[i]=v;if(v)rungKeys.add(i);else rungKeys.delete(i)}
-const rungAt=(x,y)=>{const X=Math.floor(x/CS),Y=Math.floor(y/CS);if(X<0||Y<0||X>=CW||Y>=CH)return 0;const v=RUNGS[rungIx(X,Y)];return v&&!SOLID(T[Y*CW+X])?v:0};
+const rungAt=(x,y)=>{const X=Math.floor(x/CS),Y=Math.floor(y/CS);if(X<0||Y<0||X>=CW||Y>=CH)return 0;const v=RUNGS[rungIx(X,Y)];return v&&v<3&&!SOLID(T[Y*CW+X])?v:0};
 /* you can stand on the top of a ladder */
 const rungTop=(a,b)=>rungKeys.size>0&&!(b&1)&&b>1&&RUNGS[rungIx(a,b)]===LADDER_&&RUNGS[rungIx(a,b-2)]!==LADDER_&&!SOLID(T[(b-1)*CW+a]);
 const clearRungs=()=>{for(const i of rungKeys)RUNGS[i]=0;rungKeys.clear()};
@@ -4677,7 +4678,7 @@ function climbStep(c,up,dn,u){const at=y=>rungAt(c.x,y)||rungAt(c.x-8,y)||rungAt
   return false}
 function rungPose(c,u){if(!u){const X=(Math.floor(c.x/20)*20)+10,q=[X,X-20,X+20].find(x=>rungAt(x,c.fl-3)||rungAt(x,c.fl-40));if(q!=null)c.x+=(q-c.x)*.2}c.ph+=.13;if(!(c.hcd>.02)&&!c.arc)c.reach={x:c.x+6*c.face,y:c.p.neck.y-14+Math.sin(c.fl*.12)*14};c.rungN=(c.rungN||0)+1;if(c.rungN%16===0&&typeof SND!=='undefined'&&SND.play)SND.play('s_wood',c.x,c.fl,{v:.35,gap:.1})}
 function drawRungs(){if(!rungKeys.size||cam.z<.12)return;const [x0,x1,b0,b1]=vis;
-  for(const i of rungKeys){const X=i%CW,Y=(i-X)/CW;if(X<x0-2||X>x1+2||Y<b0-2||Y>b1+2||SOLID(T[i])&&SOLID(T[i+CW+1]))continue;rungArt(X*CS,Y*CS,RUNGS[i],RUNGS[i-2*CW]!==RUNGS[i],RUNGS[i+2*CW]!==RUNGS[i])}}
+  for(const i of rungKeys){const X=i%CW,Y=(i-X)/CW;if(X<x0-2||X>x1+2||Y<b0-2||Y>b1+2||SOLID(T[i])&&SOLID(T[i+CW+1]))continue;if(RUNGS[i]===3){const q=d=>RUNGS[i+d]===3;timberArt(X*CS,Y*CS,q(-2),q(2),q(-2*CW),q(2*CW));continue}rungArt(X*CS,Y*CS,RUNGS[i],RUNGS[i-2*CW]!==RUNGS[i],RUNGS[i+2*CW]!==RUNGS[i])}}
 const worldInk=()=>g;
 function rungArt(x,y,v,top,end,ink){const g=ink||worldInk();if(v===LADDER_){g.fillStyle='#4f331d';g.fillRect(x+1,y,4,20);g.fillRect(x+15,y,4,20);g.fillStyle='#8a5c33';g.fillRect(x+1.8,y,2,20);g.fillRect(x+15.8,y,2,20);for(const h of[3,13]){g.fillStyle='#4f331d';g.fillRect(x,y+h,20,4);g.fillStyle='#b98a55';g.fillRect(x,y+h,20,2)}return}
   g.lineCap='round';for(const [w,c] of[[4.4,'#5b4526'],[2.4,'#c2a068']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x+10,y);g.lineTo(x+10,y+(end?16:20));g.stroke()}g.strokeStyle='rgba(91,69,38,.8)';g.lineWidth=1;g.beginPath();for(let k=2;k<18;k+=4){g.moveTo(x+8.8,y+k+1.6);g.lineTo(x+11.2,y+k-.4)}g.stroke();
@@ -4692,6 +4693,7 @@ partOf_('wall',{n:'Back wall',group:'Structure',kind:'block',cell:()=>M.wallpape
 partOf_('floor',{n:'Planks',group:'Structure',kind:'block',cell:()=>M.platform,cost:{wood:1},d:'Stand on it, jump up through it, press S to drop'});
 partOf_('ladder',{n:'Ladder',group:'Structure',kind:'rung',cost:{wood:1},d:'Drag up or down. W climbs, S goes down, and you can stand on top'});
 partOf_('rope',{n:'Rope',group:'Structure',kind:'rope',cost:{wood:1},d:'Hang it from a ledge or a ceiling. It unrolls down to the floor'});
+partOf_('timber',{n:'Mine timbers',group:'Structure',kind:'rung',v:3,cost:{wood:1},d:'Posts and beams that stand behind you. They hold up the roof of a mine, and other pieces can rest on them'});
 partOf_('door',{n:'Door',group:'Structure',kind:'door',cost:{wood:8},d:'Opens by itself for people and shuts behind them. Set it into a wall and it cuts its own opening'});
 for(const k of['workbench','stove','fireplace','anvil','barrel','chest','iron vault','crate'])partOf_(k,{n:capital(k),group:'Useful',kind:'thing',cost:RECIPE[k]||FCOST[k]||{wood:8}});
 for(const k of['bed','cot','chair','table','sofa','bath','lamp','rug','shelf','painting','clock','throne'])partOf_(k,{n:capital(k),group:'Furniture',kind:'thing',cost:FCOST[k]||{wood:8}});
@@ -4701,13 +4703,14 @@ const SHAPES={
   one:{n:'One',c:[[0,0]]},big:{n:'Three by three',c:row_(9,i=>[i%3-1,Math.floor(i/3)-1])},
   up:{n:'Pillar',c:row_(6,i=>[0,i])},side:{n:'Beam',c:row_(6,i=>[i-2,0])},
   stairR:{n:'Stairs, right',c:row_(5,i=>[i,i])},stairL:{n:'Stairs, left',c:row_(5,i=>[-i,i])},
+  brace:{n:'Brace, 3 by 8',c:row_(8,i=>[0,i]).concat([[-1,7],[1,7]])},
   frame:{n:'Room, 12 by 8',c:row_(12,i=>[i-6,0]).concat(row_(12,i=>[i-6,8]),row_(7,i=>[-6,i+1]),row_(7,i=>[5,i+1]))},
   fill:{n:'Wall, 10 by 7',c:row_(70,i=>[i%10-5,Math.floor(i/10)])}};
 const GROUPS_=['Blocks','Structure','Useful','Furniture'];
 let builder=null;   /* {part, shape, group, box, down, next, sig} while the menu is open */
 let lastBuild={part:'wood',shape:'one',group:'Blocks'};
 const freeBuild=()=>!survival(),builderOn=()=>!!builder&&(hero?!hero.ghost&&!hero.dead:freeBuild());
-const shapesFor=p=>p.kind==='block'?p===BPARTS.floor?['one','side']:Object.keys(SHAPES):p.kind==='rung'?['one','up']:['one'];
+const shapesFor=p=>p.kind==='block'?p===BPARTS.floor?['one','side']:Object.keys(SHAPES):p.kind==='rung'?p.v===3?['brace','one','up','side']:['one','up']:['one'];
 const have_=(c,q)=>freeBuild()||!!c&&Object.keys(q).every(k=>ownHas(c,k)>=q[k]);
 const payFor=(c,q)=>freeBuild()||!!c&&ownPay(c,q);
 const giveBack_=(c,q)=>{if(!c||freeBuild())return;for(const k in q)c.bag[k]=(c.bag[k]||0)+q[k];hudSig=''};
@@ -4748,7 +4751,7 @@ const nay=(c,s)=>{if(c&&!(c.nayT>time)&&!(c.sayT>0)){c.nayT=time+2.5;say(c,s,1.6
 /* ---- placing and taking back ---- */
 function layPart(){const p=BPARTS[builder.part],c=hero;let n=0;if(c){aimX=mouse.x;aimY=mouse.y;c.face=Math.sign(mouse.x-c.x)||c.face}
   const need=()=>nay(c,'I need '+costText(p.cost)+'.');
-  if(p.kind==='block'||p.kind==='rung'){for(const [X,Y,ok] of shapeAt(p,builder.shape)){if(!ok)continue;if(!have_(c,p.cost)){need();break}payFor(c,p.cost);if(p.kind==='rung')setRung(X,Y,LADDER_);else{const t=p.cell();const L=quad_(X,Y);if(p===BPARTS.window)for(const i of L)if(RIPE.has(T[i])){const q=partFrom(T[i]);if(q&&c&&!freeBuild())for(const k in q.cost)c.bag[k]=(c.bag[k]||0)+q.cost[k]/4;put(i,0)}if(L.some(i=>SOLID(T[i]))){for(const i of L)if(!SOLID(T[i]))put(i,t);if(typeof SND!=='undefined'&&SND.play)SND.play('place',mouse.x,mouse.y,{gap:.06})}else setSquare(X,Y,t,!!SINKS[builder.part]);if(SOLID(t)&&RUNGS[rungIx(X,Y)])setRung(X,Y,0)}n++}}
+  if(p.kind==='block'||p.kind==='rung'){for(const [X,Y,ok] of shapeAt(p,builder.shape)){if(!ok)continue;if(!have_(c,p.cost)){need();break}payFor(c,p.cost);if(p.kind==='rung')setRung(X,Y,p.v||LADDER_);else{const t=p.cell();const L=quad_(X,Y);if(p===BPARTS.window)for(const i of L)if(RIPE.has(T[i])){const q=partFrom(T[i]);if(q&&c&&!freeBuild())for(const k in q.cost)c.bag[k]=(c.bag[k]||0)+q.cost[k]/4;put(i,0)}if(L.some(i=>SOLID(T[i]))){for(const i of L)if(!SOLID(T[i]))put(i,t);if(typeof SND!=='undefined'&&SND.play)SND.play('place',mouse.x,mouse.y,{gap:.06})}else setSquare(X,Y,t,!!SINKS[builder.part]);if(SOLID(t)&&RUNGS[rungIx(X,Y)])setRung(X,Y,0)}n++}}
   else if(p.kind==='rope'){const r=ropeAt();let k=r.n;if(!k)return nay(c,'A rope needs a ledge or a ceiling to hang from.');while(k>0&&!have_(c,ropeCost(k)))k--;if(!k)return need();payFor(c,ropeCost(k));for(let i=0;i<k;i++)setRung(r.X,r.Y+i*2,ROPE_);n=k;builder.down=0}
   else if(p.kind==='door'){const d=doorSpot();if(!d.ok)return nay(c,'A door needs a floor and enough room.');if(!have_(c,p.cost))return need();payFor(c,p.cost);for(let b=0;b<d.h;b++)for(let a=0;a<2;a++){const i=(d.Y+b)*CW+d.X+a,q=partFrom(T[i]);if(q&&c&&!freeBuild())for(const k in q.cost)c.bag[k]=(c.bag[k]||0)+q.cost[k]/4;put(i,M.door)}n=1;builder.down=0}
   else{const q=thingSpot(builder.part);if(!q.ok)return nay(c,'Not here.');if(!have_(c,p.cost))return need();payFor(c,p.cost);const o=addThing(builder.part,q.x,q.y);if(c)o.mine=c.id;n=1;builder.down=0}
@@ -4756,7 +4759,7 @@ function layPart(){const p=BPARTS[builder.part],c=hero;let n=0;if(c){aimX=mouse.
 function takePart(){const c=hero,X=Math.floor(mouse.x/CS)&~1,Y=Math.floor(mouse.y/CS)&~1,x=X*CS+10,y=Y*CS+10;if(!inReach(x,y))return;
   const o=objs.filter(o=>o.fixed&&!o.holder&&BPARTS[o.type]&&Math.abs(o.x-mouse.x)<(o.hw||o.r)&&Math.abs(o.y-mouse.y)<Math.max(o.r,12)).sort((a,b)=>Math.hypot(a.x-mouse.x,a.y-mouse.y)-Math.hypot(b.x-mouse.x,b.y-mouse.y))[0];
   if(o&&!homes.some(h=>o.x>h.x0&&o.x<h.x1&&o.y<h.y+8&&o.y>h.y-300)){if(o.items&&o.items.some(Boolean))return nay(c,'I should empty it first.');objs=objs.filter(q=>q!==o);giveBack_(c,BPARTS[o.type].cost);splash(o.x,o.y,'#c69a63',8);builder.down=0;return}
-  const r=RUNGS[rungIx(X,Y)];if(r){if(r===ROPE_){let a=Y,n=0;while(RUNGS[rungIx(X,a-2)]===ROPE_)a-=2;for(;RUNGS[rungIx(X,a)]===ROPE_;a+=2){setRung(X,a,0);n++}giveBack_(c,ropeCost(n));builder.down=0}else{setRung(X,Y,0);giveBack_(c,BPARTS.ladder.cost)}splash(x,y,'#8a5c33',4);return}
+  const r=RUNGS[rungIx(X,Y)];if(r){if(r===ROPE_){let a=Y,n=0;while(RUNGS[rungIx(X,a-2)]===ROPE_)a-=2;for(;RUNGS[rungIx(X,a)]===ROPE_;a+=2){setRung(X,a,0);n++}giveBack_(c,ropeCost(n));builder.down=0}else{setRung(X,Y,0);giveBack_(c,(r===3?BPARTS.timber:BPARTS.ladder).cost)}splash(x,y,'#8a5c33',4);return}
   if(built(x,y))return nay(c,NOT_);const L=quad_(X,Y);
   if(L.some(i=>T[i]===M.door)){const d=DOORSEEN.find(d=>X>=d.a-1&&X<d.a+d.w&&Y>=d.b-1&&Y<d.b+d.h);if(d){for(let q=0;q<d.h;q++)for(let a=0;a<d.w;a++)put(d.i+q*CW+a,0);giveBack_(c,BPARTS.door.cost);splash(x,y,'#86582f',14);builder.down=0}return}
   let k=0;for(const i of L){const t=T[i];if(!t||openCell(t)||!RIPE.has(t)&&!(freeBuild()&&SOLID(t)))continue;const p=partFrom(t);put(i,0);k++;if(p&&c&&!freeBuild())for(const s in p.cost)c.bag[s]=(c.bag[s]||0)+p.cost[s]/4}
@@ -4771,7 +4774,7 @@ function partPic(id){if(partPics[id])return partPics[id];const p=BPARTS[id];if(p
   else if(id==='wall'){q.fillStyle='#d6c4a0';q.fillRect(8,8,56,56);q.fillStyle='#bda983';for(let x=14;x<64;x+=14)q.fillRect(x,8,3,56)}
   else if(id==='floor'){q.drawImage(TILE[M.platform],0,0,40,16,6,28,60,18)}
   else if(id==='door'){for(const [c,x,y,w,h] of[['#4a2d16',20,4,32,64],['#8a5a32',23,7,26,58],['#734723',30,7,3,58],['#734723',39,7,3,58],['#4b5054',23,15,26,4],['#4b5054',23,50,26,4],['#d9a93a',43,34,4,4]]){q.fillStyle=c;q.fillRect(x,y,w,h)}}
-  else{q.scale(1.6,1.6);q.translate(12.5,2);const v=id==='rope'?ROPE_:LADDER_;rungArt(0,0,v,true,false,q);rungArt(0,20,v,false,true,q)}return partPics[id]=c}
+  else{q.scale(1.6,1.6);q.translate(12.5,2);if(id==='timber'){timberArt(0,4,0,1,0,1,q);timberArt(0,24,0,0,1,1,q);timberArt(20,4,1,0,0,0,q);return partPics[id]=c}const v=id==='rope'?ROPE_:LADDER_;rungArt(0,0,v,true,false,q);rungArt(0,20,v,false,true,q)}return partPics[id]=c}
 function shapePic(s){const c=document.createElement('canvas');c.width=c.height=48;const q=c.getContext('2d'),L=SHAPES[s].c,xs=L.map(a=>a[0]),ys=L.map(a=>a[1]),w=Math.max(...xs)-Math.min(...xs)+1,h=Math.max(...ys)-Math.min(...ys)+1,z=Math.min(14,40/Math.max(w,h));q.fillStyle='#f2d9a0';for(const [a,b] of L)q.fillRect(24+(a-Math.min(...xs)-w/2)*z+.4,24+(h/2-1-b+Math.min(...ys))*z+.4,z-.8,z-.8);return c}
 const paste=(p,z)=>{const q=document.createElement('canvas');q.width=z.width;q.height=z.height;q.getContext('2d').drawImage(z,0,0);p.append(q)};
 const builderSig=()=>builder.part+builder.shape+builder.group+(hero?hero.id:'')+freeBuild()+(typeof RES==='object'?RES.know.length:0)+(hero&&!freeBuild()?Object.keys(STUFF).map(k=>ownHas(hero,k)).join():'');
@@ -4787,7 +4790,7 @@ function openBuilder(){if(builder||hero&&(hero.ghost||hero.dead)||!hero&&!freeBu
 function closeBuilder(){if(!builder)return;lastBuild={part:builder.part,shape:builder.shape,group:builder.group};builder=null;buildBox.hidden=true;cv.style.cursor=''}
 /* the part you are about to place, where it will go */
 function drawPlan(){if(!builderOn())return;const p=BPARTS[builder.part],c=hero;if(c&&c.ax!=null){mouse.x=(c.ax-innerWidth/2)/cam.z+cam.x;mouse.y=(c.ay-viewH()/2)/cam.z+cam.y}const ok_=have_(c,p.cost),col=ok=>ok&&ok_?'rgba(150,235,140,.95)':'rgba(240,110,90,.9)';g.save();g.lineWidth=1.6;
-  if(p.kind==='block'||p.kind==='rung'){const rgb=p.cell?RGB[p.cell()].slice(0,3):null;for(const [X,Y,ok] of shapeAt(p,builder.shape)){g.globalAlpha=ok?.6:.25;if(rgb){g.fillStyle='rgb('+rgb+')';g.fillRect(X*CS,Y*CS,20,20)}else rungArt(X*CS,Y*CS,LADDER_);g.globalAlpha=.9;g.strokeStyle=col(ok);g.strokeRect(X*CS+.8,Y*CS+.8,18.4,18.4)}}
+  if(p.kind==='block'||p.kind==='rung'){const rgb=p.cell?RGB[p.cell()].slice(0,3):null;for(const [X,Y,ok] of shapeAt(p,builder.shape)){g.globalAlpha=ok?.6:.25;if(rgb){g.fillStyle='rgb('+rgb+')';g.fillRect(X*CS,Y*CS,20,20)}else if(p.v===3){const L=shapeAt(p,builder.shape),has=(a,b)=>L.some(q=>q[0]===X+a&&q[1]===Y+b)||RUNGS[rungIx(X+a,Y+b)]===3;timberArt(X*CS,Y*CS,has(-2,0),has(2,0),has(0,-2),has(0,2))}else rungArt(X*CS,Y*CS,LADDER_);g.globalAlpha=.9;g.strokeStyle=col(ok);g.strokeRect(X*CS+.8,Y*CS+.8,18.4,18.4)}}
   else if(p.kind==='rope'){const r=ropeAt();g.globalAlpha=.65;for(let i=0;i<r.n;i++)rungArt(r.X*CS,(r.Y+i*2)*CS,ROPE_,!i,i===r.n-1);g.globalAlpha=1;g.strokeStyle=col(r.n>0);g.strokeRect(r.X*CS+1,r.Y*CS+1,18,18)}
   else if(p.kind==='door'){const d=doorSpot(),h=Math.max(d.h,2),y=d.h?d.Y:d.Y-DOORH;g.globalAlpha=.6;g.fillStyle='#8a5a32';g.fillRect(d.X*CS,y*CS,20,(d.h||DOORH)*CS);g.globalAlpha=1;g.strokeStyle=col(d.ok);g.strokeRect(d.X*CS+1,y*CS+1,18,(d.h||DOORH)*CS-2)}
   else{const q=thingSpot(builder.part);g.globalAlpha=.6;drawThing({type:builder.part,x:q.x,y:q.y,a:0,...THINGS[builder.part],pop:0});g.globalAlpha=1;g.strokeStyle=col(q.ok);g.beginPath();g.ellipse(q.x,q.y+THINGS[builder.part].r,(THINGS[builder.part].hw||THINGS[builder.part].r)+5,5,0,0,7);g.stroke()}
@@ -6089,22 +6092,22 @@ if(FOES.spider){FOES.spider.why='Walks on walls and ceilings, drops on you from 
 const RAYS=[];for(let i=0;i<16;i++)RAYS.push([Math.cos(i*Math.PI/8),Math.sin(i*Math.PI/8)]);
 /* which way is away from the rock here? The side it already holds on to counts, so that a narrow tunnel does not confuse it. */
 function gripAt(x,y,g){let a=0,b=0;for(const [u,v] of RAYS){if(g&&u*g[0]+v*g[1]>.35)continue;for(const r of[10,18,27])if(SOLID(at_(x+u*r,y+v*r))){const w=30-r;a-=u*w;b-=v*w;break}}const l=Math.hypot(a,b);return l<1?null:[a/l,b/l]}
-function letGo(f,thread){f.vy=thread?1:.1;f.vx=0;f.grip=null;f.off=.5;if(thread){f.sx=f.x;f.sy=f.y-26}}
+function offWall(f,thread){f.vy=thread?1:.1;f.vx=0;f.grip=null;f.off=.5;if(thread){f.sx=f.x;f.sy=f.y-26}}
 function crawl(f,c,dx,dy,d){const K=f.K,dt=1/60;f.off=(f.off||0)-dt;f.go=(f.go||0)-dt;f.spit=(f.spit==null?rnd(1,SPIN.spit):f.spit)-dt;f.mv=0;
   const lie=a=>{let q=a-(f.tilt||0);q=Math.atan2(Math.sin(q),Math.cos(q));f.tilt=(f.tilt||0)+cl(q,-.16,.16);if(Math.abs(f.tilt)<.01)f.tilt=0};
   if(f.off>0||f.vy){lie(0);fall_(f);if(f.vy===0){f.sx=null;f.off=0}return}
-  let x=f.x,y=f.y-14;const n=gripAt(x,y,f.grip)||gripAt(x,y);if(!n){letGo(f);return}f.grip=n;f.sx=null;
-  if(f.hitT>.09&&n[1]>-.6){letGo(f);return}                                                   /* a good hit knocks it off the wall */
+  let x=f.x,y=f.y-14;const n=gripAt(x,y,f.grip)||gripAt(x,y);if(!n){offWall(f);return}f.grip=n;f.sx=null;
+  if(f.hitT>.09&&n[1]>-.6){offWall(f);return}                                                   /* a good hit knocks it off the wall */
   if(!f.s)f.s=R()<.5?-1:1;let s=f.s,v=0;const tx=()=>-n[1]*s,ty=()=>n[0]*s;
   if(c){f.spun=0;const flat=n[1]<-.75&&Math.abs(dy)<70;
-    if(n[1]>.5&&Math.abs(dx)<36&&dy>45&&dy<520&&clear_(x,y+16,c.x,c.p.neck.y)){letGo(f,1);return}
+    if(n[1]>.5&&Math.abs(dx)<36&&dy>45&&dy<520&&clear_(x,y+16,c.x,c.p.neck.y)){offWall(f,1);return}
     if(flat&&Math.abs(dx)>14){s=Math.sign(dx)}else if(f.go<=0){f.go=rnd(1.4,2.8);if((tx()*dx+ty()*dy)/(d||1)<-.15)s=-s}
     v=d<K.reach*.75?0:K.v*SPIN.rush;
     if(f.spit<=0&&d>130&&d<330&&!(c.web>0)&&clear_(x+n[0]*8,y+n[1]*8,c.x,c.p.neck.y+15)){f.spit=SPIN.spit*rnd(.8,1.4);f.atk=.35;const t=d/SHOT.silk.v;darts.push({k:'silk',by:f,x:x+n[0]*8,y:y+n[1]*8,vx:dx/t,vy:dy/t-SHOT.silk.g*t*.5,g:SHOT.silk.g,d:SHOT.silk.d,t:2})}}
   else{if(f.go<=0){f.go=rnd(1.5,5);f.rest=R()<.4;if(R()<.3)s=-s}v=f.rest?0:K.v*.4;if(v&&deepOf(x,y)<230&&ty()<0)s=-s;v=spinning(f,x,y,n)?0:v}
   f.s=s;let h=0;while(h<30&&!SOLID(at_(x-n[0]*h,y-n[1]*h)))h+=2;const k=cl((13-h)*.25,-2.2,2.2);
   if(v&&HOT_(at_(x+tx()*22,y+ty()*22)))v=0,f.s=-s,f.go=2;
-  let X=x+tx()*v+n[0]*k,Y=y+ty()*v+n[1]*k;if(SOLID(at_(X,Y))){X=x+n[0]*Math.max(k,.8);Y=y+n[1]*Math.max(k,.8);f.jam=(f.jam||0)+1;if(f.jam>30){f.jam=0;f.s=-s;if(SOLID(at_(X,Y))||R()<.3){letGo(f);return}}if(SOLID(at_(X,Y))){X=x;Y=y}}else if(v)f.jam=0;
+  let X=x+tx()*v+n[0]*k,Y=y+ty()*v+n[1]*k;if(SOLID(at_(X,Y))){X=x+n[0]*Math.max(k,.8);Y=y+n[1]*Math.max(k,.8);f.jam=(f.jam||0)+1;if(f.jam>30){f.jam=0;f.s=-s;if(SOLID(at_(X,Y))||R()<.3){offWall(f);return}}if(SOLID(at_(X,Y))){X=x;Y=y}}else if(v)f.jam=0;
   f.x=X;f.y=Y+14;f.vx=0;lie(Math.atan2(n[0],-n[1]));f.mv=v;f.ph+=v*.05;
   const S_=Math.sin(f.tilt||0),C_=Math.cos(f.tilt||0);f.face=v?f.s:c?Math.sign(dx*C_+dy*S_)||f.face:f.face}
 /* ---------- webs ---------- */
@@ -7618,6 +7621,248 @@ function drawArm(f){const L=armPts(f,16);if(!L.length)return;const n=L.length-1,
 </script>
 <script>
 'use strict';
+/* ================= leading a village, hired hands, and war =================
+   K opens the kingdom window. E on a grown villager opens a card with what you can ask of them.
+   A follower has c.band = the key of the player they follow (it knows the soul, not the body), c.bo = the order, c.bx = where to stand.
+   The machine that hosts the world decides everything (ruleAsk); a guest only asks. */
+const REIGN={base:3,lead:7,pay:40,days:3,near:900,gap:44,see:320,strike:640,far:950,vote:.12,found:1700,gift:60,giftGap:50,peaceGap:30,raid:9,share:.6,brave:.3,again:45};
+const ORDERS={follow:'Following',hold:'Holding',attack:'Attacking'};
+const plKey=c=>!c?null:onGuest()&&c===hero?c.pk??'?':c===hero&&!c.net?0:c.player||c.name,bandFor=k=>chars.filter(c=>c.band===k&&!c.dead&&alive(c)),bandOf=c=>c?bandFor(plKey(c)):[],chiefOf=c=>c.band==null?null:playersUp().find(p=>plKey(p)===c.band)||null;
+const myRealm=c=>c?realmOf(townOf(c)):null,leads=c=>{const r=myRealm(c);return!!r&&r.leader===c.id},ledBy_=r=>{const l=r&&byId(r.leader);return l&&!l.dead&&isPl(l)?l:null},band_=c=>c.band!=null||isPl(c)&&c.flag_>0;
+const realmById=id=>realms.find(r=>r.id===id)||null,townById=id=>towns.find(t=>t.id===id)||null,room_=c=>leads(c)?REIGN.lead:REIGN.base,mightR=r=>subjects(r).filter(c=>grown(c)&&c.hp>.3).reduce((s,c)=>s+(.6+c.trait.brave*.6)*(BRAWN[c.species]||1)*(armed(c)?1.3:1),0);
+const paysFor=(c,v)=>{const k=PAYS.filter(k=>(c.bag[k]||0)>=inCur(v,k)).sort((a,b)=>VAL[a]-VAL[b])[0];return k?{[k]:inCur(v,k)}:null};
+const willVote=(o,c)=>(o.bond[c.id]||0)>=REIGN.vote||o.mate===c.id||c.kin&&c.kin.kids&&c.kin.kids.some(k=>k.id===o.id),votes=c=>{const r=myRealm(c),F=r?subjects(r).filter(o=>o!==c&&grown(o)&&!isPl(o)):[];return[F.filter(o=>willVote(o,c)).length,F.length]};
+const hireWhy=(c,w)=>{if(!w||w.dead||!alive(w)||!grown(w))return'Too young.';if(w.band!=null)return w.band===plKey(c)?'':'Already follows someone.';const r=realmOf(townOf(w)),m=myRealm(c);if(r&&r.leader===w.id)return'Leads '+r.name+'.';if(r&&m&&atWar(r,m))return'You are at war with their people.';if(w.trek)return'On the way somewhere.';if(aged(w))return'Too old for this.';if((w.bond[c.id]||0)<-.15)return'Does not trust you.';if(w.trait.brave<REIGN.brave&&(w.bond[c.id]||0)<.35)return'Not brave enough. Become friends first.';if(bandOf(c).length>=room_(c))return'You lead as many as you can.';return''};
+const ownFolk=(c,w)=>leads(c)&&realmOf(townOf(w))===myRealm(c);
+let INPOL=0;
+
+/* ---- what a player asks for, on the side that runs the world ---- */
+function ruleAsk(c,w,a,b){if(!c||c.dead||c.ghost)return;const key=plKey(c),r=myRealm(c),t=townOf(c);
+  const W=['hire','order','free','arm','trade_'].includes(w)?byId(a):null;
+  if(w==='hire'){if(!W)return;if(hireWhy(c,W))return b&&payBack(c,b);if(!ownFolk(c,W)&&!b)return;const own_=ownFolk(c,W);release(W);W.band=key;W.bo='follow';W.bandT=own_?0:Math.round(time+REIGN.days*DAY);if(W.town!==c.town){W.town0=W.town||0;if(c.town)W.town=c.town}c.flag_=1;say(W,own_?pick(['I am with you.','Lead the way.','For '+(r?r.name:'you')+'!']):pick(['You pay, I fight.','A deal is a deal.','Good. I was bored.']),3);remember(W,'Followed '+c.name);bond(W,c,.08);ding('horn',W.x,W.fl-60,{gap:2,v:.4});return}
+  if(w==='again'){const p=byId(a);if(p&&p.band===key&&p.bandT){p.bandT=Math.round(Math.max(p.bandT,time)+REIGN.days*DAY);say(p,'Always a pleasure.',2.5)}else payBack(c,b);return}
+  if(w==='free'){if(W&&W.band===key){say(W,'Safe travels.',2.5);unband(W)}return}
+  if(w==='order'){const L=a?W&&W.band===key?[W]:[]:bandOf(c);if(!L.length){if(c.sayT<=0)say(c,'Nobody follows me.',2);return}const [o,x,y]=Array.isArray(b)?b:[b];if(!ORDERS[o])return;L.forEach((q,i)=>{q.bo=o;if(o!=='follow'){const n=L.length;q.bx=Math.round(cl((o==='attack'&&Number.isFinite(x)?x:c.x)+(i-(n-1)/2)*REIGN.gap,LX0+30,LX1-30));q.by=Math.round(o==='attack'&&Number.isFinite(y)?y:c.fl);q.bat=o==='attack'?time+14:0}if(q.act&&['heel','rest','wander','sleep'].includes(q.act.type))release(q);q.wait=0});say(c,o==='follow'?'With me!':o==='hold'?'Hold this place!':'Forward!',2);ding('whistle',c.x,c.fl-90,{gap:.8,r:o==='attack'?.8:1.1});return}
+  if(w==='arm'){if(!W||!THINGS[b]||W.band!==key)return THINGS[b]&&handTo(c,b);const slot=THINGS[b].slot,old=slot?W.gear[slot]:W.hold&&W.hold.type;if(slot){if(!SUIT[b]&&!BOON[b]&&!old&&slot==='head'&&!THINGS[b])return handTo(c,b);W.gear[slot]=b}else if(isArm(b)||b==='bow'){if(W.hold){const h=W.hold;drop(W,0,-1);objs=objs.filter(o=>o!==h)}const o=newItem(b);o.x=W.x;o.y=W.fl-50;objs.push(o);take(W,o)}else return handTo(c,b);if(old)handTo(c,old);say(W,pick(['This will do nicely.','Now I am ready.','For me? I will use it well.']),2.5);bond(W,c,.06);return}
+  if(w==='trade_'){if(!W||!ownFolk(c,W)||!GUILD[b]||isPl(W))return;W.trade={k:b,xp:W.trade&&W.trade.k===b?W.trade.xp:0};say(W,'I will be a '+GUILD[b].n.toLowerCase()+', then.',3);remember(W,'Was asked to work as a '+GUILD[b].n.toLowerCase());return}
+  if(w==='move'){const q=townById(a);if(!q||q===t||Math.abs(q.x-c.x)>1600)return;if(leads(c)){uncrown(c);r.leader=0}c.town=q.id;say(c,'This is my home now.',3);log(c.name+' moved to '+q.name+'.',(realmOf(q)||{}).col);return}
+  if(w==='lead'){if(!r||leads(c))return;const [n,m]=votes(c),l=byId(r.leader);if(l&&isPl(l)&&!l.dead||n*2<m)return;if(l){uncrown(l);bond(l,c,-.3);remember(l,c.name+' took my place as leader')}r.last=0;crown(r,c);r.last=c.id;log('The people of '+r.name+' chose '+c.name+' to lead them.',r.col,true);for(const o of subjects(r))if(o!==c&&o.limp<=0&&Math.abs(o.x-c.x)<900&&R()<.5)say(o,pick(['Long live '+c.name+'!','We are with you!','About time.']),3);return}
+  if(w==='down'){if(leads(c)){uncrown(c);r.leader=0;r.last=0;c.noCrown=Math.round(time+DAY*2);say(c,'Let someone else carry this.',3)}return}
+  if(w==='found'){const x=c.x,why=foundWhy(c);if(why){handTo(c,'village banner');if(c.sayT<=0)say(c,why,3);return}if(leads(c)){uncrown(c);r.leader=0}const L=[c,...bandOf(c)],n=found(x,L,null),q=realmOf(n);n.res.wood=60;n.res.food=30;uncrown(c);crown(q,c);q.last=c.id;n.own=1;for(const o of L){o.lone=0;if(o!==c){o.town0=null;o.bandT=0;remember(o,'Helped to found '+n.name)}}remember(c,'Founded '+n.name);log(c.name+' founded '+n.name+', a new kingdom.',q.col,true);ring(x,c.fl-60,q.col,220);ding('horn',x,c.fl-60,{gap:1});return}
+  if(!r||!leads(c))return;const o=realmById(a);
+  if(w==='build'){const q=townById(a),B=BUILD[b];if(!q||realmOf(q)!==r||!B||buildWhy(q,b))return;if(planPub(q,b)){say(c,'We will build '+(/^[AEIOU]/.test(B.n)?'an ':'a ')+B.n.toLowerCase()+' in '+q.name+'.',3);q.next=time+20}else say(c,'There is no room for it.',3);return}
+  if(w==='call'){for(const z of raids)if(z.by===r.id&&z.order){z.over=1;for(const id of z.ids){const m=byId(id);if(m&&!m.dead&&m.trek&&m.trek.raid===z)homeward(m)}log(r.name+' called its fighters home.',r.col,true)}return}
+  if(!o||o===r)return;const q=rel(r,o);
+  if(w==='war'){if(!q.war)setWar(r,o,true);r.raid=1e9;return}
+  if(w==='gift'){if(q.war||q.gift>time)return;const l=byId(o.leader),T_=townsOf(r).find(t=>giftFrom(t));if(!T_)return;const [k,n]=giftFrom(T_);T_.res[k]-=n;const to=townsOf(o)[0];if(to)to.res[k]=(to.res[k]||0)+n;q.gift=Math.round(time+REIGN.giftGap);q.v=cl(q.v+.14+.1*(l?l.trait.kind:.5),-1,1);log(r.name+' sent '+n+' '+k+' to '+o.name+'.',r.col,true);return}
+  if(w==='ally'){if(q.war||q.ally||q.v<.35)return;setAlly(r,o);return}
+  if(w==='peace'){if(!q.war||q.ask>time)return;q.ask=Math.round(time+REIGN.peaceGap);const A=mightR(r),B=mightR(o),l=byId(o.leader),p=cl(.25+(A-B)/(A+B+1)*.7+(l?l.trait.kind-.5:0)*.5+(time-q.war)/600,.05,.95);if(R()<p)setWar(r,o,false);else{log(o.name+' will not hear of peace yet.',o.col,true);if(c.sayT<=0)say(c,'They refused.',2.5)}return}
+  if(w==='raid'&&q.war){const T_=townById(b);if(!T_||realmOf(T_)!==o)return;const z=raids.find(z=>z.by===r.id);if(z)return;sendRaid(c,r,o,T_)}}
+function sendRaid(c,r,o,t){let s=null,F=[];for(const q of townsOf(r).sort((a,b)=>Math.abs(a.x-t.x)-Math.abs(b.x-t.x))){const all=folkOf(q).filter(m=>grown(m)&&!isPl(m)&&m.band==null&&m.limp<=0&&!m.trek&&!(m.arr>0)&&m.hp>.6&&!(m.rout>time)&&!aged(m)),f=all.sort((a,b)=>b.trait.brave-a.trait.brave).slice(0,Math.min(REIGN.raid,Math.ceil(all.length*REIGN.share)));if(f.length>F.length){F=f;s=q}}
+  if(F.length<2){if(c.sayT<=0)say(c,'We have nobody left to send.',3);return}const z={id:uid++,by:r.id,on:o.id,town:t.id,born:time,clear:0,ids:[],order:1};z.born=Math.round(time+Math.max(0,Math.abs(s.x-t.x)-9000)/70);F.forEach((m,i)=>{z.ids.push(m.id);m.blade=m.hold&&isArm(m.hold.type)?0:s.res.iron>=3?1:0;if(m.blade)s.res.iron-=3;march(m,'raid',t.x+(i-F.length/2)*40,{raid:z});say(m,i%2?'For '+r.name+'!':'To '+t.name+'!',4);remember(m,'Marched on '+t.name)});raids.push(z);c.flag_=1;log(r.name+' marches on '+t.name+' with '+F.length+' fighters, by order of '+c.name+'.',r.col,true)}
+const giftFrom=t=>{const k=PAYS.filter(k=>(t.res[k]||0)*VAL[k]>=REIGN.gift).sort((a,b)=>t.res[b]*VAL[b]-t.res[a]*VAL[a])[0];return k?[k,inCur(REIGN.gift,k)]:(t.res.wood||0)>=70?['wood',50]:null};
+const buildWhy=(t,k)=>{const B=BUILD[k],F=folkOf(t);if(homes.some(h=>h.pub&&!h.done&&h.town===t.id))return'Finish the last building first.';if(homes.filter(h=>h.pub===k&&h.town===t.id).length>=(B.max||(k==='farm'&&F.length>9?2:1)))return'Already built.';if(F.length<B.pop)return'Needs '+B.pop+' people.';if(B.tech&&!realmOf(t).know.includes(B.tech))return'Needs to learn '+B.tech+' first.';if(B.if&&!B.if(t))return'Not needed here.';if(!Object.entries(B.cost||{}).every(([i,v])=>t.res[i]>=v))return'Needs '+costText(B.cost)+'.';return''};
+const foundWhy=c=>{const x=c.x;if(c.x<LX0+500||c.x>LX1-500)return'Nobody would settle out here.';if(c.fl>surfaceY(x)+40||c.wet>8||c.boat)return'It has to stand on open ground.';if(towns.some(t=>Math.abs(t.x-x)<REIGN.found))return'Too close to '+towns.find(t=>Math.abs(t.x-x)<REIGN.found).name+'.';if(inZone(x,200))return'Not here.';if(towns.length>=16)return'There are enough villages in this world.';return''};
+function unband(c){c.band=null;c.bo=null;c.bandT=0;if(c.act&&c.act.type==='heel')release(c);if(c.town0!=null){if(townById(c.town0))c.town=c.town0;c.town0=null}if(c.town&&!c.dead&&Math.abs((townOf(c)||{x:c.x}).x-c.x)>500)homeward(c)}
+const askRule=(w,a,b)=>{if(onGuest())NET.rule(w,a??null,b??null);else ruleAsk(hero,w,a,b)};
+
+/* ---- followers ---- */
+const hostileTo=(c,o)=>o.foe?!o.dead&&!o.nap&&!o.K.swim&&!(o.K.sky)&&o.ally==null&&!(o.kind==='ghost'&&!o.t):!o.dead&&(!alive(o)?o.limp<=0||o.sham>0?!(o.sham>0):false:enemy(c,o));
+function bandFight(c){const L=c.bo==='attack',R_=L?REIGN.strike:REIGN.see;let b=null,bd=1e9;const look=o=>{if(!hostileTo(c,o))return;const y=o.foe?o.y:o.fl,d=Math.abs(o.x-c.x);if(Math.abs(y-c.fl)>150||d>R_&&!(L&&Math.abs(o.x-c.bx)<R_))return;const q=d+(o.t===c?-80:0);if(q<bd){bd=q;b=o}};for(const f of foes)look(f);for(const o of chars)if(o!==c&&(!alive(o)||o.town!==c.town))look(o);if(!b)return false;
+  if(bowman(c)&&bd>70&&bd<340&&clear_(c.x,c.p.neck.y,b.x,b.p.neck.y))start(c,'bow',null,{who:b});else start(c,b.foe||!alive(b)?'brawl':'battle',null,{who:b});return true}
+const FIGHTS=['brawl','battle','bow','bandage','flee','duel','shoot','cast','cure','rescue','surface'];
+function bandTick(){if(gridT%12)return;const seen=new Map();for(const c of chars){if(c.net&&c.pk!==(c.player||c.name))c.pk=c.player||c.name;if(isPl(c)&&!c.dead&&c.flag_){if(gridT%60===0&&!bandOf(c).length&&!raids.some(z=>z.order&&z.by===(myRealm(c)||{}).id))c.flag_=0}if(c.band==null)continue;if(c.dead||!alive(c)){c.band=null;continue}
+    const p=chiefOf(c),i=seen.get(c.band)||0;seen.set(c.band,i+1);c.bi=i;c.need.food=Math.max(c.need.food,.55);c.need.energy=Math.max(c.need.energy,.5);c.need.company=Math.max(c.need.company,.5);
+    if(!p){c.lostT=c.lostT_||0;c.lostT_=(c.lostT_||0)+.2;if(c.lostT_>40){c.lostT_=0;unband(c)}continue}c.lostT_=0;p.flag_=1;
+    if(c.bandT&&time>c.bandT){say(c,'My time is up. It was good work.',4);unband(c);continue}if(c.limp>0||c.arr>0)continue;
+    if(c.bo==='attack'&&time>c.bat&&!(c.act&&FIGHTS.includes(c.act.type)))c.bo='follow';
+    if(c.act&&FIGHTS.includes(c.act.type)&&c.act.type!=='flee')continue;if(c.act&&c.act.type==='flee'&&c.hp<.3)continue;if(c.hp>.22&&bandFight(c)){if(c.bo==='attack')c.bat=time+8;continue}
+    if(!c.act||c.act.type!=='heel'){release(c);start(c,'heel');c.wait=0}
+    /* too far behind: they turn up again near you, but never out of thin air in front of you */
+    if(c.bo==='follow'){const dx=Math.abs(p.x-c.x),dy=Math.abs(p.fl-c.fl);c.behind=dx>REIGN.far||dy>230?(c.behind||0)+.2:0;if(c.behind>5&&!(p.wet>8)&&!p.boat&&p.x>LX0&&p.x<LX1){for(const d of[-360,360,-180,180,-60,60]){const x=p.x+d,y=floorAt(x,p.fl-50);if(Math.abs(y-p.fl)>90||x<LX0+20||x>LX1-20||[8,50,100].some(h=>SOLID(at_(x,y-h)))||BODY[at_(x,y-12)]||SOLID(at_(x,p.fl-50)))continue;sendBody(c,x,y);c.wait=0;c.behind=0;start(c,'heel');break}}}}}
+function heelAct(c,a){a.t=0;const p=chiefOf(c);if(!p||c.band==null)return done(c,.2);const s=c.bi%2?1:-1,x=c.bo==='follow'?p.x-(p.face||1)*0+s*(Math.floor(c.bi/2)+1)*REIGN.gap:c.bx,d=Math.abs(x-c.x);c.need.play&&0;
+  if(d>(a.still?70:26)){a.still=0;go(c,cl(x,LX0+10,LX1-10),18,d>420?2.5:d>150?1.9:1.25)}else{a.still=1;c.walk=0;c.face=c.bo==='follow'?p.face||1:Math.sign(c.x-p.x)||c.face;c.pose=armed(c)&&(c.bo!=='follow')?'guard':'stand'}}
+{const v0=civic,t0=think,n0=nerve,s0=society,p0=politics,w0=setWar,r0=raidOn,c0=succeed,d0=die,sp0=spared;civic=function(c,a,o,dt){if(a.type==='heel')return heelAct(c,a);
+    /* fighters sent out by a leader wait for each other on the way */
+    if(a.type==='trek'&&c.trek&&c.trek.raid&&c.trek.raid.order&&!((c.trek.held||0)>25)){const k=c.trek,me_=Math.abs(k.x-c.x);if(me_>500&&k.raid.ids.some(id=>{const m=byId(id);return m&&m!==c&&!m.dead&&m.trek&&m.trek.raid===k.raid&&Math.abs(k.x-m.x)>me_+260})){k.held=(k.held||0)+dt;a.t=0;c.walk=0;c.pose='stand';return}}return v0(c,a,o,dt)};
+  think=function(c){if(c.band!=null&&alive(c)&&chiefOf(c)){if(c.trek)c.trek=null;return start(c,'heel')}return t0(c)};
+  nerve=function(c,z){return n0(c,z)+(c.band!=null?.55:0)};
+  society=function(){const r=s0();if(!onGuest())bandTick();return r};
+  politics=function(){INPOL=1;try{for(const r of realms)if(ledBy_(r))r.raid=1e9;else if(r.raid>1e8)r.raid=time+rnd(30,90);return p0()}finally{INPOL=0}};
+  /* a kingdom led by a player starts no wars and no raids by itself */
+  setWar=function(a,b,on){if(INPOL&&on&&ledBy_(a)){const q=rel(a,b);q.v=Math.max(q.v,-.5);return}return w0(a,b,on)};raidOn=function(r,f){if(INPOL&&ledBy_(r))return;return r0(r,f)};
+  /* who has just stepped down isn't chosen again at once */
+  succeed=function(r){const L=chars.filter(c=>c.noCrown>time&&c.town&&realmOf(townOf(c))===r),was=L.map(c=>c.town);for(const c of L)c.town=0;try{return c0(r)}finally{L.forEach((c,i)=>c.town=was[i])}};
+  spared=function(c,o){if(!o.foe&&o.band!=null&&o.band===plKey(c))return true;return sp0(c,o)};
+  die=function(c,...a){const k=c.band,n=c.name,r=d0(c,...a);if(k!=null&&!onGuest()){c.band=null;log(n+', who followed '+((playersUp().find(p=>plKey(p)===k)||{}).name||'someone')+', is dead.','#c8453d',true)}return r}}
+
+/* ---- the banner ---- */
+newThing('village banner',{r:11,bounce:.05},{wood:14,wool:3},'Things','click on open ground, far from other villages, to found your own');BYHAND.push('village banner');
+ITEMART['village banner']=function(){rect_('#6b4a2c',-9,-20,4,38,1.5);g.fillStyle='#c8453d';g.beginPath();g.moveTo(-5,-19);g.lineTo(15,-14);g.lineTo(9,-7);g.lineTo(15,0);g.lineTo(-5,1);g.fill();spot_(1,-9,3.4,'#f2e6c0');spot_(-7,-21,3,'#d9a02b')};SEE.human['village banner']='We could start over. Somewhere of our own.';
+{const u0=useItem;useItem=function(c,s){if(!s.o||s.o.type!=='village banner')return u0(c,s);const w=foundWhy(c);c.hcd=.5;if(w){if(c.sayT<=0)say(c,w,3);return}spend(c);handOn(c);hudSig='';askRule('found')}}
+
+/* ---- the card of a villager ---- */
+let FOLKC=null,KING=null,kingTab_='Village',rulePick=0;
+function shutFolk(){if(FOLKC){FOLKC.p.remove();FOLKC=null}}function shutKing(){if(KING){KING.remove();KING=null}}
+const boxOf=n=>{if(shopT)closeStore();if(opened)toggleInv();const p=el('div',null,hud);p.className='store';p.setAttribute('role','dialog');p.setAttribute('aria-label',n);return p};
+function openFolk(w){shutFolk();shutKing();FOLKC={w,p:boxOf(w.name),sig:''};drawFolk()}
+const btn_=(p,n,f,off,why)=>{const b=el('button',n,p);b.disabled=!!off;if(why)b.title=why;b.onclick=()=>{b.blur();f()};return b},rowOf=p=>{const d=el('div',null,p);d.className='acts';d.style.flexWrap='wrap';return d},small_=(s,p)=>{const q=el('p',s,p);q.style.cssText='opacity:.8;font-size:12.5px;margin:4px 0 6px';return q};
+const warmWord=v=>v>.45?'Good friend':v>.15?'Likes you':v>-.1?'Hardly knows you':'Does not like you',daysLeft=c=>Math.max(1,Math.ceil((c.bandT-time)/DAY));
+function hireRow(c,w,p){const why=hireWhy(c,w),own_=ownFolk(c,w),pay_=own_?null:paysFor(c,REIGN.pay);const go_=()=>{const q=own_?null:paysFor(c,REIGN.pay);if(!own_){if(!q)return;for(const k in q)c.bag[k]-=q[k]}askRule('hire',w.id,q);setTimeout(()=>{if(FOLKC)FOLKC.sig='';kingSig=''},250)};return btn_(p,own_?'Call up':'Hire ('+(pay_?costText(pay_):inCur(REIGN.pay,'copper')+' copper')+')',go_,why||!own_&&!pay_,why||(!own_&&!pay_?'You need more to pay with':''))}
+function drawFolk(){const F=FOLKC,c=hero;if(!F)return;const w=F.w,p=F.p;if(!c||w.dead||!chars.includes(w)||c.dead||c.ghost||Math.abs(w.x-c.x)>380||Math.abs(w.fl-c.fl)>200)return shutFolk();const mine=w.band===plKey(c),s=c.inv?cur(c):null,held_=s&&s.o?s.o.type:null,sig=JSON.stringify([w.band,w.bo,Math.round((w.bond[c.id]||0)*8),w.trade&&w.trade.k,w.hold&&w.hold.type,w.gear,held_,hireWhy(c,w),!!paysFor(c,REIGN.pay),leads(c),w.bandT?daysLeft(w):0,Math.round(w.hp*10)]);if(sig===F.sig)return;F.sig=sig;p.replaceChildren();
+  el('h2',w.name,p);const t=townOf(w),r=realmOf(t);small_([w.trade&&GUILD[w.trade.k]?GUILD[w.trade.k].n:w.species[0].toUpperCase()+w.species.slice(1),t?'of '+t.name:'without a home',r&&r.leader===w.id?'(the leader)':''].filter(Boolean).join(' ')+'. '+warmWord(w.bond[c.id]||0)+'.'+(w.hp<.6?' Hurt.':''),p);
+  if(mine){small_(ORDERS[w.bo||'follow']+(w.bandT?', paid for '+daysLeft(w)+(daysLeft(w)===1?' more day':' more days'):'')+'. Carries: '+(w.hold?called(w.hold.type):w.blade?'sword':'nothing')+'.',p);let d=rowOf(p);for(const k of['follow','hold'])btn_(d,k==='follow'?'Follow me':'Stay here',()=>{askRule('order',w.id,k);FOLKC&&(FOLKC.sig='')},w.bo===k);
+    d=rowOf(p);const can=held_&&(isArm(held_)||held_==='bow'||THINGS[held_].slot&&SUIT[held_]);btn_(d,can?'Give '+called(held_):'Give a weapon or armor',()=>{const o=spend(c);if(!o)return;handOn(c);hudSig='';askRule('arm',w.id,o.type)},!can,can?'':'Hold it in your hand first');
+    if(w.bandT){const q=paysFor(c,REIGN.pay);btn_(d,'Pay for '+REIGN.days+' more days ('+(q?costText(q):inCur(REIGN.pay,'copper')+' copper')+')',()=>{const q=paysFor(c,REIGN.pay);if(!q)return;for(const k in q)c.bag[k]-=q[k];askRule('again',w.id,q)},!q)}btn_(d,'Send home',()=>{askRule('free',w.id);shutFolk()})}
+  else{const y=hireWhy(c,w);small_(y||(ownFolk(c,w)?'One of your own people. Follows you for free.':'Would follow you and fight for you for '+REIGN.days+' days.'),p);hireRow(c,w,rowOf(p))}
+  if(ownFolk(c,w)&&!isPl(w)&&grown(w)){const d=rowOf(p),l=el('label','Work ',d),i=el('select',null,l);for(const k in GUILD){const o=el('option',GUILD[k].n,i);o.value=k}i.value=w.trade?w.trade.k:'';i.onchange=()=>askRule('trade_',w.id,i.value);for(const e of['keydown','keyup'])i.addEventListener(e,q=>q.stopPropagation())}
+  btn_(rowOf(p),'Close (E)',shutFolk)}
+/* ---- the kingdom window ---- */
+let kingSig='',kingN=0,newsN=0;
+function openKing(){shutFolk();if(KING){shutKing();return}if(!hero||hero.ghost||hero.dead)return;KING=boxOf('Kingdom');KING.style.width='min(430px,46vw)';kingSig='';drawKing()}
+const relWord_=q=>q.war?'At war':q.ally?'Allies':q.v>.25?'Friendly':q.v>-.2?'Neutral':'Hostile';
+function drawKing(){const c=hero,p=KING;if(!p)return;if(!c||c.dead||c.ghost)return shutKing();const t=townOf(c),r=realmOf(t),ld=leads(c),B=bandOf(c),near_=chars.filter(w=>w!==c&&!w.dead&&alive(w)&&!isPl(w)&&grown(w)&&w.band!==plKey(c)&&Math.abs(w.x-c.x)<REIGN.near&&Math.abs(w.fl-c.fl)<220).sort((a,b)=>(a.trait.brave<b.trait.brave)*2-1).slice(0,14);
+  const sig=JSON.stringify([kingTab_,c.id,t&&t.id,r&&[r.id,r.leader],B.map(w=>[w.id,w.bo,w.bandT?daysLeft(w):0,Math.round(w.hp*10)]),kingTab_==='Village'?[t&&folkOf(t).length,t&&PAYS.concat(['wood','food']).map(k=>Math.floor((t.res[k]||0)/5)),votes(c),homes.filter(h=>h.pub&&t&&h.town===t.id).map(h=>h.pub+!!h.done),Math.round(c.x/300)]:0,kingTab_==='Kingdoms'?[realms.map(o=>r&&o!==r?[o.id,relWord_(rel(r,o)),rel(r,o).gift>time,rel(r,o).ask>time,Math.round(rel(r,o).v*5),subjects(o).length]:0),raids.map(z=>[z.id,z.ids.length])]:0,kingTab_==='Followers'?[near_.map(w=>[w.id,hireWhy(c,w)]),!!paysFor(c,REIGN.pay)]:0]);if(sig===kingSig)return;kingSig=sig;const top=p.scrollTop;p.replaceChildren();
+  el('h2',r?r.name:'No home',p);const T_=rowOf(p);for(const n of['Village','Followers','Kingdoms']){const b=btn_(T_,n,()=>{kingTab_=n;kingSig='';drawKing()});b.setAttribute('aria-pressed',kingTab_===n);if(kingTab_===n)b.style.background='#8a6420'}btn_(T_,'Close (K)',shutKing);
+  const l=r&&byId(r.leader);
+  if(kingTab_==='Village'){if(!t){small_('You belong to no village. Stand in one and move there, or make a village banner and found your own.',p)}else{small_(folkOf(t).length+' people live in '+t.name+'. '+(ld?'You are their leader.':l?l.name+' leads '+r.name+'.':'Nobody leads it.'),p);
+      if(!ld){const [n,m]=votes(c);small_(n+' of '+m+' people would choose you. You need half. Talk, trade, bring gifts, heal and defend them.',p);btn_(rowOf(p),'Become the leader',()=>askRule('lead'),n*2<m||l&&isPl(l)&&!l.dead)}
+      else{el('h3','Build next',p);const d=rowOf(p);for(const k in BUILD){const y=buildWhy(t,k);if(y==='Already built.'||y==='Not needed here.')continue;const b=btn_(d,BUILD[k].n,()=>askRule('build',t.id,k),y,y||BUILD[k].why+(BUILD[k].cost?' Costs '+costText(BUILD[k].cost)+'.':''));b.style.fontSize='13px'}small_('Hold the mouse over a building to see what it needs. The village builds it by itself from its stores: '+['wood','rock','brick','iron','copper','gold','food'].map(k=>Math.floor(t.res[k]||0)+' '+k).join(', ')+'.',p);
+        btn_(rowOf(p),'Step down as leader',()=>askRule('down'))}}
+    const q=towns.find(q=>q!==t&&Math.abs(q.x-c.x)<900);if(q)btn_(rowOf(p),'Move to '+q.name,()=>askRule('move',q.id));}
+  else if(kingTab_==='Followers'){small_(B.length+' of '+room_(c)+' follow you.'+(ld?'':' A leader can take '+REIGN.lead+'.')+' J: follow or hold. Shift J: attack where the mouse points.',p);if(B.length){const d=rowOf(p);btn_(d,'Follow',()=>askRule('order',0,'follow'));btn_(d,'Hold here',()=>askRule('order',0,'hold'));for(const w of B){const d=el('div',null,p);d.className='line';el('span',w.name+', '+ORDERS[w.bo||'follow'].toLowerCase()+(w.bandT?', '+daysLeft(w)+' d left':'')+(w.hp<.6?', hurt':''),d);btn_(d,'Send home',()=>askRule('free',w.id))}}
+    el('h3','People near you',p);if(!near_.length)small_('Nobody. Go to a village.',p);for(const w of near_){const d=el('div',null,p);d.className='line';const y=hireWhy(c,w),s=el('span',w.name,d);if(y){const u=el('small',' '+y,s);u.style.opacity='.75'}if(!y)hireRow(c,w,d)}}
+  else{if(!r)small_('You belong to no kingdom.',p);else{if(!ld)small_('Only the leader of '+r.name+' decides about war and peace.',p);const z=raids.find(z=>z.by===r.id&&z.order);if(z){const d=rowOf(p);el('span',z.ids.map(byId).filter(m=>m&&!m.dead&&m.trek).length+' fighters march on '+(townById(z.town)||{name:'?'}).name+'. ',d);if(ld)btn_(d,'Call them home',()=>askRule('call'))}
+      for(const o of realms){if(o===r)continue;const q=rel(r,o),d=el('div',null,p);d.style.cssText='border-top:1px solid rgba(255,255,255,.14);padding:7px 0';const h=el('div',null,d),i=el('i',null,h);i.style.cssText='display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px;background:'+o.col;const b=el('b',o.name,h);const L=byId(o.leader);el('span',' · '+relWord_(q)+' · '+subjects(o).length+' people'+(L?' · led by '+L.name:''),h).style.opacity='.85';if(!ld)continue;const a=rowOf(d);
+        if(q.war){for(const t of townsOf(o))btn_(a,'Attack '+t.name,()=>askRule('raid',o.id,t.id),raids.some(z=>z.by===r.id),'Sends your bravest people. Go with them to help.');btn_(a,'Offer peace',()=>askRule('peace',o.id),q.ask>time)}
+        else{btn_(a,'Send a gift',()=>askRule('gift',o.id),q.gift>time||!townsOf(r).some(giftFrom),q.gift>time?'You sent one just now':'Goods from your stores. Makes them friendlier');if(!q.ally)btn_(a,'Become allies',()=>askRule('ally',o.id),q.v<.35,q.v<.35?'They have to like you more':'');const b=btn_(a,rulePick===o.id?'Really go to war?':'Declare war',()=>{if(rulePick===o.id){rulePick=0;askRule('war',o.id)}else{rulePick=o.id;setTimeout(()=>{if(rulePick===o.id){rulePick=0;kingSig=''}},4000)}kingSig=''});b.style.background='#7a3230'}}}}
+  p.scrollTop=top}
+/* the villager under the mouse, close enough to talk to */
+const folkAt=c=>{if(!c||c.ghost||c.dead||!c.inv||c.limp>0||opened||MART||shopT||TRADE||c.mount||c.boat)return null;let b=null,bd=58;for(const w of chars){if(w===c||w.dead||!alive(w)||w.limp>0||isPl(w)||!grown(w)||Math.abs(w.x-c.x)>130||Math.abs(w.fl-c.fl)>90)continue;const d=Math.hypot(aimX-w.x,(aimY-(w.fl-55*(w.sz||1)))*.7);if(d<bd){bd=d;b=w}}return b};
+/* ---- keys, news and flags over followers ---- */
+{const n0=useNear,d0=draw,h0=hudTick;useNear=function(){if(FOLKC){shutFolk();return}const c=hero,q=folkAt(c);if(q){c.face=Math.sign(q.x-c.x)||1;if(!(q.act&&FIGHTS.includes(q.act.type))){if(!onGuest()){release(q);q.wait=Math.max(q.wait||0,3)}q.face=-c.face}if(c.sayT<=0)say(c,smallTalk(c,q));if(!onGuest()){bond(q,c,.03);bond(c,q,.03)}openFolk(q);return}let w=null;if(c&&!c.ghost&&!c.dead&&c.inv&&!(c.limp>0)&&!opened){const L=chars.filter(w=>w!==c&&alive(w)&&!w.dead&&w.limp<=0&&!isPl(w)&&grown(w)&&Math.abs(w.x-c.x)<85&&Math.abs(w.fl-c.fl)<60);w=near(c,L)}const t0=w&&w.wait;const r=n0();if(w&&w.wait===3.5&&w.face===-c.face&&!KING&&!FOLKC&&!opened&&!MART&&!shopT)openFolk(w);return r};
+  hudTick=function(){const r=h0.apply(this,arguments);if(FOLKC)drawFolk();if(KING)drawKing();if(++newsN%3===0)warNews();return r};
+  const e0=drawEyes;drawEyes=function(){e0();const c=hero;if(!c||c.dead||c.ghost)return;const q=FOLKC||KING?null:folkAt(c);if(q){const s='E: talk to '+q.name,y=q.p.head.y-26;g.font='700 12px "Segoe UI",system-ui,sans-serif';g.textAlign='center';g.lineWidth=3.4;g.strokeStyle='rgba(20,28,30,.8)';g.fillStyle='#f2efe6';g.strokeText(s,q.x,y);g.fillText(s,q.x,y);g.textAlign='start'}const r=myRealm(c),col=r?r.col:'#d9a02b';for(const w of bandOf(c)){if(!w.p)continue;const x=w.p.head.x,y=w.p.head.y-34;g.fillStyle='rgba(16,20,26,.6)';g.fillRect(x-1,y-9,2,13);g.fillStyle=col;g.beginPath();if(w.bo==='hold')g.rect(x+1,y-9,9,7);else{g.moveTo(x+1,y-9);g.lineTo(x+11,y-5.5);g.lineTo(x+1,y-2)}g.fill()}}}
+const typing=e=>e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName||'');
+addEventListener('keydown',e=>{if(e.key==='Escape'&&(KING||FOLKC)){e.preventDefault();e.stopImmediatePropagation();shutKing();shutFolk();return}if(e.repeat||typing(e)||onScreen||!hero||hero.ghost||hero.dead)return;const k=e.key.toLowerCase();if(k==='k')openKing();else if(k==='j'){const B=bandOf(hero);if(e.shiftKey)askRule('order',0,['attack',Math.round(aimX||hero.x),Math.round(aimY||hero.fl)]);else askRule('order',0,B.some(w=>w.bo!=='follow')?'follow':'hold')}},true);
+/* news about your own kingdom, made on each player's own machine */
+let WARS=null,RAIDN=null;
+function warNews(){const c=hero;if(!c||c.ghost||c.dead){WARS=RAIDN=null;return}const r=myRealm(c);if(!r){WARS=RAIDN=null;return}const W=new Set(realms.filter(o=>o!==r&&atWar(r,o)).map(o=>o.name)),Z=new Set(raids.map(z=>z.id)),k=r.id;if(WARS&&WARS.k===k){for(const n of W)if(!WARS.s.has(n))note(r.name+' is at war with '+n+'!');for(const n of WARS.s)if(!W.has(n))note(realms.some(o=>o.name===n)?'Peace with '+n+'.':n+' is no more.');for(const z of raids)if(!RAIDN.has(z.id)&&z.on===k){const t=townById(z.town),b=realmById(z.by);if(t)note('Raiders from '+(b?b.name:'far away')+' march on '+t.name+'!')}}WARS={k,s:W};RAIDN=Z}
+{const c0=charShow;charShow=function(){const was=charSig;c0();const a=hb.about;if(!a||charSig===was||!charSig)return;const r=[...a.querySelectorAll('button')].find(b=>b.textContent==='Elements'||b.textContent==='Research');if(!r)return;const s=el('button','Kingdom');s.style.margin='6px 0 2px 6px';s.title='Your village, your followers, war and peace (K)';s.onclick=()=>{s.blur();openKing()};r.after(s)}}
+</script>
+<script>
+'use strict';
+/* Giving up the ghost: instead of looking for a host, a ghost can let go and wake in a new body in its home village.
+   If that village is in ruins, it wakes in the nearest village that still stands; with none left, it has to stay a ghost.
+   me.home = {id,name,x} is the village the player's own person last belonged to. */
+const WAKE={age:18,ages:10,near:150,kin:.12};/* age of the new body, how far around the village's middle it wakes, how warmly the neighbours greet it */
+/* where a ghost would wake: [village, is it the real home] */
+function wakeTown(h,x){if(h&&h.id){const t=towns.find(t=>t.id===h.id);if(t)return[t,true]}if(h&&isFinite(h.x))x=h.x;const l=towns.slice().sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x));return l.length?[l[0],false]:null}
+/* a grown body for a soul that comes back. Runs on the host's side only */
+function wakeBody(name,h,x){const w=wakeTown(h,x);if(!w)return null;const t=w[0],n={};for(const c of folkOf(t))if(PEOPLES.includes(c.species))n[c.species]=(n[c.species]||0)+1;const r=realmOf(t),sp=Object.keys(n).sort((a,b)=>n[b]-n[a])[0]||r&&peopleOf(r)||'human';
+  let X=cl(t.x,LX0+60,LX1-60);for(let i=0;i<30;i++){const q=cl(t.x+rnd(-1,1)*WAKE.near*(1+i*.15),LX0+60,LX1-60);if(!wetAt(q,surfaceY(q)-6)&&!foes.some(f=>!f.dead&&Math.hypot(f.x-q,f.y-surfaceY(q))<400)){X=q;break}}
+  const c=addBeing(PEOPLES.includes(sp)?sp:'human',X,surfaceY(X)-150);c.arr=0;c.age=WAKE.age+R()*WAKE.ages;c.sz=1;c.town=t.id;c.name=name;for(const o of folkOf(t))if(o!==c)bond(o,c,WAKE.kin);ring(c.x,c.p.neck.y,'#fffbe0',90);log(name+' has come back to '+t.name+'.','#4f8a5b',true);return c}
+const wokeCard=(c,old)=>{const t=townOf(c),nm=t?t.name:'a village',home=old&&t&&old.id===t.id;showCard('Back among the living',(home||!old?'You let go, and woke in a new body in '+nm+'.':old.name+' lies in ruins, so you woke in '+nm+' instead.')+' What you carried still lies where you fell.',[['Begin again',null,1]])};
+/* the ghost lets go */
+function giveUpNow(){const G=spirit();if(!G||!me)return;const old=me.home||null,x=me.lastX??G.x;if(!wakeTown(old,x)){note('No village stands any more. You have to find a host.');return}
+  if(NET.client){NET.letGo(old,x);return}
+  const c=wakeBody(me.name||G.name,old,x);if(!c)return;Object.assign(me,{own:true,name:c.name,host:c.id,since:time,strain:0,slip:0,sus:0});wearSoul(c,true);saveWorld();wokeCard(c,old)}
+function askLetGo(){const G=spirit();if(!G||!me||!card.hidden||onScreen)return;const w=wakeTown(me.home,me.lastX??G.x);if(!w){note('No village stands any more. You have to find a host.');return}
+  showCard('Give up the ghost?',(w[1]||!me.home?'You will wake in a new body in '+w[0].name+(w[1]?', your home village.':', the nearest village.'):me.home.name+' lies in ruins. You will wake in a new body in '+w[0].name+', the nearest village that still stands.')+' What you carried stays where you fell.',[['Give up the ghost',giveUpNow],['Stay a ghost',null,1]],'letgo')}
+{const h0=hudTick,g0=ghostHud,e0=enterHost;
+  /* remember the home village while living as your own person, and in a host only when there is none yet */
+  hudTick=function(){h0();const c=hero;if(!me||!survival()||!c||c.ghost||c.dead||!(me.own||!me.home))return;const t=townOf(c);if(t&&(!me.home||me.home.id!==t.id||me.home.name!==t.name))me.home={id:t.id,name:t.name,x:t.x}};
+  ghostHud=function(){g0();const a=hud.querySelector('.me');if(!a)return;const b=el('button','Give up the ghost',a);b.onclick=askLetGo;b.style.margin='0 6px 6px 0';b.title='Wake in a new body in your home village';a.insertBefore(b,a.lastElementChild===b?a.querySelector('button'):b);if(hb.tip)hb.tip.textContent=hb.tip.textContent.replace(' · Graves',' · G give up the ghost and wake at home · Graves')};
+  enterHost=function(c){if(card.className==='letgo')card.hidden=true;return e0(c)}}
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='g'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&spirit()&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName||'')){e.preventDefault();askLetGo()}});
+</script>
+<script>
+'use strict';
+/* ================= holes, ways out, timbers and sound houses ================= */
+/* ---- a hole holds you up until it is two squares wide ---- */
+const HOLE={need:4,small:3,deep:70};   /* pixels squares a hole has to be wide for a grown body, for a small one, and how far down it is checked */
+/* the floor under somebody at x with feet at fl, when the first solid thing is at f. pass: planks do not count as an edge */
+function holdAt(c,x,fl,f,pass){if(!mats||f<=fl+1)return f;const need=(c.sz||1)<.8?HOLE.small:HOLE.need,a=Math.floor(x/CS),shut=(X,b)=>{if(X<0||X>=CW)return true;const t=T[b*CW+X];return SOLID(t)||!pass&&t===M.platform};
+  for(let b=Math.max(0,Math.ceil(fl/CS-.01)),n=0;b*CS<f&&n<HOLE.deep&&b<CH;b++,n++){if(PH[T[b*CW+a]]===2)return f;let w=1;for(let k=1;k<need&&!shut(a-k,b);k++)w++;if(w<need)for(let k=1;w<need&&!shut(a+k,b);k++)w++;if(w<need)return b*CS}return f}
+
+/* ---- getting out of a pit without digging: up a ladder, up a wall, or by shouting for help ---- */
+const WAYOUT={far:640,top:2600,call:9,give:40,near:1100};
+/* the best place to climb from here: {x, y, u} = where to climb, how high, and to which side to step off (0: stand on top of the ladder) */
+function wayUp(c){let best=null;const free=(x,y)=>!SOLID(at_(x,y)),body_=(x,y)=>free(x,y-6)&&free(x,y-45)&&free(x,y-95);
+  const see=(x,f,d)=>{const lad=rungAt(x,f-5)||rungAt(x,f-25);for(const u of[-1,1]){let gap=0;for(let y=f-10;y>f-WAYOUT.top;y-=CS){if(!free(x,y-95)||!free(x-8,y-95)||!free(x+8,y-95))break;const L=lad&&(rungAt(x,y-5)||rungAt(x,y+5)),wall=!free(x+u*22,y-5);
+        if(f-y>=50&&!wall&&!free(x+u*22,y+5)&&body_(x+u*22,y)&&body_(x+u*32,y)){const s=y+d*.4;if(!best||s<best.s)best={x,y,u,s,f};break}
+        if(lad&&!L&&f-y>=50){const s=y+10+d*.4;if(!best||s<best.s)best={x,y:Math.floor((y+10)/20)*20,u:0,s,f};break}
+        if(wall||L)gap=0;else if(++gap>4)break}}};
+  for(const v of[-1,1]){let f=c.fl;for(let d=0;d<WAYOUT.far;d+=CS){const x=c.x+v*d,g_=floorAt(x,f-38);if(Math.abs(g_-f)>60||SOLID(at_(x,g_-45))||SOLID(at_(x,g_-90)))break;f=g_;if(d||v>0)see(Math.floor(x/CS)*CS+5,f,d)}}
+  return best}
+function climbOut(c,a,dt){if(c.fl<surfaceY(c.x)+14){c.lostT=0;return done(c,.2)}c.pose='stand';
+  const w=a.way;if(w){if(w.on){if(c.climb)return;a.way=null;if(Math.abs(c.fl-w.y)<14){c.fl=w.y;if(w.u)c.jump={x0:c.x,y0:c.fl,x1:c.x+w.u*28,y1:w.y,t:0,T:.35,h:14};c.lostT=0;c.face=w.u||c.face}return}
+    if(Math.abs(c.x-w.x)>4&&(w.t=(w.t||0)+dt)<8){if(go(c,w.x,3,1.3)||Math.abs(c.x-w.x)<=4);else return}if(Math.abs(c.x-w.x)>12){a.way=null;a.look=time+1;return}w.on=1;c.walk=0;c.face=w.u||c.face;c.climb={x:w.x,y:w.y};return}
+  if(!(a.look>time)){a.look=time+1.5;a.way=wayUp(c);if(a.way)return}
+  /* no way up: call for help. A ladder or a rope from a player does it. With nobody near, they find a way in the end */
+  c.walk=0;c.lostT=(c.lostT||0)+dt;if(c.sayT<=0&&!(a.call>time)){a.call=time+WAYOUT.call;say(c,c.species==='android'?'Exit not found. A ladder is required.':pick(['Is anyone up there? I need a ladder!','Hello? I cannot get out!','Help! It is too steep!']),3)}
+  if(c.lostT>WAYOUT.give&&!chars.some(o=>isPl(o)&&Math.hypot(o.x-c.x,o.fl-c.fl)<WAYOUT.near)&&!(hero&&hero.ghost&&Math.abs(hero.x-c.x)<WAYOUT.near)){const t=townOf(c),x=t?cl(t.x+rnd(-90,90),LX0,LX1):c.x;shiftBody(c,x-c.x,surfaceY(x)-c.fl);c.lostT=0;c.shaft=null;remember(c,'Found a long way out of the caves');done(c,.5)}}
+
+/* ---- mine timbers: posts and beams, a square at a time like ladders. They stand behind you and hold the roof of a mine ---- */
+const TIMBER_=3;
+function timberArt(x,y,l,r,u,d,ink){const g=ink||worldInk(),post=u||d||!(l||r),beam=l||r;
+  if(post){g.fillStyle='#4f331d';g.fillRect(x+5,y,10,20);g.fillStyle='#8a5c33';g.fillRect(x+6,y,7,20);g.fillStyle='#b98a55';g.fillRect(x+6,y,2,20);g.fillStyle='#6b4528';g.fillRect(x+10,y+4,1,7);g.fillRect(x+11,y+13,1,5)}
+  if(beam){const a=l?0:3,b=r?20:17;g.fillStyle='#4f331d';g.fillRect(x+a,y+2,b-a,12);g.fillStyle='#8a5c33';g.fillRect(x+a,y+3,b-a,9);g.fillStyle='#b98a55';g.fillRect(x+a,y+3,b-a,2);g.fillStyle='#6b4528';g.fillRect(x+a+3,y+8,6,1);if(post){g.fillStyle='#4c5459';g.fillRect(x+7,y+6,2,2);g.fillRect(x+11,y+6,2,2)}}}
+/* the braces the miners put up, from the floor y to the roof */
+function braceArt(x,y){for(let k=0;k<7;k++)timberArt(x-10,y-140+k*20,0,0,1,1);for(let k=-1;k<=1;k++)timberArt(x-10+k*20,y-156,k>-1,k<1,0,k===0)}
+/* a ladder in a mine shaft looks like every other ladder */
+function shaftLadder(x,y0,y1){if(cam.z<.12)return;const a=Math.max(0,Math.floor((vis[2]*CS-y0)/20)-1),b=Math.min((y1-y0)/20,(vis[3]*CS-y0)/20+1);for(let k=a;k<b;k++)rungArt(x-10,y0+k*20,LADDER_,false,false)}
+/* a player's timbers count as braces for the miners' tunnels */
+{const s0=supports;supports=function(m,s){const L=s0(m,s);if(!rungKeys.size)return L;const l=m.lv.find(l=>l.g.includes(s)),e=L[L.length-1];if(!l)return L;let n=0;for(let d=30;d<e;d+=20){const x=m.x+s.dir*d;for(let y=l.y-150;y<l.y-90;y+=20)if(RUNGS[rungIx(Math.floor(x/CS),Math.floor(y/CS))]===TIMBER_){L.push(d);n++;break}}return n?L.sort((a,b)=>a-b):L}}
+
+/* ---- houses: enough room before anyone starts, repairs for what got clogged, and what cannot be finished falls apart ---- */
+const HOUSE={stuck:300,idle:560,wide:150,high:100,clog:6,tries:3};
+const NATURAL=new Set(DEF.map((d,i)=>i&&d&&SOLID(i)&&/soil|dirt|grass|sand|gravel|clay|mud|snow|^stone$|rubble|ash|silt|loam/i.test(d.name)&&!/brick|glass/i.test(d.name)?i:0).filter(Boolean)),TREEISH=new Set(DEF.map((d,i)=>i&&d&&/log|leaves|leaf|bark|trunk|needle|cactus|palm|branch/i.test(d.name)?i:0).filter(Boolean));
+function plotFits(a,w,lo,hi){const f=2*Math.round((lo+hi)/4/CS),b=a+w;/* nothing solid where the rooms and the roof will be */
+  for(let x=a-2;x<=b+2;x++){const s=Math.floor(surfaceY(x*CS)/CS);for(let y=f-26;y<Math.min(f-3,s);y++){const t=T[y*CW+x];if(SOLID(t)&&!TREEISH.has(t))return false}}
+  /* no steep bank right against the walls, and no pit */
+  for(const x of[a-5,a-3,b+3,b+5]){const s=surfaceY(x*CS)/CS;if(s<f-5||s>f+9)return false}
+  /* not over the village's heap of supplies */
+  return !towns.some(t=>{const p=t.pole??t.x;return a*CS<p+200&&b*CS>p-20})}
+const heapLeft=t=>{const p=t.pole??t.x;return homes.some(h=>!h.ruin&&h.x1>p+14&&h.x0<p+130)};
+const heapSpot=t=>(t.pole??t.x)+(heapLeft(t)?-34:18);
+function unhouse(h,quiet){const up=above(h);if(up)unhouse(up,quiet);if(!quiet){for(const o of objs.filter(o=>o.furn&&o.type!=='grave'&&inRoom(o,h)))objs=objs.filter(q=>q!==o);splash(h.x,h.y-40,'#8c8172',14);const o=byId(h.owner);if(o&&!o.dead&&!isPl(o)){say(o,'It was never going to stand. I will build somewhere better.',3);remember(o,'My house could not be finished and fell apart');if(o.born<time+20)o.born=time+20}}homes=homes.filter(q=>q!==h)}
+function soundHouses(){let n=0;for(const h of [...homes]){if(h.ruin||!homes.includes(h))continue;const o=h.owner?byId(h.owner):null;if(o&&isPl(o))continue;
+    if(h.fades){/* fall apart from the roof down */const P=h.plan_||h.plan,l=P.filter(q=>q[1]>0&&T[q[0]]===q[1]&&Math.floor(q[0]/CW)*CS<h.y).sort((p,q)=>p[0]-q[0]);if(!l.length||above(h)&&(above(h).fades=1)){if(!above(h)){for(const q of P)if(q[1]>0&&T[q[0]]===q[1])put(q[0],M.soil);unhouse(h)}continue}for(const q of l.slice(0,Math.max(20,Math.ceil((h.fn=h.fn||l.length)/24)))){put(q[0],0);if(q[2]>0&&R()<.12)splash(q[0]%CW*CS,Math.floor(q[0]/CW)*CS,'#8c8172',2)}continue}
+    if((gridT/60+n++|0)%8)continue;const sig=h.i+(h.done?1e7:0);if(h.sig!==sig){h.sig=sig;h.movT=time}if(h.movT==null)h.movT=time;const field=h.st==='field'||h.st==='spire'||!!h.base||h.pub==='farm'||h.pub==='monument';
+    if(!h.done){if(time-h.movT>(h.i?HOUSE.stuck:HOUSE.idle)&&!h.lived){if(!h.i&&!h.plan.some(q=>q[2]>=1&&T[q[0]]===q[1]))unhouse(h,1);else h.fades=1}continue}
+    if(field||h.pub==='gate'||h.plan_||!(h.x1-h.x0>60))continue;
+    const bad=h.plan.filter(q=>(q[1]===0||q[2]<0)&&q[1]!==-1&&q[1]!==M.window&&Math.floor(q[0]/CW)*CS<h.y&&q[3]*CS>h.x0+15&&q[3]*CS<h.x1-10&&NATURAL.has(T[q[0]]));
+    if(bad.length>=HOUSE.clog){h.tries=(h.tries||0)+1;if(h.tries<=HOUSE.tries){const m=h.plan.filter(q=>q[1]>0&&q[2]>=1&&T[q[0]]!==q[1]);h.plan_=h.plan;h.plan=bad.concat(m).sort((p,q)=>q[2]-p[2]);h.i=0;h.done=false;h.sig=null;if(o&&!o.dead&&alive(o))remember(o,'My house was full of dirt');continue}}else if(!bad.length)h.tries=0;
+    /* too small to live in */let k=0,m=0;for(let x=h.x0+25;x<h.x1-15;x+=20){m++;let y=5;while(y<HOUSE.high&&!SOLID(at_(x,h.y-y)))y+=10;if(y>=HOUSE.high)k++}
+    if(h.x1-h.x0<HOUSE.wide||k*20<HOUSE.wide-60){if((h.cramp=(h.cramp||0)+1)>4)h.fades=1}else h.cramp=0}}
+{const f0=foesTick;let n=0;foesTick=function(){f0();if(!NET.client&&mats&&++n%60===0)soundHouses()}}
+</script>
+<script>
+'use strict';
+/* ================= walls are walls =================
+   Whatever moves the player (own steps, a push, wind, getting up again, a ladder), the body never ends up inside a wall:
+   the last good place is remembered, and a step into rock is taken back. Somebody who is in rock all the same is let out
+   gently to the nearest free place instead of being thrown about. */
+const FIRM={side:6,       /* half the width of the body that has to be free */
+  low:41,high:52,         /* the part of the body, over the feet, that can never be in rock. Lower is a step, higher makes you crouch */
+  head:86,                /* standing, the sides of the body are kept clear up to here */
+  ease:1.6,out:3,         /* pixels a tick: away from an edge, and out of rock */
+  far:7};                 /* how many pixels squares away a way out is looked for */
+const inRock=(x,fl,k,a=FIRM.low,b=FIRM.high)=>{for(let h=a;h<b;h+=CS)if(SOLID(at_(x,fl-h*k)))return true;return SOLID(at_(x,fl-b*k))};
+let GOOD=null;
+function keepOut(c){const k=Math.min(1,c.sz||1);if(!mats||c.dead||c.ghost||c.limp>0||c.boat||c.mount||c.buried||c.held_){GOOD=null;return}
+  const G=GOOD&&GOOD.c===c&&Math.hypot(c.x-GOOD.x,c.fl-GOOD.fl)<60?GOOD:null;
+  if(inRock(c.x,c.fl,k)){if(G){if(!inRock(G.x,c.fl,k)){c.x=G.x;c.walk=0}else if(!inRock(c.x,G.fl,k)){c.fl=G.fl;c.hvy=0}else if(!inRock(G.x,G.fl,k)){c.x=G.x;c.fl=G.fl;c.hvy=0;c.walk=0}else letOut(c,k)}else letOut(c,k)}
+  if(!inRock(c.x,c.fl,k)){const top=c.duck?FIRM.high:FIRM.head,s=FIRM.side*k,l=inRock(c.x-s,c.fl,k,FIRM.low,top),r=inRock(c.x+s,c.fl,k,FIRM.low,top);if(l!==r){const n=c.x+(l?1:-1)*FIRM.ease;if(!inRock(n+(l?s:-s),c.fl,k,FIRM.low,top))c.x=n}}
+  if(!GOOD||GOOD.c!==c)GOOD={c};if(!inRock(c.x,c.fl,k)){GOOD.x=c.x;GOOD.fl=c.fl}else GOOD=null}
+/* the nearest free place, sideways first, then up */
+function letOut(c,k){let b=null,bd=1e9;for(let v=0;v<=FIRM.far;v++)for(let u=-FIRM.far;u<=FIRM.far;u++){const d=Math.abs(u)+v*1.2;if(d<bd&&!inRock(c.x+u*CS,c.fl-v*CS,k)&&!inRock(c.x+u*CS+Math.sign(u)*FIRM.side,c.fl-v*CS,k)){bd=d;b=[u*CS,-v*CS]}}
+  c.hvy=0;if(!b)return;const l=Math.hypot(b[0],b[1])||1,m=Math.min(l,FIRM.out);c.x+=b[0]/l*m;c.fl+=b[1]/l*m}
+{const h0=heroStep;heroStep=function(c){const r=h0(c);if(c===hero)keepOut(c);return r}}
+</script>
+<script>
+'use strict';
 /* ================= sound =================
    Every sound is worked out in code, so the game stays one file.
    1 synth: small functions that draw a sound into a list of numbers
@@ -8047,7 +8292,7 @@ const LAN={port:8321,every:3,      /* send every 3rd step, 20 times a second */
   ease:.34,snap:260,               /* how others glide to where they are, and when they jump instead */
   lag:40};                         /* wait for a slow computer after this many unanswered messages */
 {
-const N=NET;N.V=27;N.me=null;N.port=LAN.port;N.stats={out:0,in:0,ms:0,n:0,patch:{}};
+const N=NET;N.V=29;N.me=null;N.port=LAN.port;N.stats={out:0,in:0,ms:0,n:0,patch:{}};
 const te=new TextEncoder(),td=new TextDecoder();
 let ws=null,peers=new Map(),reg_=new Map(),ids=new WeakMap(),nextId=1,SEQ=1,tickNo=0,stepNo=0,SH=null,slabY=0,joinNo=0,fxSeen=new WeakSet(),turn=0,who=[],myNid=0,myM=null,mail=[],hostNews='',addresses=[],uidStep=1e6;
 /* every kind of thing that is shared: how to get the list and put it back */
@@ -8177,6 +8422,7 @@ RUN.set('claim',(p,o)=>{o=o||{};let c=null;const ok=q=>q&&chars.includes(q)&&!q.
   if(o.old){const q=chars.find(q=>q.player===p.name);if(ok(q))c=q;else{p.calls.push(['pick']);return}}
   else if(o.id){const m=reg_.get(o.id);if(m&&m.kind==='c'&&ok(m.e))c=m.e;else{p.calls.push(['refused','Someone else is there already.']);return}}
   else if(o.baby){/* a ghost that faded: a new life far away */const far=q=>Math.abs(q.x-p.x)>4000,k=chars.filter(q=>ok(q)&&young(q)&&far(q)).sort((a,b)=>a.age-b.age)[0];if(k&&k.age<4)c=k;else{const a=chars.find(q=>ok(q)&&q.mate&&grown(q)&&far(q)&&byId(q.mate)&&!byId(q.mate).dead);c=a?birth(a,byId(a.mate)):k||null}}
+  else if(o.home){const h=o.home,q=wakeBody(p.name,{id:+h.id||0,x:Number.isFinite(h.x)?h.x:p.x},p.x);if(!q){p.calls.push(['refused','No village stands any more. You have to find a host.']);return}c=q;census()}
   if(!c){const sp=PEOPLES.includes(o.species)?o.species:'human',h=N.me||hero;let x=h&&!h.ghost&&Math.abs(h.fl-surfaceY(h.x))<260?h.x+rnd(-70,70):villages[0]?villages[0].x+rnd(-150,150):cam.x;x=cl(x,LX0+60,LX1-60);c=addBeing(sp,x,surfaceY(x)-150);c.arr=0;if(young(c)||aged(c))c.age=18+R()*8;c.sz=c.sz&&c.sz<.8?1:c.sz;c.name=p.name;const t=towns.slice().sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];if(t&&Math.abs(t.x-x)<1800)c.town=t.id;census();log(p.name+' has arrived.','#4f8a5b',true)}
   give(p,c)});
 RUN.set('free',p=>freePuppet(p));
@@ -8203,6 +8449,7 @@ RUN.set('well',(p,o,w)=>{if(p.c&&isThing(o)&&(o.type==='oil pump'||o.type==='gas
 RUN.set('feed',(p,o)=>{if(p.c&&isThing(o)&&GRAZE.includes(o.type)&&Math.hypot(o.x-p.c.x,o.y-p.c.fl)<260)feedIt(p.c,o)});
 RUN.set('pet',(p,o,w,x)=>{if(p.c&&typeof w==='string'&&(w==='whistle'||isThing(o)))petAsk(p.c,o,w,x)});N.pet=(o,w,x)=>call('pet',o,w,x??null);
 RUN.set('boat',(p,o,w)=>{if(p.c&&isThing(o)&&(w==='pack'||w==='fuel'))boatAsk(p.c,o,w)});N.boat=(o,w)=>call('boat',o,w);
+RUN.set('rule',(p,w,a,b)=>{if(p.c&&typeof w==='string')ruleAsk(p.c,w,a,b)});N.rule=(w,a,b)=>call('rule',w,a,b);
 RUN.set('mem',(p,c,s)=>{if(c&&c.memory)remember(c,s)});
 RUN.set('let',(p,c)=>{if(c&&c.p&&!c.net)release(c)});
 RUN.set('log',(p,s,col,loud)=>log(s,col,loud));
@@ -8253,9 +8500,9 @@ function fromHost(j){if(j.no){farewell(j.no);return}if(j.ids){N.pre_=j;return}N.
 {let got=[],last=0;N.puffs=(i,col,n)=>{if(N.host&&peers.size&&got.length<60)got.push([i,col,n]);if(performance.now()-last>120&&got.length){last=performance.now();const L=got;got=[];for(const p of peers.values()){const c=p.c;if(!c)continue;const m=L.filter(([i])=>Math.abs(i%CW*CS-c.x)<1700&&Math.abs(Math.floor(i/CW)*CS-c.fl)<1100);if(m.length)tell_(p,'puffs',m.flat())}}}}
 const TOLD={puffs(L){if(Array.isArray(L))for(let k=0;k+2<L.length;k+=3)puffAt(L[k],String(L[k+1]),Math.min(8,+L[k+2]||1))},given(o,f){if(hero&&hero.inv&&THINGS[o])handTo(hero,o,f)},repay(q){if(hero&&q)giveBack_(hero,q)},haul(got){if(hero&&got)haulIn(hero,got)},wood(n){if(hero)gotWood(hero,n)},tree(id,L){if(L&&L[id]){lineage=L;drawTree(id)}},
   yours(id,f){const m=reg_.get(id);if(!m)return;const c=m.e;for(const k of Object.keys(f)){if(k==='p'){m.tp=f.p;continue}setField(c,k,f[k])}m.tx=f.x;m.tf=f.fl;snapTo(m);m.k=Object.create(null);myM=m;myNid=id;if(c.hold){const h=metaOf(c.hold);if(h)h.own=1}delete c.net;if(!c.memory)c.memory=[];
-    if(survival()){if(!seenT)seenT=new Uint8Array(N_);const G=hero&&hero.ghost;if(me&&N.host_){Object.assign(me,{own:!!N.baby,host:c.id,since:time,strain:0,slip:0});if(N.baby)me.name=c.name}else me={name:c.name,own:true,host:c.id,since:time,strain:0,slip:0,bodies:[],deaths:0};if(G)hero=null}
-    wearSoul(c,true);if(N.baby)showCard('A new life','Your ghost faded away, and somewhere far off a child opened their eyes. You are '+c.name+' now.',[['Begin again',null,1]]);else if(N.host_)note('You are '+c.name+' now. The body remembers its own friends.');N.host_=N.baby=false;asking=-1e9;joinBox.hidden=true;for(const k in keys)keys[k]=false},
-  pick(){asking=-1e9;picker()},refused(s){asking=-1e9;N.host_=N.baby=false;note(s||'That did not work.');if(!hero)picker()},
+    if(survival()){if(!seenT)seenT=new Uint8Array(N_);const G=hero&&hero.ghost;if(me&&N.host_){Object.assign(me,{own:!!N.baby||!!N.home_,host:c.id,since:time,strain:0,slip:0});if(N.baby||N.home_)me.name=c.name}else me={name:c.name,own:true,host:c.id,since:time,strain:0,slip:0,bodies:[],deaths:0};if(G)hero=null}
+    wearSoul(c,true);if(N.home_)wokeCard(c,me&&me.home);else if(N.baby)showCard('A new life','Your ghost faded away, and somewhere far off a child opened their eyes. You are '+c.name+' now.',[['Begin again',null,1]]);else if(N.host_)note('You are '+c.name+' now. The body remembers its own friends.');N.host_=N.baby=N.home_=false;asking=-1e9;joinBox.hidden=true;for(const k in keys)keys[k]=false},
+  pick(){asking=-1e9;picker()},refused(s){asking=-1e9;N.host_=N.baby=N.home_=false;note(s||'That did not work.');if(!hero)picker()},
   wound(c,by,s,...a){if(c&&c===hero&&!c.dead&&!pals(by,c))blow([...s,c],()=>wound0(c,by,...a))},knock(c,...a){if(c&&c===hero&&!c.dead)knock0(c,...a)},mem(c,s){if(c&&c===hero)remember0(c,s)},say(c,s,t){if(c===hero)say(c,s,t)},note(s){note(s)},die(by){if(hero&&!hero.dead&&!hero.ghost)die(hero,by)},
   flora(i,s){plantGone0(i,s)},
   rung(X,Y,v){rung0(X,Y,v)},prop(i,on){if(on)PROPPED.add(i);else PROPPED.delete(i)},
@@ -8362,8 +8609,9 @@ N.isHost=c=>{const w=who.find(q=>q[0]===0);return!!w&&!!c&&w[2]>0&&ids.get(c)===
   leaveSoul=function(){if(!N.client)return leave0();if(!hero||hero.dead&&!hero.ghost||!hero.ghost&&!chars.includes(hero)){quietLeave();setBars(false);picker();return}menu_()};
   pauseMenu=function(){if(N.client)return menu_();return menu0()};
   takeOver=function(c){if(c&&c.net>0){note('Another player lives there.');return}if(N.client&&!(myM&&myM.e===c))return;return take0(c)};
-  enterHost=function(c){if(!N.client){if(c.net>0)return;return enter0(c)}const G=spirit();if(asking>performance.now()-4000)return;N.host_=true;const m=metaOf(c);if(m){if(G)G.hold_=.5;claim({id:m.id})}};
-  fadeOut=function(G){if(!N.client)return fade0(G);if(asking>performance.now()-4000)return;N.baby=true;N.host_=true;G.left=1;claim({baby:1})};
+  enterHost=function(c){if(!N.client){if(c.net>0)return;return enter0(c)}const G=spirit();if(asking>performance.now()-4000)return;N.home_=false;N.host_=true;const m=metaOf(c);if(m){if(G)G.hold_=.5;claim({id:m.id})}};
+  N.letGo=function(h,x){if(asking>performance.now()-4000)return;N.home_=N.host_=true;claim({home:{id:h?h.id:0,x:h?h.x:x}})};
+  fadeOut=function(G){if(!N.client)return fade0(G);if(asking>performance.now()-4000)return;N.home_=false;N.baby=true;N.host_=true;G.left=1;claim({baby:1})};
 }
 function menu_(){const l=[['Keep playing',null,1]];if(hero&&!hero.ghost&&!survival())l.push(['Be someone else',()=>{const c=hero;if(!c||!myM)return;playerTick();call('free');const m=myM;myM=null;if(c.hold){const h=metaOf(c.hold);if(h)h.own=0}m.tx=c.x;m.tf=c.fl;m.tp=null;m.lx=c.x;m.ly=c.fl;quietLeave();setBars(false);picker()}]);if(typeof SND==='object')l.push(['Sound',()=>SND.open(menu_)]);l.push(['Leave this world',()=>{ws&&ws.close();farewell('You left the world.')}]);showCard('Playing together',who.map(w=>w[1]).join(', '),l,'pause')}
 

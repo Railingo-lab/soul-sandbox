@@ -7,22 +7,22 @@ if(FOES.spider){FOES.spider.why='Walks on walls and ceilings, drops on you from 
 const RAYS=[];for(let i=0;i<16;i++)RAYS.push([Math.cos(i*Math.PI/8),Math.sin(i*Math.PI/8)]);
 /* which way is away from the rock here? The side it already holds on to counts, so that a narrow tunnel does not confuse it. */
 function gripAt(x,y,g){let a=0,b=0;for(const [u,v] of RAYS){if(g&&u*g[0]+v*g[1]>.35)continue;for(const r of[10,18,27])if(SOLID(at_(x+u*r,y+v*r))){const w=30-r;a-=u*w;b-=v*w;break}}const l=Math.hypot(a,b);return l<1?null:[a/l,b/l]}
-function letGo(f,thread){f.vy=thread?1:.1;f.vx=0;f.grip=null;f.off=.5;if(thread){f.sx=f.x;f.sy=f.y-26}}
+function offWall(f,thread){f.vy=thread?1:.1;f.vx=0;f.grip=null;f.off=.5;if(thread){f.sx=f.x;f.sy=f.y-26}}
 function crawl(f,c,dx,dy,d){const K=f.K,dt=1/60;f.off=(f.off||0)-dt;f.go=(f.go||0)-dt;f.spit=(f.spit==null?rnd(1,SPIN.spit):f.spit)-dt;f.mv=0;
   const lie=a=>{let q=a-(f.tilt||0);q=Math.atan2(Math.sin(q),Math.cos(q));f.tilt=(f.tilt||0)+cl(q,-.16,.16);if(Math.abs(f.tilt)<.01)f.tilt=0};
   if(f.off>0||f.vy){lie(0);fall_(f);if(f.vy===0){f.sx=null;f.off=0}return}
-  let x=f.x,y=f.y-14;const n=gripAt(x,y,f.grip)||gripAt(x,y);if(!n){letGo(f);return}f.grip=n;f.sx=null;
-  if(f.hitT>.09&&n[1]>-.6){letGo(f);return}                                                   /* a good hit knocks it off the wall */
+  let x=f.x,y=f.y-14;const n=gripAt(x,y,f.grip)||gripAt(x,y);if(!n){offWall(f);return}f.grip=n;f.sx=null;
+  if(f.hitT>.09&&n[1]>-.6){offWall(f);return}                                                   /* a good hit knocks it off the wall */
   if(!f.s)f.s=R()<.5?-1:1;let s=f.s,v=0;const tx=()=>-n[1]*s,ty=()=>n[0]*s;
   if(c){f.spun=0;const flat=n[1]<-.75&&Math.abs(dy)<70;
-    if(n[1]>.5&&Math.abs(dx)<36&&dy>45&&dy<520&&clear_(x,y+16,c.x,c.p.neck.y)){letGo(f,1);return}
+    if(n[1]>.5&&Math.abs(dx)<36&&dy>45&&dy<520&&clear_(x,y+16,c.x,c.p.neck.y)){offWall(f,1);return}
     if(flat&&Math.abs(dx)>14){s=Math.sign(dx)}else if(f.go<=0){f.go=rnd(1.4,2.8);if((tx()*dx+ty()*dy)/(d||1)<-.15)s=-s}
     v=d<K.reach*.75?0:K.v*SPIN.rush;
     if(f.spit<=0&&d>130&&d<330&&!(c.web>0)&&clear_(x+n[0]*8,y+n[1]*8,c.x,c.p.neck.y+15)){f.spit=SPIN.spit*rnd(.8,1.4);f.atk=.35;const t=d/SHOT.silk.v;darts.push({k:'silk',by:f,x:x+n[0]*8,y:y+n[1]*8,vx:dx/t,vy:dy/t-SHOT.silk.g*t*.5,g:SHOT.silk.g,d:SHOT.silk.d,t:2})}}
   else{if(f.go<=0){f.go=rnd(1.5,5);f.rest=R()<.4;if(R()<.3)s=-s}v=f.rest?0:K.v*.4;if(v&&deepOf(x,y)<230&&ty()<0)s=-s;v=spinning(f,x,y,n)?0:v}
   f.s=s;let h=0;while(h<30&&!SOLID(at_(x-n[0]*h,y-n[1]*h)))h+=2;const k=cl((13-h)*.25,-2.2,2.2);
   if(v&&HOT_(at_(x+tx()*22,y+ty()*22)))v=0,f.s=-s,f.go=2;
-  let X=x+tx()*v+n[0]*k,Y=y+ty()*v+n[1]*k;if(SOLID(at_(X,Y))){X=x+n[0]*Math.max(k,.8);Y=y+n[1]*Math.max(k,.8);f.jam=(f.jam||0)+1;if(f.jam>30){f.jam=0;f.s=-s;if(SOLID(at_(X,Y))||R()<.3){letGo(f);return}}if(SOLID(at_(X,Y))){X=x;Y=y}}else if(v)f.jam=0;
+  let X=x+tx()*v+n[0]*k,Y=y+ty()*v+n[1]*k;if(SOLID(at_(X,Y))){X=x+n[0]*Math.max(k,.8);Y=y+n[1]*Math.max(k,.8);f.jam=(f.jam||0)+1;if(f.jam>30){f.jam=0;f.s=-s;if(SOLID(at_(X,Y))||R()<.3){offWall(f);return}}if(SOLID(at_(X,Y))){X=x;Y=y}}else if(v)f.jam=0;
   f.x=X;f.y=Y+14;f.vx=0;lie(Math.atan2(n[0],-n[1]));f.mv=v;f.ph+=v*.05;
   const S_=Math.sin(f.tilt||0),C_=Math.cos(f.tilt||0);f.face=v?f.s:c?Math.sign(dx*C_+dy*S_)||f.face:f.face}
 /* ---------- webs ---------- */

@@ -13,7 +13,7 @@ A 2D pixel sandbox where every villager has a soul, and you can be one of them. 
 The game saves your worlds in the browser about once a minute. You can also download a world as a file and load it later.
 
 - **Creative** gives you the whole map, every power, and any body you want to take over.
-- **Survival** gives you one body, and you see only what it sees. If you die, you become a ghost for about two minutes and can look for a new host.
+- **Survival** gives you one body, and you see only what it sees. If you die, you become a ghost for about two minutes and can look for a new host, or give up the ghost and wake in a new body in your home village.
 
 ### Play together
 
@@ -35,6 +35,9 @@ These are the keys while you are in a body.
 | 1 to 0 | Choose a quick slot |
 | E | Pick up, use, talk, open a village market, feed or ride an animal, board or leave a boat |
 | H | Whistle for your animals |
+| J | Tell your followers to follow or hold. With Shift, attack at the mouse |
+| K | Kingdom window |
+| G | As a ghost, give up and wake in a new body |
 | Q | Throw |
 | X | Tip out a container |
 | Tab | Open the bag. Click an item to wear or wield it, or drag it to its place |
@@ -59,6 +62,7 @@ There are touch controls for phones too.
 - **Peoples:** humans, dwarfs, elves, orcs, androids, aliens and zombies.
 - **Souls:** traits, needs, friendships, families and four languages. You can see why someone feels as they do, and their core memories, scars, fears and family tree.
 - **Villages:** rulers, borders, alliances, wars, discoveries and public buildings. Grown villagers take a trade, such as farmer, smith, healer or merchant, and get better at it. You can buy, sell and order goods at the village market.
+- **Kingdoms and war:** found a village or win one over and lead it. Choose what it builds, take followers along, make allies, declare war and order attacks.
 - **Creatures:** more than 20 kinds of monster and 10 kinds of animal. Spiders climb walls and ceilings and spin webs.
 - **Taming and riding:** win an animal over with food it likes, then name it, saddle it or have it follow you. You can ride horses, cows and deer, and dogs and foxes fight beside you.
 - **Combat:** no single health bar. Ten body parts can be hurt or lost, wounds bleed, and lost limbs can be replaced.
@@ -67,10 +71,12 @@ There are touch controls for phones too.
 - **Farming and food:** fields, wild herbs and spices, leather, wool and cooking. You have three food slots, and each food gives a bonus for 6 to 24 minutes.
 - **Trees:** cut a notch, and the tree falls away from you and hurts whoever it lands on. Chop the trunk into logs, and the stump grows back.
 - **Research:** a tree of steps, from metalworking to guns, power and boats. Studying a step at a research table unlocks what it teaches for everyone in the world.
-- **Mining, oil and gas:** torches, safety lamps and mining helmets for the dark. Oil pumps, a motor drill, a gas heater and fire bombs. An open flame can set gas alight.
+- **Mining, oil and gas:** torches, safety lamps and mining helmets for the dark. Oil pumps, a motor drill, a gas heater and fire bombs. An open flame can set gas alight. Timbers hold up a mine's roof.
 - **Electricity:** generators, power banks, poles and wires that run lamps, heaters, fans, pumps, shock coils and mining rigs.
 - **Signals and machines:** levers, buttons, pressure plates, timers, sensors and logic boxes that work pistons, trapdoors, gates, actuators and dart traps.
 - **Magic:** elements, healing and gifts, learned by study, from books or from friends. Five forbidden tomes lie deep underground, each with its own guardian.
+
+![Followers, orders and the kingdom window](pictures/kingdoms-and-war.png)
 
 ![Boats on the open sea, and the map with its islands](pictures/sea-and-boats.png)
 
@@ -94,7 +100,7 @@ There are touch controls for phones too.
 
 ## Planned
 
-Kingdoms and war, with a village of your own to lead, people to hire, and orders to give in raids and battles.
+Villagers with visible jobs, such as guard, hunter and lumberjack, who carry the tools of their trade, defend themselves with them, and pick up weapons and armor they find.
 
 ## What's in this repository
 

@@ -31,3 +31,5 @@ hook("const coils=o=>{const L=[];","const coils=o=>{const L=[];if(o.K&&o.K.arm)r
 hook("for(const f of foes)if(Math.abs(f.x-c.x)<330&&","for(const f of foes)if(!(f.K.swim&&!(c.wet>8))&&Math.abs(f.x-c.x)<330&&")
 # a player who becomes king keeps the hat they wear (a diving helmet, say) and gets the crown in the bag
 hook("if(c.gear.head)addThing(c.gear.head,c.x,c.fl-60);c.gear.head='crown';","if(c.gear.head&&isPl(c))handTo(c,'crown');else{if(c.gear.head)addThing(c.gear.head,c.x,c.fl-60);c.gear.head='crown'}")
+# followers of a player, and players who lead them, can fight those they are at war with
+hook("(c.trek&&c.trek.k==='raid'||o.trek&&o.trek.k==='raid')&&atWar","(c.trek&&c.trek.k==='raid'||o.trek&&o.trek.k==='raid'||band_(c)||band_(o))&&atWar")
