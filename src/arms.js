@@ -108,7 +108,7 @@ function sayType(o,x,y,m,armor){if(m>.75&&m<1.25||(o.typeT||0)>time)return;o.typ
   hurtFoe=function(f,by,d,ux,x,y,how){if(f.dead)return;const type=blowType(by,how);let m=weakTo(f,type);if(f.K.undead&&how==='hit'&&armedSilver(by))m=Math.max(1,m)*1.3;if(f.frozen>0&&type==='blunt')m*=1.5;HITM=m;if(isPl(by)&&d>.02)sayType(f,x,y,m);foe2(f,by,d*m,ux,x,y,how);HITM=1};
   /* the weapon's own habits */
   const habit=(c,o,W_)=>{let k=1;if(W_.wild)k*=W_.wild[0]+R()*(W_.wild[1]-W_.wild[0]);if(W_.near&&Math.abs(o.x-c.x)<W_.near-20){k*=.35;if(c===hero&&!(c.tooT>time)&&c.sayT<=0){c.tooT=time+8;say(c,'Too close for this!',1.6)}}return k===1?W_:{...W_,d:W_.d*k}};
-  struck=function(c,o,W_,ux,uy){const w=habit(c,o,W_);HITW=w;try{struck2(c,o,w,ux,uy)}finally{HITW=null}/* a heavy blunt blow stuns monsters for a moment */if(o.foe&&!o.dead&&w.dt==='blunt'&&w.kb>=5&&o.K.m<4)o.cd=Math.max(o.cd||0,.42)};
+  struck=function(c,o,W_,ux,uy){const w=habit(c,o,W_);HITW=w;try{struck2(c,o,w,ux,uy)}finally{HITW=null}/* a heavy blunt blow stuns monsters for a moment */if(o.foe&&!o.dead&&w.dt==='blunt'&&w.kb>=5&&o.K.m<4)reel(o,.42)};
   strikeBeast=function(c,o,W_,u){const w=habit(c,o,W_);HITW=w;try{beast2(c,o,w,u)}finally{HITW=null}};
   heroAct=function(c){const d0=new Set(darts),t=weaponOf(c);act2(c);for(const q of darts)if(!d0.has(q)&&q.by===c)q.w=t};
   slay=function(f,by){const n=!f.dead;slay2(f,by);if(!n)return;for(const [t,p] of SPOILS[f.kind]||[])if(R()<p&&objs.length<1000)addThing(t,f.x+rnd(-20,20),f.y-30)};

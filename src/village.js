@@ -19,7 +19,9 @@ for(const k in GUILD)GUILD[k].makes=GUILD[k].makes.filter(([o])=>THINGS[o]&&(o==
 const ROLL=['farmer','carpenter','smith','miner','cook','engineer','merchant','tailor','healer','farmer','miner','carpenter'];
 const worker=c=>alive(c)&&!c.dead&&grown(c)&&!aged(c)&&!c.net&&!c.inv&&c!==hero&&!c.guest,skillOf=c=>c.trade?LIFE_.skill.filter(n=>c.trade.xp>=n).length:0,SKILLED=['learning','skilled','a master'],tradeWord=c=>GUILD[c.trade.k].n+', '+SKILLED[skillOf(c)];
 const costOf=k=>{for(const g_ in GUILD)for(const m of GUILD[g_].makes)if(m[0]===k&&m[1])return m[1];const r=RECIPE[k]||COOK[k]&&COOK[k].need||{};return VILLAGECOST.get(r)||r};
-const worth=(k,f=0,deep=0)=>{const r=RECIPE[k]&&Object.keys(RECIPE[k]).length?RECIPE[k]:costOf(k);let v=0;for(const i in r)v+=r[i]*(VAL[i]??(deep<3&&(RECIPE[i]||COOK[i])?worth(i,0,deep+1):4));return Math.max(2,v/(YIELD[k]||1))*(1+[0,.6,1.5][f||0])};
+/* things nobody can simply make are priced by how rare and useful they are */
+const RAREWORTH={staff:75,spellbook:45,potion:14,crown:140,crystal:16,radio:16,apple:1.5,meat:3,'oil can':8,'gas can':8,motor:24,rocket:20,generator:58,'electric lamp':14,'electric heater':20,'air fan':24,'shock coil':70,'mining rig':126,'fire tome':80,'cold tome':80,'storm tome':80,'force tome':80,...Object.fromEntries(['leather','wool','herbs','spices','grass'].map(k=>[k,VAL[k]]))};
+const worth=(k,f=0,deep=0)=>{if(RAREWORTH[k])return RAREWORTH[k]*(1+[0,.6,1.5][f||0]);const r=RECIPE[k]&&Object.keys(RECIPE[k]).length?RECIPE[k]:costOf(k);let v=0;for(const i in r)v+=r[i]*(VAL[i]??(deep<3&&(RECIPE[i]||COOK[i])?worth(i,0,deep+1):4));return Math.max(1,v/(YIELD[k]||1))*(1+[0,.6,1.5][f||0])};
 const affords=(t,q)=>Object.keys(q).every(k=>STUFF[k]&&(t.res[k]||0)>=q[k]),spendRes=(t,q)=>{for(const k in q)t.res[k]-=q[k]},gains=(t,k,n)=>{t.res[k]=(t.res[k]||0)+n};
 const goodsN=t=>(t.goods||[]).reduce((n,q)=>n+q.n,0),addGood=(t,o,f,by)=>{const L=(t.goods||[]).map(q=>({...q})),q=L.find(q=>q.o===o&&q.f===f);if(q)q.n++;else L.push({o,f,n:1,by});t.goods=L},dropGood=(t,o,f)=>{const L=(t.goods||[]).map(q=>({...q})),q=L.find(q=>q.o===o&&q.f===f);if(!q||q.n<1)return false;q.n--;t.goods=L.filter(q=>q.n>0);return true};
 /* ---- who does what ---- */
@@ -30,7 +32,7 @@ const learnTrade=(c,n=1)=>{const a=skillOf(c);c.trade={...c.trade,xp:c.trade.xp+
 const shopX=(c,t)=>{const G_=GUILD[c.trade.k],h=G_.shop&&homes.find(h=>h.pub==='workshop'&&h.done&&h.town===t.id)||c.trade.k==='cook'&&homes.find(h=>h.pub==='inn'&&h.done&&h.town===t.id)||c.trade.k==='healer'&&homes.find(h=>/infirm/.test(h.pub||'')&&h.done&&h.town===t.id);return h?h.x-30:depot(t)+G_.at};
 const canMake=(t,k)=>{const r=realmOf(t),L=[];for(const [o,,tech] of GUILD[k].makes)if(!tech||!r||r.know.includes(tech))L.push(o);return L};
 /* what a craftsperson does next: an order first, then what the store lacks */
-function nextJob(c,t){const k=c.trade.k,L=canMake(t,k),q=(t.orders||[]).find(q=>!q.by&&L.includes(q.o));if(q)return{o:q.o,id:q.id};if(goodsN(t)>=LIFE_.most)return null;const n=o=>(t.goods||[]).filter(q=>q.o===o).reduce((n,q)=>n+q.n,0),W=L.filter(o=>n(o)<(o==='torch'?1:LIFE_.stock)&&affords(t,costOf(o))&&Object.entries(costOf(o)).every(([i,v])=>t.res[i]-v>=(i==='food'?12:0)));return W.length?{o:pick(W.sort((a,b)=>n(a)-n(b)).slice(0,4))}:null}
+function nextJob(c,t){const k=c.trade.k,L=canMake(t,k),q=(t.orders||[]).find(q=>!q.by&&(L.includes(q.o)||time-(q.at??time)>60));if(q)return{o:q.o,id:q.id};if(goodsN(t)>=LIFE_.most)return null;const n=o=>(t.goods||[]).filter(q=>q.o===o).reduce((n,q)=>n+q.n,0),W=L.filter(o=>n(o)<(o==='torch'?1:LIFE_.stock)&&affords(t,costOf(o))&&Object.entries(costOf(o)).every(([i,v])=>t.res[i]-v>=(i==='food'?12:0)));return W.length?{o:pick(W.sort((a,b)=>n(a)-n(b)).slice(0,4))}:null}
 const wearNeed=(c,t)=>{if(c.species==='android')return null;for(const q of t.goods||[]){const S=THINGS[q.o]&&THINGS[q.o].slot;if(S&&S!=='ring'&&!c.gear[S])return q}return null},cureNeed=(c,t)=>(c.sick>0||c.hp<.6)&&c.species!=='android'?(t.goods||[]).find(q=>['medicine','poultice','bandage'].includes(q.o)):null;
 {const c0=civicThink,v0=civic;
  civicThink=function(c,add,mine_,job){const t=townOf(c),add_=(s,k,...a)=>{if(k==='craft'&&t&&t.goods)return;if(k==='mine'&&c.trade&&c.trade.k==='miner')s*=1.7;if(k==='gather'&&c.trade&&c.trade.k==='carpenter')s*=1.7;if(k==='harvest'&&c.trade&&c.trade.k==='farmer')s*=1.6;add(s,k,...a)};c0(c,add_,mine_,job);if(!t||!worker(c)||raids.some(z=>z.town===t.id&&!z.over))return;const dark=night();
@@ -40,7 +42,7 @@ const wearNeed=(c,t)=>{if(c.species==='android')return null;for(const q of t.goo
   if(k==='merchant'){const to=marketFor(c,t);if(to&&time>(t.merch||0))add(2.2,'setout',null,{to:to.id});return}
   if(k==='engineer'){const q=gridNeed(t);if(q)add(2.6,'toil',null,{job:{grid:1}});return}
   if(k==='farmer'){const l=objs.filter(o=>o.type==='crop'&&!o.mine&&o.g<1&&Math.abs(o.x-t.x)<1800&&!taken(o,c));if(l.length)add(1.4,'toil',null,{job:{crop:pick(l)}});return}
-  if(k==='miner')return;const q=nextJob(c,t);if(!q&&(k==='carpenter'||k==='smith')&&(t.res.wood||0)<30&&!full(c)&&!job)collect(c,'wood',add,1.5);if(q)add(q.id?3:job?1.2:2.1,'toil',null,{job:q})};
+  if(k==='miner')return;const q=nextJob(c,t);if(!q&&(k==='carpenter'||k==='smith')&&(t.res.wood||0)<30&&!full(c)&&!job)collect(c,'wood',add,1.5);if(q)add(q.id?5:job?1.2:2.1,'toil',null,{job:q})};
  civic=function(c,a,o,dt){if(a.type==='toil')return toil(c,a,dt);if(a.type==='lamplight')return lampUp(c,a,dt);if(a.type==='fetch')return fetchGood(c,a,dt);if(a.type==='setout')return setOut(c,a);return v0(c,a,o,dt)}}
 const restUp=c=>{c.toilAt=Math.round(time+rnd(...LIFE_.rest));done(c)};
 function toil(c,a,dt){const t=townOf(c),J=a.job;if(!t||!c.trade)return done(c);
@@ -97,7 +99,7 @@ const handTo=(c,o,f)=>{if(c!==hero&&c.net){if(NET.given)NET.given(c,o,f);return}
 function dealAt(c,id,what,o,f,cur,n){const t=towns.find(t=>t.id===id);if(!c||!t||!THINGS[o]||!PAYS.includes(cur))return;n=cl(Math.floor(+n)||0,0,9999);f=f===1||f===2?f:0;
   if(what==='buy'){if(dropGood(t,o,f)){gains(t,cur,n);handTo(c,o,f);const m=folkOf(t).find(w=>w.trade&&GUILD[w.trade.k].makes.some(q=>q[0]===o));if(m){bond(m,c,.05);feel(m,.04)}}else payBack(c,{[cur]:n})}
   else if(what==='sell'){n=Math.min(n,inCur(worth(o,f)*LIFE_.sell*1.4,cur));if((t.res[cur]||0)>=n){t.res[cur]-=n;addGood(t,o,f,c.name);payBack(c,{[cur]:n})}else handTo(c,o,f)}
-  else if(what==='order'){if((t.orders||[]).length<LIFE_.orders){gains(t,cur,n);t.orders=[...(t.orders||[]),{o,id:uid++,who:c.name,for:c.id,by:0}]}else payBack(c,{[cur]:n})}
+  else if(what==='order'){if((t.orders||[]).length<LIFE_.orders){gains(t,cur,n);t.orders=[...(t.orders||[]),{o,id:uid++,who:c.name,for:c.id,by:0,at:Math.round(time)}]}else payBack(c,{[cur]:n})}
   else if(what==='collect'){const i=(t.ready||[]).findIndex(q=>q.o===o&&q.f===f&&q.for===c.id);if(i>=0){t.ready=t.ready.filter((q,j)=>j!==i);handTo(c,o,f)}}}
 const askDeal=(t,...a)=>{if(onGuest())NET.market(t.id,...a);else dealAt(hero,t.id,...a)};
 let MART=null,martSig='',martCur='copper',martTab='Buy';

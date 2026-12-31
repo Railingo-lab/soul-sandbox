@@ -14,6 +14,8 @@ function artSheet(s){const A=ARTIMG[s];if(A)return A.big?A:null;const o=ARTIMG[s
 function artDark(o,small){const k=small?'small':'big';if(o.dark[k])return o.dark[k];const s=o[k],q=document.createElement('canvas');q.width=s.width;q.height=s.height;const x=q.getContext('2d');x.drawImage(s,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(0,0,0,.15)';x.fillRect(0,0,q.width,q.height);return o.dark[k]=q}
 /* one picture with its joint at 0,0 */
 function artPut(o,r,far,I){cg.imageSmoothingEnabled=true;cg.imageSmoothingQuality='high';if(I){cg.drawImage(I,-r[4]/ARTPX,-r[5]/ARTPX,r[2]/ARTPX,r[3]/ARTPX);return}const small=cam.z*(devicePixelRatio||1)<1.7,S=far?artDark(o,small):small?o.small:o.big,k=small?4:2;cg.drawImage(S,r[0]/k,r[1]/k,r[2]/k,r[3]/k,-r[4]/ARTPX,-r[5]/ARTPX,r[2]/ARTPX,r[3]/ARTPX)}
+/* only the part of the picture between these edges; clipping does the same but is slow */
+function artCut(o,r,far,x0,y0,x1,y1){const L=-r[4]/ARTPX,U=-r[5]/ARTPX;x0=Math.max(x0,L);y0=Math.max(y0,U);x1=Math.min(x1,L+r[2]/ARTPX);y1=Math.min(y1,U+r[3]/ARTPX);if(x1<=x0||y1<=y0)return;cg.imageSmoothingEnabled=true;cg.imageSmoothingQuality='high';const small=cam.z*(devicePixelRatio||1)<1.7,S=far?artDark(o,small):small?o.small:o.big,k=(small?4:2)/ARTPX;cg.drawImage(S,(x0-L)/k+r[0]/(k*ARTPX),(y0-U)/k+r[1]/(k*ARTPX),(x1-x0)/k,(y1-y0)/k,x0,y0,x1-x0,y1-y0)}
 const ARTSASH=['#2f9e8f','#5b57b8','#8f4a30','#4c9440','#c0508a','#c8403a','#d9742b','#8a4fa0'];
 /* the painted sash takes the colour of the kingdom */
 function artTorso(o,n,r,rc){if(!rc||rc[0]!=='#')return null;const key=n+rc;if(o.sash[key]!==undefined)return o.sash[key];const w=r[2]>>1,h=r[3]>>1,q=document.createElement('canvas');q.width=w;q.height=h;const x=q.getContext('2d',{willReadFrequently:true});x.drawImage(o.big,r[0]/2,r[1]/2,w,h,0,0,w,h);let D;try{D=x.getImageData(0,0,w,h)}catch{return o.sash[key]=null}const d=D.data;
@@ -31,8 +33,8 @@ function artLeg(c,K,p,far){const o=K.art,k=far?p.knA:p.knB,f=far?p.ftA:p.ftB,h=p
   /* the boot turns less than the shin, so it stays flat on the ground */
   let a=Math.atan2(f.y-k.y,f.x-k.x)-1.5708;if(a<-3.1416)a+=CHR_TAU;const up=c.limp<=0&&c.pose!=='lie',sole=(r[3]-r[5])/ARTPX,oy=sole-w*1.15-1.6,cut=oy-w*.9-1.4;
   chrLimb(k.x,k.y,k.x+(f.x-k.x)*.84,k.y+(f.y-k.y)*.84,w*.92,w*.78,C.leg,C.legE,2);
-  cg.save();cg.translate(k.x,k.y);cg.rotate(a);cg.scale(c.face,1);cg.beginPath();cg.rect(-20,-20,40,20+cut);cg.clip();artPut(o,r,far);cg.restore();
-  cg.save();cg.translate(f.x,f.y-(up?w*.6:0));cg.rotate(up?a*.6:a);cg.scale(c.face,1);/* the soles of these were cut off in the pictures */if(K.race==='elf'||K.race==='alien'||K.race==='human'&&K.look[0]<=10){chrDraw(C.F,2);cg.restore();return}cg.beginPath();cg.rect(-30,-w*.9-1.6,80,40);cg.clip();cg.translate(0,-oy);artPut(o,r,far);cg.restore()}
+  cg.save();cg.translate(k.x,k.y);cg.rotate(a);cg.scale(c.face,1);artCut(o,r,far,-20,-20,20,cut);cg.restore();
+  cg.save();cg.translate(f.x,f.y-(up?w*.6:0));cg.rotate(up?a*.6:a);cg.scale(c.face,1);/* the soles of these were cut off in the pictures */if(K.race==='elf'||K.race==='alien'||K.race==='human'&&K.look[0]<=10){chrDraw(C.F,2);cg.restore();return}cg.translate(0,-oy);artCut(o,r,far,-30,oy-w*.9-1.6,50,oy-w*.9+38.4);cg.restore()}
 function artBody(c,K,p,mood,lod){const o=K.art,m=K.m,dx=p.hip.x-p.neck.x,dy=p.hip.y-p.neck.y,hz=(1+(1-(c.sz||1))*.55)*m.headSize;
   artLeg(c,K,p,true);artArm(c,K,p,true);
   cg.save();cg.translate(p.neck.x,p.neck.y);cg.rotate(Math.atan2(-dx,dy));cg.scale(c.face,1);const r=artPart(c,K,2),I=artOwn(c,K,2)||artTorso(o,K.look[7][2],r,K.rc);

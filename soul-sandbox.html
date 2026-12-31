@@ -4037,6 +4037,8 @@ function artSheet(s){const A=ARTIMG[s];if(A)return A.big?A:null;const o=ARTIMG[s
 function artDark(o,small){const k=small?'small':'big';if(o.dark[k])return o.dark[k];const s=o[k],q=document.createElement('canvas');q.width=s.width;q.height=s.height;const x=q.getContext('2d');x.drawImage(s,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(0,0,0,.15)';x.fillRect(0,0,q.width,q.height);return o.dark[k]=q}
 /* one picture with its joint at 0,0 */
 function artPut(o,r,far,I){cg.imageSmoothingEnabled=true;cg.imageSmoothingQuality='high';if(I){cg.drawImage(I,-r[4]/ARTPX,-r[5]/ARTPX,r[2]/ARTPX,r[3]/ARTPX);return}const small=cam.z*(devicePixelRatio||1)<1.7,S=far?artDark(o,small):small?o.small:o.big,k=small?4:2;cg.drawImage(S,r[0]/k,r[1]/k,r[2]/k,r[3]/k,-r[4]/ARTPX,-r[5]/ARTPX,r[2]/ARTPX,r[3]/ARTPX)}
+/* only the part of the picture between these edges; clipping does the same but is slow */
+function artCut(o,r,far,x0,y0,x1,y1){const L=-r[4]/ARTPX,U=-r[5]/ARTPX;x0=Math.max(x0,L);y0=Math.max(y0,U);x1=Math.min(x1,L+r[2]/ARTPX);y1=Math.min(y1,U+r[3]/ARTPX);if(x1<=x0||y1<=y0)return;cg.imageSmoothingEnabled=true;cg.imageSmoothingQuality='high';const small=cam.z*(devicePixelRatio||1)<1.7,S=far?artDark(o,small):small?o.small:o.big,k=(small?4:2)/ARTPX;cg.drawImage(S,(x0-L)/k+r[0]/(k*ARTPX),(y0-U)/k+r[1]/(k*ARTPX),(x1-x0)/k,(y1-y0)/k,x0,y0,x1-x0,y1-y0)}
 const ARTSASH=['#2f9e8f','#5b57b8','#8f4a30','#4c9440','#c0508a','#c8403a','#d9742b','#8a4fa0'];
 /* the painted sash takes the colour of the kingdom */
 function artTorso(o,n,r,rc){if(!rc||rc[0]!=='#')return null;const key=n+rc;if(o.sash[key]!==undefined)return o.sash[key];const w=r[2]>>1,h=r[3]>>1,q=document.createElement('canvas');q.width=w;q.height=h;const x=q.getContext('2d',{willReadFrequently:true});x.drawImage(o.big,r[0]/2,r[1]/2,w,h,0,0,w,h);let D;try{D=x.getImageData(0,0,w,h)}catch{return o.sash[key]=null}const d=D.data;
@@ -4054,8 +4056,8 @@ function artLeg(c,K,p,far){const o=K.art,k=far?p.knA:p.knB,f=far?p.ftA:p.ftB,h=p
   /* the boot turns less than the shin, so it stays flat on the ground */
   let a=Math.atan2(f.y-k.y,f.x-k.x)-1.5708;if(a<-3.1416)a+=CHR_TAU;const up=c.limp<=0&&c.pose!=='lie',sole=(r[3]-r[5])/ARTPX,oy=sole-w*1.15-1.6,cut=oy-w*.9-1.4;
   chrLimb(k.x,k.y,k.x+(f.x-k.x)*.84,k.y+(f.y-k.y)*.84,w*.92,w*.78,C.leg,C.legE,2);
-  cg.save();cg.translate(k.x,k.y);cg.rotate(a);cg.scale(c.face,1);cg.beginPath();cg.rect(-20,-20,40,20+cut);cg.clip();artPut(o,r,far);cg.restore();
-  cg.save();cg.translate(f.x,f.y-(up?w*.6:0));cg.rotate(up?a*.6:a);cg.scale(c.face,1);/* the soles of these were cut off in the pictures */if(K.race==='elf'||K.race==='alien'||K.race==='human'&&K.look[0]<=10){chrDraw(C.F,2);cg.restore();return}cg.beginPath();cg.rect(-30,-w*.9-1.6,80,40);cg.clip();cg.translate(0,-oy);artPut(o,r,far);cg.restore()}
+  cg.save();cg.translate(k.x,k.y);cg.rotate(a);cg.scale(c.face,1);artCut(o,r,far,-20,-20,20,cut);cg.restore();
+  cg.save();cg.translate(f.x,f.y-(up?w*.6:0));cg.rotate(up?a*.6:a);cg.scale(c.face,1);/* the soles of these were cut off in the pictures */if(K.race==='elf'||K.race==='alien'||K.race==='human'&&K.look[0]<=10){chrDraw(C.F,2);cg.restore();return}cg.translate(0,-oy);artCut(o,r,far,-30,oy-w*.9-1.6,50,oy-w*.9+38.4);cg.restore()}
 function artBody(c,K,p,mood,lod){const o=K.art,m=K.m,dx=p.hip.x-p.neck.x,dy=p.hip.y-p.neck.y,hz=(1+(1-(c.sz||1))*.55)*m.headSize;
   artLeg(c,K,p,true);artArm(c,K,p,true);
   cg.save();cg.translate(p.neck.x,p.neck.y);cg.rotate(Math.atan2(-dx,dy));cg.scale(c.face,1);const r=artPart(c,K,2),I=artOwn(c,K,2)||artTorso(o,K.look[7][2],r,K.rc);
@@ -4133,7 +4135,9 @@ function drawMake(){const c=hero;if(!c||!makeAt||!c.inv)return;const top=hb.stor
 const STRIKE={sweep:.72,          /* part of a swing in which the blade moves; the rest is the follow through */
   edge:6,stop:.045,               /* how thick a blade is, and how long it bites when it lands */
   early:.28,                      /* a click this long before you are ready still counts */
-  stagger:.24};                   /* seconds a monster needs to recover from a solid hit */
+  stagger:.24,                    /* seconds a monster needs to recover from a solid hit */
+  reels:3,braced:1.3};            /* after this many in a row it braces itself, and for so many seconds no hit holds it back */
+function reel(o,t){if(time>=(o.reelT||0))o.reel=0;if((o.reel||0)>=STRIKE.reels)return;o.reel=(o.reel||0)+1;o.reelT=time+STRIKE.braced;o.cd=Math.max(o.cd||0,t)}
 /* the mana a staff shot takes, and how it comes back */
 const MANA={fire:.3,frost:.2,rest:1.5,staff:14};
 /* how far each blade reaches from the hand, as it is drawn */
@@ -4185,7 +4189,7 @@ arcStep=function(c,dt){const q=c.arc;if(!q)return;if(q.stop>0){q.stop-=dt;return
     for(const o of O){if(q.hit.has(o)||W_.how==='punch'&&q.hit.size)continue;let part=null;
       if(o.foe){const R_=Math.max(15,o.K.r*.85*(o.size||1)),pts=[o.p.head,o.p.neck,o.p.hip,{x:(o.p.neck.x+o.p.hip.x)/2,y:(o.p.neck.y+o.p.hip.y)/2},...coils(o)];if(!L.some(([x,y])=>pts.some(p=>Math.hypot(p.x-x,p.y-y)<R_)))continue}
       else{for(const [x,y] of L)if(part=partAt(o,x,y,STRIKE.edge))break;if(!part)continue;if(alive(o)&&o!==q.on&&(q.work||spared(c,o)))continue}
-      q.hit.add(o);const u=sw_?Math.sign(o.x-c.x)||q.f:Math.cos(q.A);MET=o.foe?null:{o,k:partMet(c,o,q,part)};struck(c,o,W_,u,Math.min(.2,Math.sin(q.A)));MET=null;bit++;if(o.foe&&!o.dead&&W_.kb>=5)o.cd=Math.max(o.cd||0,STRIKE.stagger)}
+      q.hit.add(o);const u=sw_?Math.sign(o.x-c.x)||q.f:Math.cos(q.A);MET=o.foe?null:{o,k:partMet(c,o,q,part)};struck(c,o,W_,u,Math.min(.2,Math.sin(q.A)));MET=null;bit++;if(o.foe&&!o.dead&&W_.kb>=5)reel(o,STRIKE.stagger)}
     for(const o of A){if(q.hit.has(o)||W_.how==='punch'&&q.hit.size||(q.work||sparedPet(c,o))&&q.pet!==o)continue;if(!L.some(([x,y])=>Math.hypot(o.x-x,o.y-y)<o.r*.95+STRIKE.edge))continue;q.hit.add(o);strikeBeast(c,o,W_,sw_?Math.sign(o.x-c.x)||q.f:Math.cos(q.A));bit++}}
   if(bit)q.stop=STRIKE.stop*(W_.kb>=8?1.8:1)};
 function strikeBeast(c,o,W_,u){critNow=R()<(W_.crit||0);const kb=W_.kb*(critNow?1.4:1)*(has(c,'strong')?1.4:1);fx.push({x:o.x-u*6,y:o.y,vx:0,vy:0,t:.35,col:'#fff',big:10});if(W_.burn)o.lit=Math.max(o.lit||0,W_.burn);o.vx=(o.vx||0)+u*kb*.8;o.vy=Math.min(o.vy||0,-1.4-kb*.15);hurtBeast(o,c,W_.d*might(c)*armF(c)*rnd(.85,1.15)*(critNow?2:1),u,o.x,o.y-o.r*.4,'hit');critNow=false}
@@ -4373,7 +4377,7 @@ function sayType(o,x,y,m,armor){if(m>.75&&m<1.25||(o.typeT||0)>time)return;o.typ
   hurtFoe=function(f,by,d,ux,x,y,how){if(f.dead)return;const type=blowType(by,how);let m=weakTo(f,type);if(f.K.undead&&how==='hit'&&armedSilver(by))m=Math.max(1,m)*1.3;if(f.frozen>0&&type==='blunt')m*=1.5;HITM=m;if(isPl(by)&&d>.02)sayType(f,x,y,m);foe2(f,by,d*m,ux,x,y,how);HITM=1};
   /* the weapon's own habits */
   const habit=(c,o,W_)=>{let k=1;if(W_.wild)k*=W_.wild[0]+R()*(W_.wild[1]-W_.wild[0]);if(W_.near&&Math.abs(o.x-c.x)<W_.near-20){k*=.35;if(c===hero&&!(c.tooT>time)&&c.sayT<=0){c.tooT=time+8;say(c,'Too close for this!',1.6)}}return k===1?W_:{...W_,d:W_.d*k}};
-  struck=function(c,o,W_,ux,uy){const w=habit(c,o,W_);HITW=w;try{struck2(c,o,w,ux,uy)}finally{HITW=null}/* a heavy blunt blow stuns monsters for a moment */if(o.foe&&!o.dead&&w.dt==='blunt'&&w.kb>=5&&o.K.m<4)o.cd=Math.max(o.cd||0,.42)};
+  struck=function(c,o,W_,ux,uy){const w=habit(c,o,W_);HITW=w;try{struck2(c,o,w,ux,uy)}finally{HITW=null}/* a heavy blunt blow stuns monsters for a moment */if(o.foe&&!o.dead&&w.dt==='blunt'&&w.kb>=5&&o.K.m<4)reel(o,.42)};
   strikeBeast=function(c,o,W_,u){const w=habit(c,o,W_);HITW=w;try{beast2(c,o,w,u)}finally{HITW=null}};
   heroAct=function(c){const d0=new Set(darts),t=weaponOf(c);act2(c);for(const q of darts)if(!d0.has(q)&&q.by===c)q.w=t};
   slay=function(f,by){const n=!f.dead;slay2(f,by);if(!n)return;for(const [t,p] of SPOILS[f.kind]||[])if(R()<p&&objs.length<1000)addThing(t,f.x+rnd(-20,20),f.y-30)};
@@ -5265,17 +5269,23 @@ function gather(c,early){if(!c.inv)return false;const p=plantAt(c);if(!p)return 
 function mow(c,f){let n=0;for(const i of floraNear(c.x+f*FARM.row/2,FARM.row/2+10)){const q=flora[i];if(!ripe_(q)||underHome(q.x))continue;const y=rootOf(q);if(y===null||Math.abs(y-c.fl)>60)continue;if(!pickPlant(c,i))break;n++}return n}
 
 /* ---- how they look ---- */
-const stem_=(x,y,h,b,w,col)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+b*.3,y-h*.6,x+b,y-h);g.stroke()},leaf_=(x,y,r,a,col)=>{g.fillStyle=col;g.beginPath();g.ellipse(x,y,r,r*.45,a,0,7);g.fill()},spot_=(x,y,r,col)=>{g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+let pg=g;/* what the plants are painted on */
+const stem_=(x,y,h,b,w,col)=>{pg.strokeStyle=col;pg.lineWidth=w;pg.beginPath();pg.moveTo(x,y);pg.quadraticCurveTo(x+b*.3,y-h*.6,x+b,y-h);pg.stroke()},leaf_=(x,y,r,a,col)=>{pg.fillStyle=col;pg.beginPath();pg.ellipse(x,y,r,r*.45,a,0,7);pg.fill()},spot_=(x,y,r,col)=>{pg.fillStyle=col;pg.beginPath();pg.arc(x,y,r,0,7);pg.fill()};
 const GRASSCOL={0:['#5f9645','#86b45c'],1:['#8fae63','#b3c47e'],2:['#b49a55','#d0b876'],3:['#467a3a','#68994b'],4:['#3c8f3c','#66b34c'],6:['#a8883c','#cfae58'],7:['#8a56b0','#b487d6'],8:['#8fae63','#b3c47e']};
-function plantArt(q,y,up){const x=q.x,z=q.s,sw=Math.sin(time*1.3+x*.03)*2;g.lineCap='round';
+function plantArt(q,y,up,sw){const x=q.x,z=q.s;pg.lineCap='round';
   if(!up){const c=(GRASSCOL[q.g]||GRASSCOL[0])[0];for(const i of[-1,0,1])stem_(x+i*3,y+1,5,i*1.5,2,q.g===5?'#7f9a90':c);return}
   if(q.k==='grass'){const [a,b]=GRASSCOL[q.g]||GRASSCOL[0];for(let i=-4;i<=4;i++)stem_(x+i*2.4,y+1,(26-Math.abs(i)*2.6+(i*7&3)*2)*z,i*2.4+sw,2.3,i&1?a:b);if(q.g===6||q.g===2)for(const i of[-2,1,3])spot_(x+i*2.4+i*2.2+sw,y-24*z+Math.abs(i),1.9,b);return}
   if(q.k==='herbs'){const [st,lf,fl]=q.g===5?['#6f8f86','#a9cfc4','#ffffff']:q.g===7?['#4a3c74','#5fc4b8','#c8fff2']:q.g===3?['#3f6b36','#6fa04c','#b9a2e6']:q.g===4?['#2f7a3a','#55a84a','#f2e27a']:['#4c7d3c','#7db256','#fdf6df'];
     for(const [i,h] of[[-1,17],[0,24],[1,19]]){const X=x+i*5,b=i*3+sw*.7;stem_(X,y+1,h*z,b,1.8,st);for(const u of[.35,.6,.82])for(const s of[-1,1])leaf_(X+b*u+s*3.6,y-h*z*u,4.3,s*-.5,lf);spot_(X+b,y-h*z-1,2.6,fl);if(q.g===0||q.g===5)spot_(X+b,y-h*z-1,1.1,'#e8b83a')}return}
   if(q.g===4||q.g===7){/* ginger-like: broad leaves, a bright cone */const L=q.g===4?['#2e7d3c','#4fa04a','#d8452f']:['#5b3a86','#8b5fc0','#f09a3a'];for(const [i,h] of[[-2,20],[2,22],[-1,29],[1,27]]){stem_(x,y+1,h*z,i*6+sw,2,L[0]);leaf_(x+i*6+sw,y-h*z,8,i*.5-1.2*Math.sign(i)+(i<0?3.1:0),L[1])}for(let k=0;k<3;k++)spot_(x,y-5-k*4,4-k*.9,L[2]);return}
-  if(q.g===6){/* saffron: violet cups with red threads */for(const [i,h] of[[-1,12],[0,17],[1,13]]){const X=x+i*7+sw*.5,Y=y-h*z;stem_(x+i*5,y+1,h*z,i*2+sw*.5,1.8,'#6f8a3f');g.fillStyle=i?'#8d62c0':'#a57bd4';g.beginPath();g.moveTo(X-4.5,Y-7);g.quadraticCurveTo(X-4,Y+3,X,Y+3);g.quadraticCurveTo(X+4,Y+3,X+4.5,Y-7);g.lineTo(X,Y-3);g.closePath();g.fill();stem_(X,Y-1,8,1,1.3,'#e0502c')}return}
-  /* peppers */const st=q.g===2?'#7d8a48':'#4d8a44';for(const [i,h] of[[-1,18],[0,24],[1,17]]){const b=i*7+sw*.6;stem_(x,y+1,h*z,b,2,st);leaf_(x+b*.7+3,y-h*z*.75,4,-.4,st);leaf_(x+b*.7-3,y-h*z*.6,4,.4,st);g.fillStyle=i?'#d23f2a':'#e8762e';g.beginPath();g.ellipse(x+b+2,y-h*z+5,2,4.6,-.25,0,7);g.fill()}}
-function drawFlora(s0,s1,seen){if(cam.z<.16)return;const a=(s0+s1)/2,c=hero&&!hero.ghost&&!hero.dead&&hero.inv&&!opened&&!boxT?hero:null,p=c?plantAt(c):null;for(const i of floraNear(a,(s1-s0)/2+30)){const q=flora[i];if(underHome(q.x))continue;const y=rootOf(q);if(y===null||!seen(q.x,y-8))continue;plantArt(q,y,ripe_(q));
+  if(q.g===6){/* saffron: violet cups with red threads */for(const [i,h] of[[-1,12],[0,17],[1,13]]){const X=x+i*7+sw*.5,Y=y-h*z;stem_(x+i*5,y+1,h*z,i*2+sw*.5,1.8,'#6f8a3f');pg.fillStyle=i?'#8d62c0':'#a57bd4';pg.beginPath();pg.moveTo(X-4.5,Y-7);pg.quadraticCurveTo(X-4,Y+3,X,Y+3);pg.quadraticCurveTo(X+4,Y+3,X+4.5,Y-7);pg.lineTo(X,Y-3);pg.closePath();pg.fill();stem_(X,Y-1,8,1,1.3,'#e0502c')}return}
+  /* peppers */const st=q.g===2?'#7d8a48':'#4d8a44';for(const [i,h] of[[-1,18],[0,24],[1,17]]){const b=i*7+sw*.6;stem_(x,y+1,h*z,b,2,st);leaf_(x+b*.7+3,y-h*z*.75,4,-.4,st);leaf_(x+b*.7-3,y-h*z*.6,4,.4,st);pg.fillStyle=i?'#d23f2a':'#e8762e';pg.beginPath();pg.ellipse(x+b+2,y-h*z+5,2,4.6,-.25,0,7);pg.fill()}}
+/* each plant is painted once for every lean and size, then only copied: painting hundreds of stems every frame was a third of the work */
+const PRESSED=new Map();
+function plantPut(q,y,up){const lean=Math.round(Math.sin(time*1.3+q.x*.03)*4)/2,z=Math.round(q.s*12)/12,want=cam.z*(devicePixelRatio||1),k=want>2?4:want>1?2:want>.5?1:.5,key=q.k+(up?q.g+'|'+z+'|'+lean:'-'+q.g)+'|'+k;let s=PRESSED.get(key);
+  if(!s){if(PRESSED.size>1500)PRESSED.clear();s=document.createElement('canvas');s.width=80*k;s.height=64*k;pg=s.getContext('2d');try{pg.scale(k,k);pg.translate(40,56);plantArt({...q,x:0,s:z},0,up,lean)}finally{pg=g}PRESSED.set(key,s)}
+  g.drawImage(s,q.x-40,y-56,80,64)}
+function drawFlora(s0,s1,seen){if(cam.z<.16)return;const a=(s0+s1)/2,c=hero&&!hero.ghost&&!hero.dead&&hero.inv&&!opened&&!boxT?hero:null,p=c?plantAt(c):null;for(const i of floraNear(a,(s1-s0)/2+30)){const q=flora[i];if(underHome(q.x))continue;const y=rootOf(q);if(y===null||!seen(q.x,y-8))continue;plantPut(q,y,ripe_(q));
     if(p&&p.i===i){g.font='600 12px "Segoe UI",system-ui,sans-serif';g.textAlign='center';g.lineWidth=3;g.lineJoin='round';g.strokeStyle='rgba(20,28,30,.75)';g.fillStyle='#fff';const s=(touchy?'':'E: ')+q.k;g.strokeText(s,q.x,y-38);g.fillText(s,q.x,y-38)}}}
 
 const bowl_=(a,b)=>{g.fillStyle='#8a5c33';g.beginPath();g.moveTo(-11,-1);g.quadraticCurveTo(-9,9,0,9);g.quadraticCurveTo(9,9,11,-1);g.closePath();g.fill();g.fillStyle='#6b4526';g.fillRect(-12,-3,24,3.5);g.fillStyle=a;g.beginPath();g.ellipse(0,-3,10,3.4,0,0,7);g.fill();for(const [x,y] of[[-5,-3],[1,-4],[5,-2.5]])spot_(x,y,1.7,b)};
@@ -6666,7 +6676,7 @@ for(const a of ATOMS){const k=a.k,t=matOf(a);if(OWNKIND.includes(k))continue;EKI
 const diggerGets=(c,t)=>{const k=PIXOF[t];return k&&EKIND.has(k)&&c!==hero&&!c.inv?'rock':k};
 CATS.Elements=ATOMS.map(a=>a.name);
 /* ---- burning: some elements color a flame ---- */
-const flameOf=t=>{const a=ATOMOF[t];return a&&a.F.fl},puffAt=(i,col,n)=>{const x=i%CW,y=Math.floor(i/CW);if(x<vis[0]||x>vis[1]||y<vis[2]||y>vis[3]||fx.length>500)return;for(let k=0;k<n;k++)fx.push({x:x*CS+rnd(0,10),y:y*CS+rnd(-4,8),vx:rnd(-.5,.5),vy:rnd(-1.8,-.5),t:rnd(.5,1),col,float:1})};
+const flameOf=t=>{const a=ATOMOF[t];return a&&a.F.fl},puffAt=(i,col,n)=>{if(NET.puffs)NET.puffs(i,col,n);const x=i%CW,y=Math.floor(i/CW);if(x<vis[0]||x>vis[1]||y<vis[2]||y>vis[3]||fx.length>500)return;for(let k=0;k<n;k++)fx.push({x:x*CS+rnd(0,10),y:y*CS+rnd(-4,8),vx:rnd(-.5,.5),vy:rnd(-1.8,-.5),t:rnd(.5,1),col,float:1})};
 {const i0=ignite;ignite=function(i){const f=flameOf(T[i]);if(f)puffAt(i,f,5);return i0(i)};
  const f0=ACT[M.fire];ACT[M.fire]=(i,x,y,nb,d)=>{if(R()<.09)for(const j of nb){if(j<0)continue;const f=flameOf(T[j]);if(f){puffAt(i,f,2);break}}return f0(i,x,y,nb,d)}}
 /* ---- rules ---- */
@@ -6751,7 +6761,7 @@ const sigTable=()=>FOUNDEL.length+'|'+tableAt+'|'+survival()+'|'+(hero&&hero.bag
 function drawTable(){const old=TABLE&&TABLE.querySelector('.w'),sx=old?old.scrollLeft:0,sy=old?old.scrollTop:0;if(TABLE)TABLE.remove();const w=TABLE=el('div',null,document.body);w.id='ptable';w.setAttribute('role','dialog');w.setAttribute('aria-label','Periodic table');w.onclick=e=>{if(e.target===w)shutTable()};for(const n of['wheel','pointerdown','mousedown'])w.addEventListener(n,e=>e.stopPropagation());tableSig=sigTable();
   const p=el('div',null,w);p.className='p';const x=el('button','Close',p);x.className='x';x.onclick=shutTable;el('h2','Periodic table',p);el('p',survival()?'Found in this world: '+FOUNDEL.length+' of 118. An element is found when someone carries it.':'Pick one to paint with it.',p);
   const W_=el('div',null,p);W_.className='w';const G=el('div',null,W_);G.className='g';const K=el('div',null,G);K.className='key';for(const f in FAM){const s=el('span',null,K);el('em',null,s).style.background=FAM[f][1];s.append(FAM[f][0])}
-  for(const a of ATOMS){const [c,r]=placeOf(a.z),b=el('button',null,G),on=elFound(a.z);b.style.gridArea=r+'/'+c;b.style.background=FAM[a.fam][1];b.className=(on?'':'un')+(a.z===tableAt?' on':'');el('i',a.z,b);el('b',a.sym,b);if(on)el('s',null,b).style.background='rgb('+RGB[matOf(a)].slice(0,3)+')';el('u',a.name,b);b.setAttribute('aria-label',a.name+(on?'':', not found yet'));b.onclick=()=>{tableAt=a.z;drawTable()}}
+  for(const a of ATOMS){const [c,r]=placeOf(a.z),b=el('button',null,G),on=elFound(a.z);b.style.gridArea=r+'/'+c;b.style.background=FAM[a.fam][1];b.className=(on?'':'un')+(a.z===tableAt?' on':'');el('i',a.z,b);el('b',a.sym,b);if(on)el('s',null,b).style.background='rgb('+RGB[matOf(a)].slice(0,3)+')';{const u=el('u',a.name,b);if(a.name.length>9)u.style.fontSize=(8.6*9.6/a.name.length).toFixed(1)+'px'}b.setAttribute('aria-label',a.name+(on?'':', not found yet'));b.onclick=()=>{tableAt=a.z;drawTable()}}
   const D=el('div',null,p);D.className='d';const a=ATOMS[tableAt-1],on=elFound(a.z),s=el('div',null,D);s.className='s';s.style.background=on?'rgb('+RGB[matOf(a)].slice(0,3)+')':'#202d31';const I=el('div',null,D);el('h3',a.name+' ('+a.sym+'), number '+a.z,I);const q=traits(a);el('p',FAM[a.fam][0]+', '+phaseOf(a)+'. '+(on?a.fact:'Nobody here has found it yet.'),I);if(on&&q.length)el('p',capital(q.join(', '))+'.',I);el('p',(OWNKIND.includes(a.k)?'In the ground as ore or patches.':whereAt(a))+(hero&&hero.bag&&hero.bag[a.k]>=1?' You carry '+Math.floor(hero.bag[a.k])+'.':''),I);
   if(!survival()&&!hero){const t=el('button','Paint with it',I);t.className='go';t.onclick=()=>{shutTable();openTab('Materials');openCat('Elements');setTool({kind:'Materials',id:a.k})}}
   W_.scrollLeft=sx;W_.scrollTop=sy}
@@ -6784,7 +6794,9 @@ for(const k in GUILD)GUILD[k].makes=GUILD[k].makes.filter(([o])=>THINGS[o]&&(o==
 const ROLL=['farmer','carpenter','smith','miner','cook','engineer','merchant','tailor','healer','farmer','miner','carpenter'];
 const worker=c=>alive(c)&&!c.dead&&grown(c)&&!aged(c)&&!c.net&&!c.inv&&c!==hero&&!c.guest,skillOf=c=>c.trade?LIFE_.skill.filter(n=>c.trade.xp>=n).length:0,SKILLED=['learning','skilled','a master'],tradeWord=c=>GUILD[c.trade.k].n+', '+SKILLED[skillOf(c)];
 const costOf=k=>{for(const g_ in GUILD)for(const m of GUILD[g_].makes)if(m[0]===k&&m[1])return m[1];const r=RECIPE[k]||COOK[k]&&COOK[k].need||{};return VILLAGECOST.get(r)||r};
-const worth=(k,f=0,deep=0)=>{const r=RECIPE[k]&&Object.keys(RECIPE[k]).length?RECIPE[k]:costOf(k);let v=0;for(const i in r)v+=r[i]*(VAL[i]??(deep<3&&(RECIPE[i]||COOK[i])?worth(i,0,deep+1):4));return Math.max(2,v/(YIELD[k]||1))*(1+[0,.6,1.5][f||0])};
+/* things nobody can simply make are priced by how rare and useful they are */
+const RAREWORTH={staff:75,spellbook:45,potion:14,crown:140,crystal:16,radio:16,apple:1.5,meat:3,'oil can':8,'gas can':8,motor:24,rocket:20,generator:58,'electric lamp':14,'electric heater':20,'air fan':24,'shock coil':70,'mining rig':126,'fire tome':80,'cold tome':80,'storm tome':80,'force tome':80,...Object.fromEntries(['leather','wool','herbs','spices','grass'].map(k=>[k,VAL[k]]))};
+const worth=(k,f=0,deep=0)=>{if(RAREWORTH[k])return RAREWORTH[k]*(1+[0,.6,1.5][f||0]);const r=RECIPE[k]&&Object.keys(RECIPE[k]).length?RECIPE[k]:costOf(k);let v=0;for(const i in r)v+=r[i]*(VAL[i]??(deep<3&&(RECIPE[i]||COOK[i])?worth(i,0,deep+1):4));return Math.max(1,v/(YIELD[k]||1))*(1+[0,.6,1.5][f||0])};
 const affords=(t,q)=>Object.keys(q).every(k=>STUFF[k]&&(t.res[k]||0)>=q[k]),spendRes=(t,q)=>{for(const k in q)t.res[k]-=q[k]},gains=(t,k,n)=>{t.res[k]=(t.res[k]||0)+n};
 const goodsN=t=>(t.goods||[]).reduce((n,q)=>n+q.n,0),addGood=(t,o,f,by)=>{const L=(t.goods||[]).map(q=>({...q})),q=L.find(q=>q.o===o&&q.f===f);if(q)q.n++;else L.push({o,f,n:1,by});t.goods=L},dropGood=(t,o,f)=>{const L=(t.goods||[]).map(q=>({...q})),q=L.find(q=>q.o===o&&q.f===f);if(!q||q.n<1)return false;q.n--;t.goods=L.filter(q=>q.n>0);return true};
 /* ---- who does what ---- */
@@ -6795,7 +6807,7 @@ const learnTrade=(c,n=1)=>{const a=skillOf(c);c.trade={...c.trade,xp:c.trade.xp+
 const shopX=(c,t)=>{const G_=GUILD[c.trade.k],h=G_.shop&&homes.find(h=>h.pub==='workshop'&&h.done&&h.town===t.id)||c.trade.k==='cook'&&homes.find(h=>h.pub==='inn'&&h.done&&h.town===t.id)||c.trade.k==='healer'&&homes.find(h=>/infirm/.test(h.pub||'')&&h.done&&h.town===t.id);return h?h.x-30:depot(t)+G_.at};
 const canMake=(t,k)=>{const r=realmOf(t),L=[];for(const [o,,tech] of GUILD[k].makes)if(!tech||!r||r.know.includes(tech))L.push(o);return L};
 /* what a craftsperson does next: an order first, then what the store lacks */
-function nextJob(c,t){const k=c.trade.k,L=canMake(t,k),q=(t.orders||[]).find(q=>!q.by&&L.includes(q.o));if(q)return{o:q.o,id:q.id};if(goodsN(t)>=LIFE_.most)return null;const n=o=>(t.goods||[]).filter(q=>q.o===o).reduce((n,q)=>n+q.n,0),W=L.filter(o=>n(o)<(o==='torch'?1:LIFE_.stock)&&affords(t,costOf(o))&&Object.entries(costOf(o)).every(([i,v])=>t.res[i]-v>=(i==='food'?12:0)));return W.length?{o:pick(W.sort((a,b)=>n(a)-n(b)).slice(0,4))}:null}
+function nextJob(c,t){const k=c.trade.k,L=canMake(t,k),q=(t.orders||[]).find(q=>!q.by&&(L.includes(q.o)||time-(q.at??time)>60));if(q)return{o:q.o,id:q.id};if(goodsN(t)>=LIFE_.most)return null;const n=o=>(t.goods||[]).filter(q=>q.o===o).reduce((n,q)=>n+q.n,0),W=L.filter(o=>n(o)<(o==='torch'?1:LIFE_.stock)&&affords(t,costOf(o))&&Object.entries(costOf(o)).every(([i,v])=>t.res[i]-v>=(i==='food'?12:0)));return W.length?{o:pick(W.sort((a,b)=>n(a)-n(b)).slice(0,4))}:null}
 const wearNeed=(c,t)=>{if(c.species==='android')return null;for(const q of t.goods||[]){const S=THINGS[q.o]&&THINGS[q.o].slot;if(S&&S!=='ring'&&!c.gear[S])return q}return null},cureNeed=(c,t)=>(c.sick>0||c.hp<.6)&&c.species!=='android'?(t.goods||[]).find(q=>['medicine','poultice','bandage'].includes(q.o)):null;
 {const c0=civicThink,v0=civic;
  civicThink=function(c,add,mine_,job){const t=townOf(c),add_=(s,k,...a)=>{if(k==='craft'&&t&&t.goods)return;if(k==='mine'&&c.trade&&c.trade.k==='miner')s*=1.7;if(k==='gather'&&c.trade&&c.trade.k==='carpenter')s*=1.7;if(k==='harvest'&&c.trade&&c.trade.k==='farmer')s*=1.6;add(s,k,...a)};c0(c,add_,mine_,job);if(!t||!worker(c)||raids.some(z=>z.town===t.id&&!z.over))return;const dark=night();
@@ -6805,7 +6817,7 @@ const wearNeed=(c,t)=>{if(c.species==='android')return null;for(const q of t.goo
   if(k==='merchant'){const to=marketFor(c,t);if(to&&time>(t.merch||0))add(2.2,'setout',null,{to:to.id});return}
   if(k==='engineer'){const q=gridNeed(t);if(q)add(2.6,'toil',null,{job:{grid:1}});return}
   if(k==='farmer'){const l=objs.filter(o=>o.type==='crop'&&!o.mine&&o.g<1&&Math.abs(o.x-t.x)<1800&&!taken(o,c));if(l.length)add(1.4,'toil',null,{job:{crop:pick(l)}});return}
-  if(k==='miner')return;const q=nextJob(c,t);if(!q&&(k==='carpenter'||k==='smith')&&(t.res.wood||0)<30&&!full(c)&&!job)collect(c,'wood',add,1.5);if(q)add(q.id?3:job?1.2:2.1,'toil',null,{job:q})};
+  if(k==='miner')return;const q=nextJob(c,t);if(!q&&(k==='carpenter'||k==='smith')&&(t.res.wood||0)<30&&!full(c)&&!job)collect(c,'wood',add,1.5);if(q)add(q.id?5:job?1.2:2.1,'toil',null,{job:q})};
  civic=function(c,a,o,dt){if(a.type==='toil')return toil(c,a,dt);if(a.type==='lamplight')return lampUp(c,a,dt);if(a.type==='fetch')return fetchGood(c,a,dt);if(a.type==='setout')return setOut(c,a);return v0(c,a,o,dt)}}
 const restUp=c=>{c.toilAt=Math.round(time+rnd(...LIFE_.rest));done(c)};
 function toil(c,a,dt){const t=townOf(c),J=a.job;if(!t||!c.trade)return done(c);
@@ -6862,7 +6874,7 @@ const handTo=(c,o,f)=>{if(c!==hero&&c.net){if(NET.given)NET.given(c,o,f);return}
 function dealAt(c,id,what,o,f,cur,n){const t=towns.find(t=>t.id===id);if(!c||!t||!THINGS[o]||!PAYS.includes(cur))return;n=cl(Math.floor(+n)||0,0,9999);f=f===1||f===2?f:0;
   if(what==='buy'){if(dropGood(t,o,f)){gains(t,cur,n);handTo(c,o,f);const m=folkOf(t).find(w=>w.trade&&GUILD[w.trade.k].makes.some(q=>q[0]===o));if(m){bond(m,c,.05);feel(m,.04)}}else payBack(c,{[cur]:n})}
   else if(what==='sell'){n=Math.min(n,inCur(worth(o,f)*LIFE_.sell*1.4,cur));if((t.res[cur]||0)>=n){t.res[cur]-=n;addGood(t,o,f,c.name);payBack(c,{[cur]:n})}else handTo(c,o,f)}
-  else if(what==='order'){if((t.orders||[]).length<LIFE_.orders){gains(t,cur,n);t.orders=[...(t.orders||[]),{o,id:uid++,who:c.name,for:c.id,by:0}]}else payBack(c,{[cur]:n})}
+  else if(what==='order'){if((t.orders||[]).length<LIFE_.orders){gains(t,cur,n);t.orders=[...(t.orders||[]),{o,id:uid++,who:c.name,for:c.id,by:0,at:Math.round(time)}]}else payBack(c,{[cur]:n})}
   else if(what==='collect'){const i=(t.ready||[]).findIndex(q=>q.o===o&&q.f===f&&q.for===c.id);if(i>=0){t.ready=t.ready.filter((q,j)=>j!==i);handTo(c,o,f)}}}
 const askDeal=(t,...a)=>{if(onGuest())NET.market(t.id,...a);else dealAt(hero,t.id,...a)};
 let MART=null,martSig='',martCur='copper',martTab='Buy';
@@ -6889,6 +6901,21 @@ addEventListener('keydown',e=>{if(MART&&e.key==='Escape'){e.preventDefault();e.s
 /* ---- people talk about their work ---- */
 {const a0=answer,WORDS={farmer:['The soil is good this year.','Rain would help the field.'],miner:['It is all about the next vein.','My back! That rock is hard.'],carpenter:['Every tree is a chair, if you ask me.','Mind the shavings.'],smith:['Hot iron waits for nobody.','You break it, I fix it.'],cook:['Taste this. No, taste it!','The secret is more spice.'],tailor:['Stand still, let me look at that sleeve.','Good boots, long life.'],healer:['Keep that wound clean.','An herb for everything.'],merchant:['Buy low, walk far, sell high.','I have seen every market around here.'],engineer:['Can you hear it hum?','One day the lights will never go out.']};
  answer=function(o,c){if(o.trade&&WORDS[o.trade.k]&&(o.bond[c.id]||0)>=-.2&&R()<.4)return R()<.4&&GUILD[o.trade.k].makes.length?'I am the '+GUILD[o.trade.k].n.toLowerCase()+' here. My things are in the store.':pick(WORDS[o.trade.k]);return a0(o,c)}}
+</script>
+<script>
+'use strict';
+/* ================= balance =================
+   Numbers that were tuned after measuring: every weapon against a row of monsters, the first nights
+   of a new world, and what things cost. Damage per hit; fists hit fast but should lose to any real weapon. */
+const TUNED={fists:.13,'wooden sword':.18,club:.23,'copper sword':.235,longbow:.54,crossbow:.68,scythe:.36,halberd:.37,'war pick':.31,spear:.26,pike:.4,'throwing knife':.15,boomerang:.17};
+for(const k in TUNED)if(WEP[k])WEP[k].d=TUNED[k];
+YIELD['throwing knife']=6;
+if(RECIPE.dagger)RECIPE.dagger={iron:3,wood:2};
+/* the first nights of a new world are gentler: how many dead walk near you, and in the whole world */
+const CALMNIGHTS={near:[1,2],world:[2,5]},nightNo=()=>Math.floor(time/DAY+.12),deadUp=(x,r)=>chars.filter(c=>c.species==='zombie'&&!c.dead&&c.fl<surfaceY(c.x)+150&&Math.abs(c.x-x)<r).length;
+{const n0=nearNight,u0=undead;
+ nearNight=function(){const k=nightNo(),m=CALMNIGHTS.near[k];if(m!==undefined&&hero&&deadUp(hero.x,1600)>=m)return;const z=n0.apply(this,arguments);if(z&&!k)z.zk='walker';return z};
+ undead=function(){const m=CALMNIGHTS.world[nightNo()];if(m!==undefined&&deadUp(0,1e9)>=m)return;return u0.apply(this,arguments)}}
 </script>
 <script>
 'use strict';
@@ -7316,7 +7343,7 @@ const LAN={port:8321,every:3,      /* send every 3rd step, 20 times a second */
   ease:.34,snap:260,               /* how others glide to where they are, and when they jump instead */
   lag:40};                         /* wait for a slow computer after this many unanswered messages */
 {
-const N=NET;N.V=22;N.me=null;N.port=LAN.port;N.stats={out:0,in:0,ms:0,n:0,patch:{}};
+const N=NET;N.V=23;N.me=null;N.port=LAN.port;N.stats={out:0,in:0,ms:0,n:0,patch:{}};
 const te=new TextEncoder(),td=new TextDecoder();
 let ws=null,peers=new Map(),reg_=new Map(),ids=new WeakMap(),nextId=1,SEQ=1,tickNo=0,stepNo=0,SH=null,slabY=0,joinNo=0,fxSeen=new WeakSet(),turn=0,who=[],myNid=0,myM=null,mail=[],hostNews='',addresses=[],uidStep=1e6;
 /* every kind of thing that is shared: how to get the list and put it back */
@@ -7516,7 +7543,9 @@ function fromHost(j){if(j.no){farewell(j.no);return}if(j.ids){N.pre_=j;return}N.
   for(const f of j.fx||[]){fx.push(f);fxSeen.add(f)}if(typeof SND==='object'&&SND.raw)for(const s of j.sd||[])SND.raw(s[0],s[1],s[2],s[3]||{});for(const l of j.lg||[])log0(...l);
   const c=myM&&hero===myM.e?hero:null;if(c){for(const k in j.fix||{})obey(c,k,j.fix[k]);if(j.push){const [x,y]=j.push;c.x+=x;c.fl+=y;for(const k of P){const q=c.p[k];q.x+=x;q.px+=x;q.y+=y;q.py+=y}}if(c.hp<=0&&!c.dead)die(c,null)}
   for(const a of j.r||[]){const f=TOLD[a[0]];if(f)try{f(...(a[0]==='yours'?a.slice(1):a.slice(1).map(dec)))}catch(x){console.error('lan',a[0],x)}}}
-const TOLD={given(o,f){if(hero&&hero.inv&&THINGS[o])handTo(hero,o,f)},repay(q){if(hero&&q)giveBack_(hero,q)},haul(got){if(hero&&got)haulIn(hero,got)},wood(n){if(hero)gotWood(hero,n)},tree(id,L){if(L&&L[id]){lineage=L;drawTree(id)}},
+/* colored flames and flashes are worked out by the host only, so the guests who can see the place are told, a few at a time */
+{let got=[],last=0;N.puffs=(i,col,n)=>{if(N.host&&peers.size&&got.length<60)got.push([i,col,n]);if(performance.now()-last>120&&got.length){last=performance.now();const L=got;got=[];for(const p of peers.values()){const c=p.c;if(!c)continue;const m=L.filter(([i])=>Math.abs(i%CW*CS-c.x)<1700&&Math.abs(Math.floor(i/CW)*CS-c.fl)<1100);if(m.length)tell_(p,'puffs',m.flat())}}}}
+const TOLD={puffs(L){if(Array.isArray(L))for(let k=0;k+2<L.length;k+=3)puffAt(L[k],String(L[k+1]),Math.min(8,+L[k+2]||1))},given(o,f){if(hero&&hero.inv&&THINGS[o])handTo(hero,o,f)},repay(q){if(hero&&q)giveBack_(hero,q)},haul(got){if(hero&&got)haulIn(hero,got)},wood(n){if(hero)gotWood(hero,n)},tree(id,L){if(L&&L[id]){lineage=L;drawTree(id)}},
   yours(id,f){const m=reg_.get(id);if(!m)return;const c=m.e;for(const k of Object.keys(f)){if(k==='p'){m.tp=f.p;continue}setField(c,k,f[k])}m.tx=f.x;m.tf=f.fl;snapTo(m);m.k=Object.create(null);myM=m;myNid=id;if(c.hold){const h=metaOf(c.hold);if(h)h.own=1}delete c.net;if(!c.memory)c.memory=[];
     if(survival()){if(!seenT)seenT=new Uint8Array(N_);const G=hero&&hero.ghost;if(me&&N.host_){Object.assign(me,{own:!!N.baby,host:c.id,since:time,strain:0,slip:0});if(N.baby)me.name=c.name}else me={name:c.name,own:true,host:c.id,since:time,strain:0,slip:0,bodies:[],deaths:0};if(G)hero=null}
     wearSoul(c,true);if(N.baby)showCard('A new life','Your ghost faded away, and somewhere far off a child opened their eyes. You are '+c.name+' now.',[['Begin again',null,1]]);else if(N.host_)note('You are '+c.name+' now. The body remembers its own friends.');N.host_=N.baby=false;asking=-1e9;joinBox.hidden=true;for(const k in keys)keys[k]=false},

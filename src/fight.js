@@ -4,7 +4,9 @@
 const STRIKE={sweep:.72,          /* part of a swing in which the blade moves; the rest is the follow through */
   edge:6,stop:.045,               /* how thick a blade is, and how long it bites when it lands */
   early:.28,                      /* a click this long before you are ready still counts */
-  stagger:.24};                   /* seconds a monster needs to recover from a solid hit */
+  stagger:.24,                    /* seconds a monster needs to recover from a solid hit */
+  reels:3,braced:1.3};            /* after this many in a row it braces itself, and for so many seconds no hit holds it back */
+function reel(o,t){if(time>=(o.reelT||0))o.reel=0;if((o.reel||0)>=STRIKE.reels)return;o.reel=(o.reel||0)+1;o.reelT=time+STRIKE.braced;o.cd=Math.max(o.cd||0,t)}
 /* the mana a staff shot takes, and how it comes back */
 const MANA={fire:.3,frost:.2,rest:1.5,staff:14};
 /* how far each blade reaches from the hand, as it is drawn */
@@ -56,7 +58,7 @@ arcStep=function(c,dt){const q=c.arc;if(!q)return;if(q.stop>0){q.stop-=dt;return
     for(const o of O){if(q.hit.has(o)||W_.how==='punch'&&q.hit.size)continue;let part=null;
       if(o.foe){const R_=Math.max(15,o.K.r*.85*(o.size||1)),pts=[o.p.head,o.p.neck,o.p.hip,{x:(o.p.neck.x+o.p.hip.x)/2,y:(o.p.neck.y+o.p.hip.y)/2},...coils(o)];if(!L.some(([x,y])=>pts.some(p=>Math.hypot(p.x-x,p.y-y)<R_)))continue}
       else{for(const [x,y] of L)if(part=partAt(o,x,y,STRIKE.edge))break;if(!part)continue;if(alive(o)&&o!==q.on&&(q.work||spared(c,o)))continue}
-      q.hit.add(o);const u=sw_?Math.sign(o.x-c.x)||q.f:Math.cos(q.A);MET=o.foe?null:{o,k:partMet(c,o,q,part)};struck(c,o,W_,u,Math.min(.2,Math.sin(q.A)));MET=null;bit++;if(o.foe&&!o.dead&&W_.kb>=5)o.cd=Math.max(o.cd||0,STRIKE.stagger)}
+      q.hit.add(o);const u=sw_?Math.sign(o.x-c.x)||q.f:Math.cos(q.A);MET=o.foe?null:{o,k:partMet(c,o,q,part)};struck(c,o,W_,u,Math.min(.2,Math.sin(q.A)));MET=null;bit++;if(o.foe&&!o.dead&&W_.kb>=5)reel(o,STRIKE.stagger)}
     for(const o of A){if(q.hit.has(o)||W_.how==='punch'&&q.hit.size||(q.work||sparedPet(c,o))&&q.pet!==o)continue;if(!L.some(([x,y])=>Math.hypot(o.x-x,o.y-y)<o.r*.95+STRIKE.edge))continue;q.hit.add(o);strikeBeast(c,o,W_,sw_?Math.sign(o.x-c.x)||q.f:Math.cos(q.A));bit++}}
   if(bit)q.stop=STRIKE.stop*(W_.kb>=8?1.8:1)};
 function strikeBeast(c,o,W_,u){critNow=R()<(W_.crit||0);const kb=W_.kb*(critNow?1.4:1)*(has(c,'strong')?1.4:1);fx.push({x:o.x-u*6,y:o.y,vx:0,vy:0,t:.35,col:'#fff',big:10});if(W_.burn)o.lit=Math.max(o.lit||0,W_.burn);o.vx=(o.vx||0)+u*kb*.8;o.vy=Math.min(o.vy||0,-1.4-kb*.15);hurtBeast(o,c,W_.d*might(c)*armF(c)*rnd(.85,1.15)*(critNow?2:1),u,o.x,o.y-o.r*.4,'hit');critNow=false}
