@@ -138,7 +138,7 @@ function whistle(c){if(!c)return;let n=0;for(const o of beasts()){if(!myPet_(c,o
   if(!n&&c.sayT<=0)say(c,'Nobody is listening.',2)}
 
 /* ---- what they do on their own ---- */
-const petFoe=(o,w)=>{let b=null,bd=1e9;for(const f of foes){if(f.dead||f.ally!=null||f.nap||f.K&&f.K.dig||Math.abs(f.x-w.x)>TAMESET.guard||Math.abs((f.fl??f.y)-o.y)>110)continue;const d=Math.abs(f.x-o.x);if(d<bd){bd=d;b=f}}return b};
+const petFoe=(o,w)=>{let b=null,bd=1e9;for(const f of foes){if(f.dead||f.ally!=null||f.nap||f.K&&(f.K.dig||f.K.swim)||Math.abs(f.x-w.x)>TAMESET.guard||Math.abs((f.fl??f.y)-o.y)>110)continue;const d=Math.abs(f.x-o.x);if(d<bd){bd=d;b=f}}return b};
 function petMind(o){const c=ridersOf_.get(o.id);
   if(c){/* carried along under its rider */o.x=c.x;o.y=c.fl-o.r;o.vx=(c.mv||0);o.vy=0;o.dir=c.mdir||1;o.st='idle';o.scare=0;o.goal=null;if(o.stay!=null)o.stay=Math.round(c.x);return true}
   if(TALL[o.type]&&o.size>=1&&o.size<TALL[o.type])o.size=Math.min(TALL[o.type],o.size+.002);

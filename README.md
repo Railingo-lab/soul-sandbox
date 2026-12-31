@@ -51,6 +51,7 @@ There are touch controls for phones too.
 
 - **World:** nine regions with caves, dens and an underworld with a lava sea, and beyond them an open sea as wide as all the land, with islands, wrecks and treasure chests. Danger grows with depth.
 - **Boats:** a raft, rowboat, sailboat and motorboat. Passengers and animals can come along.
+- **Life in the sea:** fishing, a diving helmet and swim fins, coral reefs, pearls, sharks and jellyfish. The Kraken sleeps in the deepest part, and slow boats wake it.
 - **Seasons and weather:** four seasons, rain and snow, thunderstorms, fog, strong wind, sandstorms, blizzards and heat waves. Rainwater soaks away instead of flooding the land.
 - **World events:** traders, festivals, wild herds and falling stars, but also nights of the dead, slime tides and earthquakes.
 - **Materials:** about 250 of them, including all 118 elements of the periodic table. They burn, melt, corrode, glow and decay, with air pressure, gas pockets and cave-ins on top. Most elements lie underground, and a particle accelerator makes the rest.
@@ -73,6 +74,8 @@ There are touch controls for phones too.
 
 ![Boats on the open sea, and the map with its islands](pictures/sea-and-boats.png)
 
+![Fishing, diving and fighting the Kraken](pictures/life-in-the-sea.png)
+
 ![Riding a horse, a cow and a deer](pictures/taming-and-riding.png)
 
 ![Fireworks, gas lights and tools made from the elements](pictures/element-uses.png)
@@ -91,7 +94,7 @@ There are touch controls for phones too.
 
 ## Planned
 
-Life in the sea, with fishing, sharks, diving gear and a Kraken, and then kingdoms and war, with a village of your own to lead.
+Kingdoms and war, with a village of your own to lead, people to hire, and orders to give in raids and battles.
 
 ## What's in this repository
 

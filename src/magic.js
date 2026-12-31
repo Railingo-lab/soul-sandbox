@@ -115,12 +115,12 @@ const HEXES={
   raise(by,w,x,y){if(!w||!w.dead||!w.p)return;const X=w.x,Y=floorAt(w.x,w.fl-20),was=w.name;if(!w.foe){for(const o of chars)if(o!==w&&o!==by&&alive(o)&&!o.dead&&(o.bond[w.id]||0)>.3&&Math.abs(o.x-X)<600){feel(o,-.3);if(by)bond(o,by,-.5);say(o,'That was '+was+'!',3);remember(o,'Saw the body of '+was+' walk')}removeBeing(w)}
     const f=addFoe('skeleton',X,Y,1);f.ally=by?by.id:-1;f.allyT=CASTING.raise.secs;f.again=1;f.name=was+"'s bones";noise_('dark',X,Y,{gap:.1,r:1.3});ring(X,Y-40,HEXCOL.raise,70);splash(X,Y,'#6b5a4a',14);const L=foes.filter(o=>o.ally===f.ally);if(L.length>CASTING.raise.most)dropBones(L[0])},
   between(by,w,x,y){const c=by||w;if(!c||c.foe||!c.p)return;let s=by===hero&&by?stepSpot(c):null;if(!s)s=nearSpot(c,140,520);if(!s)return;const puff=()=>{for(let i=0;i<20;i++)fx.push({x:c.x+rnd(-20,20),y:c.fl-rnd(0,100),vx:rnd(-1,1),vy:rnd(-1,1),t:rnd(.4,.8),col:HEXCOL.between,float:1})};
-    puff();shiftBody(c,s[0],s[1]);puff();noise_('dark',c.x,c.fl-50,{gap:.1,r:1.7});if(by===hero&&by&&R()<CASTING.between.follow){const f=addFoe('wraith',c.x-c.face*220,c.fl-120,1);f.t=c;f.lost=6;f.allyT=0;say(c,'Something came back with me.',3)}}};
+    puff();sendBody(c,s[0],s[1]);puff();noise_('dark',c.x,c.fl-50,{gap:.1,r:1.7});if(by===hero&&by&&R()<CASTING.between.follow){const f=addFoe('wraith',c.x-c.face*220,c.fl-120,1);f.t=c;f.lost=6;f.allyT=0;say(c,'Something came back with me.',3)}}};
 /* room for a body with its feet at y */
 const roomAt=(x,y)=>{if(x<60||x>W-60||y<150||y>(CH-8)*CS)return false;for(let b=6;b<100;b+=9)for(const a of[-13,0,13])if(SOLID(at_(x+a,y-b)))return false;return true};
 function stepSpot(c){const x0=c.x,y0=c.fl-50,dx=aimX-x0,dy=aimY-y0,l=Math.hypot(dx,dy);for(let d=Math.min(l,CASTING.between.far);d>=60;d-=10)for(const up of[0,-12,-26,-44]){const x=x0+dx/l*d,y=y0+dy/l*d+50+up;if(roomAt(x,y))return[x,y]}return null}
 function nearSpot(c,a,b){for(let i=0;i<160;i++){const q=R()*6.3,d=rnd(a,b),x=c.x+Math.cos(q)*d,y=c.fl+Math.sin(q)*d;if(roomAt(x,y))return[x,y]}return null}
-function shiftBody(c,x,y){const dx=x-c.x,dy=y-c.fl;c.x=x;c.fl=y;c.hvy=0;for(const k of P){const q=c.p[k];q.x+=dx;q.px+=dx;q.y+=dy;q.py+=dy}if(c.act)release(c)}
+function sendBody(c,x,y){const dx=x-c.x,dy=y-c.fl;c.x=x;c.fl=y;c.hvy=0;for(const k of P){const q=c.p[k];q.x+=dx;q.px+=dx;q.y+=dy;q.py+=dy}if(c.act)release(c)}
 /* people who see forbidden magic trust you less */
 function frighten(by){for(const o of chars)if(o!==by&&!o.dead&&alive(o)&&Math.abs(o.x-by.x)<480&&Math.abs(o.fl-by.fl)<220&&clear_(o.p.neck.x,o.p.neck.y,by.p.neck.x,by.p.neck.y)){bond(o,by,-.05);if(o.sayT<=0&&R()<.3)say(o,pick(['What was that?!','That is not right.','Stay away from me.','Where did you learn that?']),2.4)}}
 
@@ -153,7 +153,7 @@ const WAKING={
   drain(c){c.hp=Math.max(.3,c.hp-.3);splash(c.x,c.p.neck.y,BLOODNOW(c),26);for(const u of[-1,1])guardAt('ghoul',c,u);return'It drinks first.'},
   raise(c){for(let i=0;i<3;i++){const s=nearSpot(c,60,260)||[c.x,c.fl];bones.push({x:s[0],y:floorAt(s[0],s[1]-20),t:1+i*1.2,free:false,k:i===2?'archer':'skeleton'})}return'The floor is full of hands.'},
   soulfire(c){for(const u of[-1,1])paint(4,c.x+u*70,c.fl-20,3,.8);const k=['handB','handA'].find(k=>!gone(c,k));if(k)harm(c,k,.62,'burn',null,0);c.burn=Math.max(c.burn||0,.8);return'The page burns your hand black.'},
-  between(c){const s=nearSpot(c,350,1300);if(s)shiftBody(c,s[0],s[1]);guardAt('wraith',c,-c.face);return'You are somewhere else. You are not alone.'},
+  between(c){const s=nearSpot(c,350,1300);if(s)sendBody(c,s[0],s[1]);guardAt('wraith',c,-c.face);return'You are somewhere else. You are not alone.'},
   wither(c){for(const u of[-1,0,1])paint(M['bloater gas'],c.x+u*60,c.fl-50,3,.9);c.venom=Math.max(c.venom||0,7);return'The pages breathe out. Do not breathe in.'}};
 function guardAt(kind,c,u){for(const d of[130,90,60,30]){const x=c.x+u*d,y=FOES[kind].fly?c.fl-60:floorAt(x,c.fl-40);if(!SOLID(at_(x,y-20))){const f=addFoe(kind,x,y,false);f.t=c;f.lost=6;f.cd=1.5;return f}}}
 function openTome(c,s,k){const i=c.inv.indexOf(s);if(hero!==c||c.dead||i<0||c.spells.includes(k))return;c.at=i;handOn(c);spend(c);c.spells.push(k);c.spell=k;remember(c,'Read a forbidden tome and learned '+SPELLS[k].n);feel(c,-.1);if(k==='raise')for(const o of chars)if(o!==c&&o.bond[c.id]>0)o.bond[c.id]=Math.max(0,o.bond[c.id]-TOLL.sour);

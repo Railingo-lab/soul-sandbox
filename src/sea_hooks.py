@@ -24,3 +24,10 @@ s=s.replace("beasts().length<130","beasts().filter(q=>q.x<OW).length<130")
 hook("h=Math.round(w*.24),x=low","h=Math.round(w*.15),x=low"); hook("w=Math.min(low?170:420,","w=Math.min(low?240:620,"); hook("const mw=420,mh=120;","const mw=840,mh=120;")
 # far out at sea the hills on the horizon sink away
 hook("h=H*(.55+u*.75);","h=H*(.55+u*.75)*(1-.8*cl((cam.x-OW)/5000));")
+# a breath under water lasts longer, and much longer with diving gear
+hook("(wetHead?1:c.buried?.22:.5)*(1-fresh/.35)/60","(wetHead?1/(typeof breathOf==='function'?breathOf(c):1):c.buried?.22:.5)*(1-fresh/.35)/60")
+# sea monsters: every part of an arm of the Kraken can be hit, and people ashore ignore what swims
+hook("const coils=o=>{const L=[];","const coils=o=>{const L=[];if(o.K&&o.K.arm)return armPts(o,9);")
+hook("for(const f of foes)if(Math.abs(f.x-c.x)<330&&","for(const f of foes)if(!(f.K.swim&&!(c.wet>8))&&Math.abs(f.x-c.x)<330&&")
+# a player who becomes king keeps the hat they wear (a diving helmet, say) and gets the crown in the bag
+hook("if(c.gear.head)addThing(c.gear.head,c.x,c.fl-60);c.gear.head='crown';","if(c.gear.head&&isPl(c))handTo(c,'crown');else{if(c.gear.head)addThing(c.gear.head,c.x,c.fl-60);c.gear.head='crown'}")
