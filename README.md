@@ -61,8 +61,8 @@ There are touch controls for phones too.
 - **Uses for the elements:** alloys such as bronze and steel for better tools and weapons, fireworks in seven colors, magnets, gas lights, an atom battery and thermite.
 - **Peoples:** humans, dwarfs, elves, orcs, androids, aliens and zombies.
 - **Souls:** traits, needs, friendships, families and four languages. You can see why someone feels as they do, and their core memories, scars, fears and family tree.
-- **Villages:** rulers, borders, alliances, wars, discoveries and public buildings. Grown villagers take a trade, such as farmer, smith, healer or merchant, and get better at it. You can buy, sell and order goods at the village market.
-- **Kingdoms and war:** found a village or win one over and lead it. Choose what it builds, take followers along, make allies, declare war and order attacks.
+- **Villages:** rulers, borders, alliances, wars, discoveries and public buildings. Grown villagers have one of 12 jobs, such as farmer, smith, guard or hunter, and get better at it. They carry the tools of their job, fight with them if they must, and keep weapons and armor they find at home for war. You can buy, sell and order goods at the village market.
+- **Kingdoms and war:** found a village or win one over and lead it. Choose what it builds and who does which job, take followers along, make allies, declare war and order attacks.
 - **Creatures:** more than 20 kinds of monster and 10 kinds of animal. Spiders climb walls and ceilings and spin webs.
 - **Taming and riding:** win an animal over with food it likes, then name it, saddle it or have it follow you. You can ride horses, cows and deer, and dogs and foxes fight beside you.
 - **Combat:** no single health bar. Ten body parts can be hurt or lost, wounds bleed, and lost limbs can be replaced.
@@ -75,6 +75,8 @@ There are touch controls for phones too.
 - **Electricity:** generators, power banks, poles and wires that run lamps, heaters, fans, pumps, shock coils and mining rigs.
 - **Signals and machines:** levers, buttons, pressure plates, timers, sensors and logic boxes that work pistons, trapdoors, gates, actuators and dart traps.
 - **Magic:** elements, healing and gifts, learned by study, from books or from friends. Five forbidden tomes lie deep underground, each with its own guardian.
+
+![Villagers in the clothes of their jobs, with their tools](pictures/villager-jobs.png)
 
 ![Followers, orders and the kingdom window](pictures/kingdoms-and-war.png)
 
@@ -97,10 +99,6 @@ There are touch controls for phones too.
 ![The five tome guardians: Lich, vampire, black daemon, phase stalker and plague bearer](pictures/tome-guardians.png)
 
 ![Spiders and their webs in a dark cave](pictures/spiders.png)
-
-## Planned
-
-Villagers with visible jobs, such as guard, hunter and lumberjack, who carry the tools of their trade, defend themselves with them, and pick up weapons and armor they find.
 
 ## What's in this repository
 

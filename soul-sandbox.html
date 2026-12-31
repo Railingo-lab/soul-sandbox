@@ -1211,8 +1211,8 @@ function think(c){
   const kit=near(c,freeObj(c,o=>o.type==='medicine'||o.type==='potion'));if(kit&&(c.hp<.75||c.sick>0)&&c.species!=='android')add(2.2*(1-c.hp)+(c.sick>0?4:.5),'heal',kit);
   if(c.species==='android'&&bat&&c.hp<.75)add(1.5,'charge',bat);
   const tome=near(c,freeObj(c,o=>o.type==='spellbook'));if(tome&&c.spells.length<5)add(.55+.4*T.curious,'study',tome);
-  const wearable=near(c,freeObj(c,o=>o.slot&&!c.gear[slotOf(c,o)]));if(wearable)add(.95,'equip',wearable);
-  if(!c.hold&&T.brave>.45){const w=near(c,freeObj(c,o=>(['staff','bow'].includes(o.type)||isArm(o.type))||o.type==='gun'&&o.ammo>0));if(w)add(.55*T.brave,'arm',w)}
+  const wearable=near(c,freeObj(c,o=>o.slot&&!(SUIT[o.type]&&homeOf(c))&&unattended(o)&&!c.gear[slotOf(c,o)]));if(wearable)add(.95,'equip',wearable);
+  if(!c.hold&&T.brave>.45){const w=near(c,freeObj(c,o=>(['staff','bow'].includes(o.type)||isArm(o.type)&&!homeOf(c))&&unattended(o)||o.type==='gun'&&o.ammo>0));if(w)add(.55*T.brave,'arm',w)}
   const gem=near(c,freeObj(c,o=>o.type==='crystal'));if(gem&&c.spells.length&&c.mana<.6)add(1.1,'absorb',gem);
   const hurt=chars.filter(o=>!o.dead&&Math.abs(o.x-c.x)<900&&alive(o)&&o.hp<.7&&(o===c||(c.bond[o.id]||0)>-.2)).sort((a,b)=>a.hp-b.hp)[0];
   if(hurt&&c.spells.includes('mend')&&c.mana>.35)add(1.6,'cast',null,{who:hurt,spell:'mend'});
@@ -1562,10 +1562,10 @@ const gap=(a,b)=>{let m=1e9,p=null;for(const s of townsOf(a))for(const t of town
 function march(c,k,x,extra){release(c);c.trek={k,x:cl(x,LX0+30,LX1-30),until:time+60+Math.abs(x-c.x)/45,fails:0,...extra};c.wait=rnd(0,1)}
 const homeward=c=>{const t=townOf(c);c.blade=0;if(t)march(c,'home',t.x+rnd(-200,200));else c.trek=null};
 function raidOn(r,foe){const [,p]=gap(r,foe);if(!p)return;const [s,t]=p,f=folkOf(s).filter(c=>!young(c)&&c.limp<=0&&!c.trek&&!(c.arr>0)&&c.hp>.6&&!(c.rout>time)&&!aged(c)).sort((a,b)=>b.trait.brave-a.trait.brave),n=Math.min(5,Math.floor(f.length*.65));if(n<2)return;
-  const z={id:uid++,by:r.id,on:foe.id,town:t.id,born:time,clear:0,ids:[]};f.slice(0,n).forEach((c,i)=>{z.ids.push(c.id);c.blade=c.hold&&isArm(c.hold.type)?0:s.res.iron>=3?1:0;if(c.blade&&!c.hold)s.res.iron-=3;march(c,'raid',t.x+(i-n/2)*40,{raid:z});say(c,i?'For '+r.name+'!':'To '+t.name+'!',4);remember(c,'Marched on '+t.name)});raids.push(z);log(r.name+' marches on '+t.name+' with '+n+' fighters.',r.col,true)}
+  const z={id:uid++,by:r.id,on:foe.id,town:t.id,born:time,clear:0,ids:[]};f.slice(0,n).forEach((c,i)=>{z.ids.push(c.id);c.blade=c.hold&&isArm(c.hold.type)?0:s.res.iron>=3&&!fightW(c)?1:0;if(c.blade&&!c.hold)s.res.iron-=3;march(c,'raid',t.x+(i-n/2)*40,{raid:z});say(c,i?'For '+r.name+'!':'To '+t.name+'!',4);remember(c,'Marched on '+t.name)});raids.push(z);log(r.name+' marches on '+t.name+' with '+n+' fighters.',r.col,true)}
 const enemy=(c,o)=>o!==c&&grown(o)&&o.limp<=0&&!(o.rout>time)&&!!o.town&&!!c.town&&(c.trek&&c.trek.k==='raid'||o.trek&&o.trek.k==='raid'||band_(c)||band_(o))&&atWar(realmOf(townOf(c)),realmOf(townOf(o)));
 function martial(c){if(!c.town||c.rout>time||c.act&&['battle','flee','brawl'].includes(c.act.type)||!raids.length)return;const f=near(c,chars.filter(o=>enemy(c,o)),young(c)?320:440);if(!f)return;
-  if(young(c)||c.trait.brave<.25&&!c.trek){start(c,'flee',f,{gun:1});say(c,'Raiders!');return}if(!c.blade&&!c.hold&&!c.trek&&pay(c,{iron:3}))c.blade=1;start(c,'battle',null,{who:f})}
+  if(young(c)||c.trait.brave<.25&&!c.trek){start(c,'flee',f,{gun:1});say(c,'Raiders!');return}if(!c.blade&&!c.hold&&!c.trek&&!fightW(c)&&pay(c,{iron:3}))c.blade=1;start(c,'battle',null,{who:f})}
 function fallTo(t,z){const win=realms.find(r=>r.id===z.by),lose=realmOf(t);if(!win||!lose)return;t.realm=win.id;t.from=t.from||lose;t.taken=time;{const k=lose.know.find(k=>ready(win,k));if(k)teach(win,k,'seized the secrets of')}const loot=20;for(const k in t.res)t.res[k]=Math.max(0,t.res[k]-loot);log(win.name+' captured '+t.name+'!',win.col,true);for(const c of folkOf(t)){feel(c,-.25);remember(c,t.name+' fell to '+win.name)}
   const l=byId(lose.leader);if(l&&l.town===t.id){uncrown(l);lose.leader=0}if(!townsOf(lose).length)fall(lose);else if(R()<.6)setWar(win,lose,false)}
 function fall(r){uncrown(byId(r.leader));realms=realms.filter(q=>q!==r);for(const k in rels)if(k.split('_').includes(''+r.id))delete rels[k];log(r.name+' is no more.',r.col,true)}
@@ -1644,8 +1644,8 @@ function civic(c,a,o,dt){const t=townOf(c),sp=c.species;
     if(k.k==='raid'){const g_=homes.find(h=>h.pub==='gate'&&h.done&&!h.broken&&h.town===k.raid.town&&Math.abs(h.x-c.x)<70&&Math.sign(h.x-c.x)===Math.sign(k.x-c.x));if(g_){c.walk=0;c.face=Math.sign(g_.x-c.x)||1;a.g=(a.g||0)+dt;c.reach={x:c.p.neck.x+c.face*(20+Math.sin(time*9)*20),y:c.p.neck.y+6};g_.hp-=dt;if(R()<.08)splash(g_.x,g_.y-50,'#8b9094',3,-c.face);if(g_.hp<=0){g_.broken=true;for(const q of g_.plan)if(q[1]===M.door)put(q[0],0);log('The gate of '+(towns.find(q=>q.id===g_.town)||{}).name+' was broken!','#c8453d',true)}break}}
     if(go(c,k.x,k.k==='envoy'?46:60,1.45))arrive(c,k);break}
   case'battle':{const w=a.who;if(bowman(c)&&enemy(c,w)&&Math.abs(w.x-c.x)>90&&Math.abs(w.x-c.x)<340&&clear_(c.x,c.p.neck.y,w.x,w.p.neck.y))return start(c,'bow',null,{who:w});if(!enemy(c,w)||Math.abs(w.x-c.x)>650||Math.abs(w.fl-c.fl)>130)return done(c,.15);
-    if(Math.abs(w.x-c.x)<46||go(c,w.x,44,1.4)){c.walk=0;c.face=Math.sign(w.x-c.x)||1;a.t=0;a.s=(a.s||0)+dt;const k=a.s/.62,arm=c.blade||c.hold&&isArm(c.hold.type),n=c.p.neck;c.swing=k<.6?-.7*k:1.5;c.reach={x:n.x+c.face*(k<.6?12:42),y:n.y+(k<.6?-14:10)};
-      if(k>=1){a.s=0;const d=(arm?.2:.11)*(has(c,'strong')?1.5:1)*rnd(.6,1.3);
+    if(Math.abs(w.x-c.x)<46+poleOf(c)||go(c,w.x,44+poleOf(c),1.4)){c.walk=0;c.face=Math.sign(w.x-c.x)||1;a.t=0;a.s=(a.s||0)+dt;const k=a.s/.62,arm=armed(c),n=c.p.neck;c.swing=k<.6?-.7*k:1.5;c.reach={x:n.x+c.face*(k<.6?12:42),y:n.y+(k<.6?-14:10)};
+      if(k>=1){a.s=0;const d=(arm?cl(armD(c)*.9,.13,.28):.11)*(has(c,'strong')?1.5:1)*rnd(.6,1.3);
         if(w.hp-d<=0&&R()<.65){w.hp=.08;yieldTo(w,c);knock(w,c.face*6,-3,2);return done(c,.3)}wound(w,c,d,c.face,w.x,w.p.neck.y+12,'cut');
         if(w.dead){rel(realmOf(t),realmOf(townOf(w))||{id:0}).v-=.05;log(w.name+' fell in battle against '+c.name+'.','#8b8b85');return done(c,.4)}
         if(w.hp<.36)yieldTo(w,c);else if(w.limp<=0&&(!w.act||w.act.type==='flee'))start(w,'battle',null,{who:c})}}break}
@@ -1820,7 +1820,7 @@ const FOES={
 };
 /* everything that can be thrown, spat or shot */
 const SHOT={arrow:{},knife:{},pellet:{col:'#5a5550',r:2.2},bone:{v:9.5,g:.03,d:.17,col:'#e4dfcb'},ember:{v:5.5,d:.13,col:'#f08a2e',fire:1},magma:{v:7,g:.06,d:.3,col:'#f0642e',fire:1,r:10},flame:{v:6.5,d:.09,col:'#ff9a3a',fire:1,n:5,r:9},glob:{v:6,g:.08,d:.07,col:'#8fb04a',web:3},acid:{v:6.5,g:.08,d:.26,col:'#c4f04a',venom:5,r:9},hex:{v:4.2,d:.24,col:'#7fe0ff',home:1,r:8}};
-const bowman=c=>c.species==='elf'&&!young(c)||c.hold&&c.hold.type==='bow';
+const bowman=c=>c.species==='elf'&&!young(c)||c.hold&&c.hold.type==='bow'||!c.hold&&toolOf(c)==='bow';
 let foes=[],darts=[],EYES=[];laws.dead=true;laws.foes=true;laws.sky=true;
 SPEED.monster=1;TOUGH.monster=.42;BLOOD.monster='#7a2320';SPAN.monster=[1e9,1e9];
 const everyone=()=>chars.concat(foes),deepOf=(x,y)=>y-surfaceY(x);
@@ -1920,7 +1920,7 @@ function foesTick(){for(const f of [...foes]){if((gridT+f.id)%20===0)f.on=f.kind
   darts=darts.filter(q=>q.t>0)}
 
 /* ---------- courage: who fights, and who runs ---------- */
-const armed=c=>c.blade||c.hold&&isArm(c.hold.type)||!!c.shaft&&c.species!=='alien';
+const armed=c=>c.blade||!!fightW(c)||c.hold&&isArm(c.hold.type)||!!c.shaft&&c.species!=='alien';
 function nerve(c,z){const th=z.foe?z.K.th*(z.size<1?.6:1):alive(z)?(z.sz||1)*(BRAWN[z.species]||1)*(armed(z)?1.3:.9)*(.5+z.hp*.5):z.zk==='runner'?1.1:.85,pals=chars.filter(o=>o!==c&&grown(o)&&o.limp<=0&&Math.abs(o.x-c.x)<280&&Math.abs(o.fl-c.fl)<90&&!(o.act&&o.act.type==='flee')&&(alive(z)?false:true)).length,mob=alive(z)?0:chars.filter(o=>o!==z&&!alive(o)&&!o.dead&&o.limp<=0&&Math.abs(o.x-c.x)<240).length+foes.filter(o=>o!==z&&o.t===c).length;
   return c.trait.brave+(c.hp-.6)*.6+.17*Math.min(4,pals)-(th-1)*.38-mob*.13+(armed(c)?.22:0)+(c.gear.body?.12:0)+(has(c,'strong')?.4:0)+({orc:.28,dwarf:.15,android:.5}[c.species]||0)-(aged(c)?.2:0)}
 function runFrom(c,z,gun){const m=c.fl>surfaceY(c.x)+60&&(c.shaft||mineOf(c));if(m&&!(Math.sign(m.x-c.x)===Math.sign(z.x-c.x)&&Math.abs(m.x-c.x)>30&&Math.abs(z.x-c.x)<Math.abs(m.x-c.x)+40)){start(c,'surface',null,{fast:1});c.shaft=m}else start(c,'flee',z,gun?{gun:1}:{})}
@@ -2043,7 +2043,7 @@ function react(c,by,how){const a=c.act&&c.act.type;if(['battle','brawl','duel'].
 const MOVES=[{n:'jab',d:.1,t:.36},{n:'cross',d:.14,t:.44},{n:'kick',d:.17,t:.56},{n:'shove',d:.06,t:.5}];
 function brawl(c,a,dt){const w=a.who,foe=!alive(w);if(!w||w.dead||!(chars.includes(w)||foes.includes(w))||w.sham>0||!foe&&(w.rout>time||w.limp>0)||Math.abs(w.x-c.x)>430||Math.abs(w.fl-c.fl)>(w.K&&w.K.fly?170:120))return done(c,.3);a.t=Math.min(a.t,14);
   a.age=(a.age||0)+dt;if(c.hp<.24&&c.trait.brave<.75&&foe&&c.species!=='android'&&Math.abs(w.x-c.x)>50){runFrom(c,w);say(c,'I cannot do this!');return}
-  const d=Math.abs(w.x-c.x),near_=40+(w.K?w.K.r*.6:0),arm=armed(c);c.pose='guard';c.face=Math.sign(w.x-c.x)||c.face;if(a.mv==null&&d>near_){c.strike=null;if(!go(c,w.x,near_-6,1.55)&&c.stuck<=.8)c.pose=d<140?'guard':'stand';if(a.age>16)done(c,1);return}
+  const d=Math.abs(w.x-c.x),near_=40+poleOf(c)+(w.K?w.K.r*.6:0),arm=armed(c);c.pose='guard';c.face=Math.sign(w.x-c.x)||c.face;if(a.mv==null&&d>near_){c.strike=null;if(!go(c,w.x,near_-6,1.55)&&c.stuck<=.8)c.pose=d<140?'guard':'stand';if(a.age>16)done(c,1);return}
   c.walk=0;if(a.mv==null){a.mv=arm?4:R()<.12&&!w.K?3:Math.floor(R()*3);a.s=-(arm?.1:.05)-R()*.14;a.hit=0}
   a.s+=dt;const V=arm?{n:'slash',d:armD(c),t:.5}:MOVES[a.mv]||MOVES[0],k=cl(a.s/V.t);c.strike={n:V.n,e:k<.45?-k*.7:k<.65?(k-.45)*5:1-(k-.65)*2.6};c.swing=arm?(k<.5?-1.2*k:1.4):0;if(arm){const n=c.p.neck;c.reach={x:n.x+c.face*(k<.5?8:42),y:n.y+(k<.5?-20:12)}}
   if(k>.6&&!a.hit){a.hit=1;c.x+=c.face*3;if(Math.abs(w.x-c.x)<near_+20){let q=V.d*(BRAWN[c.species]||1)*(has(c,'strong')?2.2:1)*(.65+.35*c.hp)*rnd(.75,1.25);const X=w.x-c.face*6,Y=w.p.neck.y+(V.n==='kick'?28:4);if(!foe&&R()<.18||w.jump){say(w,'Missed!',1);return}
@@ -2884,10 +2884,10 @@ function drawBeing(c){
   if(c.gold>0){c.gold=c.frozen>0?c.frozen:0}
   if(c.frozen>0)chrIce(c,K,p);
   if((has(c,'ward')&&c.ward<=0||c.guard)&&!c.dead){g.strokeStyle='rgba(90,160,200,.45)';g.lineWidth=2;g.beginPath();g.ellipse(p.hip.x,p.hip.y-22,40,76,0,0,7);g.stroke()}
-  if(sm)g.restore();if(c.hold&&!(c.hold.type==='bow'&&c.act&&c.act.type==='bow'))drawThing(c.hold);else if(c.blade&&c.limp<=0)drawThing({type:'sword',x:c.p.haB.x,y:c.p.haB.y,a:c.face*(.5+(c.act&&c.act.type==='battle'?c.swing||0:0)),r:9});if(sm)small();
+  if(sm)g.restore();if(c.hold&&!(c.hold.type==='bow'&&c.act&&c.act.type==='bow'))drawThing(c.hold);else if(!c.blade&&!c.hold)drawTool(c);else if(c.blade&&c.limp<=0)drawThing({type:'sword',x:c.p.haB.x,y:c.p.haB.y,a:c.face*(.5+(c.act&&c.act.type==='battle'?c.swing||0:0)),r:9});if(sm)small();
   chrFront(c,K,p);chrStatus(c,K,p);if(sm)g.restore();
-  if(c.act&&c.act.type==='bow'){const h=c.p.haB,n=c.p.neck,q=Math.atan2(h.y-n.y,h.x-n.x),k=c.drawn||0;g.save();g.translate(h.x,h.y);g.rotate(q);g.strokeStyle='#7a5230';g.lineWidth=3.4;g.beginPath();g.arc(-16,0,25,-1.05,1.05);g.stroke();g.strokeStyle='#e9e4d0';g.lineWidth=1.2;g.beginPath();g.moveTo(-4,-22);g.lineTo(-6-k*18,0);g.lineTo(-4,22);g.stroke();line({x:-6-k*18,y:0},{x:14,y:0},2,'#8a6238');g.restore()}
-  if(c.act&&c.act.type==='brawl'&&c.shaft&&!c.blade&&!(c.hold&&isArm(c.hold.type))){const h=c.p.haB;g.save();g.translate(h.x,h.y);g.rotate(c.face*(.3+(c.swing||0)));line({x:0,y:12},{x:0,y:-26},4,'#6b4a2c');g.strokeStyle='#8b9094';g.lineWidth=4.5;g.beginPath();g.arc(0,-10,18,-2.3,-.8);g.stroke();g.restore()}
+  if(c.act&&(c.act.type==='bow'||c.act.type==='stalk'&&c.drawn>0)){const h=c.p.haB,n=c.p.neck,q=Math.atan2(h.y-n.y,h.x-n.x),k=c.drawn||0;g.save();g.translate(h.x,h.y);g.rotate(q);g.strokeStyle='#7a5230';g.lineWidth=3.4;g.beginPath();g.arc(-16,0,25,-1.05,1.05);g.stroke();g.strokeStyle='#e9e4d0';g.lineWidth=1.2;g.beginPath();g.moveTo(-4,-22);g.lineTo(-6-k*18,0);g.lineTo(-4,22);g.stroke();line({x:-6-k*18,y:0},{x:14,y:0},2,'#8a6238');g.restore()}
+  if(c.act&&c.act.type==='brawl'&&c.shaft&&!c.blade&&!fightW(c)&&!(c.hold&&isArm(c.hold.type))){const h=c.p.haB;g.save();g.translate(h.x,h.y);g.rotate(c.face*(.3+(c.swing||0)));line({x:0,y:12},{x:0,y:-26},4,'#6b4a2c');g.strokeStyle='#8b9094';g.lineWidth=4.5;g.beginPath();g.arc(0,-10,18,-2.3,-.8);g.stroke();g.restore()}
   tag(c)
 }
 function tag(c){
@@ -4366,10 +4366,10 @@ RECIPE.armour={iron:14};
 let HITW=null,HITQ=null,SPELLT=null,HITM=1;
 const isArm=t=>!!t&&!!WEP[t]&&['swing','stab'].includes(WEP[t].how)&&t!=='wooden sword';
 /* what a villager does with the weapon in hand */
-const armD=c=>{if(c.blade||!c.hold||!isArm(c.hold.type))return c.blade?.27:.2;const w=WEP[c.hold.type];return cl(w.d*.4/w.t,.2,.32)};
-const strikeWith=by=>HITQ?HITQ.w&&WEP[HITQ.w]||null:HITW||by&&by!==hero&&by.hold&&isArm(by.hold.type)&&!by.blade&&WEP[by.hold.type]||null;
+const armD=c=>{const f=fightW(c);if(f&&TOOLHIT[f]&&(!c.arms||f==='axe'))return TOOLHIT[f];if(f){const w=WEP[f];return cl(w.d*.4/w.t,.2,.32)}if(c.blade||!c.hold||!isArm(c.hold.type))return c.blade?.27:.2;const w=WEP[c.hold.type];return cl(w.d*.4/w.t,.2,.32)};
+const strikeWith=by=>HITQ?HITQ.w&&WEP[HITQ.w]||null:HITW||by&&by!==hero&&fightW(by)&&WEP[fightW(by)]||by&&by!==hero&&by.hold&&isArm(by.hold.type)&&!by.blade&&WEP[by.hold.type]||null;
 blowType=function(by,how){if(how==='blast')return'blast';if(how==='magic')return SPELLT||HITQ&&BALL[HITQ.k]||'burn';if(how==='burn')return'burn';if(how==='rock')return'blunt';if(how==='shot')return HITQ&&BALL[HITQ.k]||'pierce';
-  if(!by)return how==='cut'?'cut':'blunt';if(by.foe)return CLAWS[by.kind]||'cut';if(HITW)return HITW.dt||'blunt';if(by.species==='zombie')return by.lunge>0?'bite':'cut';if(isPl(by))return(WEP[weaponOf(by)]||{}).dt||'blunt';if(by.blade)return'cut';
+  if(!by)return how==='cut'?'cut':'blunt';if(by.foe)return CLAWS[by.kind]||'cut';if(HITW)return HITW.dt||'blunt';if(by.species==='zombie')return by.lunge>0?'bite':'cut';if(isPl(by))return(WEP[weaponOf(by)]||{}).dt||'blunt';if(by.blade)return'cut';if(fightW(by))return(WEP[fightW(by)]||{}).dt||'blunt';
   return by.hold&&isArm(by.hold.type)?WEP[by.hold.type].dt:by.shaft?'stab':'blunt'};
 /* how much a person's armor lets through */
 function throughSuit(c,k,type,by){const A=SUIT[k==='head'?c.gear.head:c.gear.body];if(!A)return 1;let m=A[type]??1;const w=strikeWith(by),t=w&&!SPELLT&&w.thru||0;if(m<1)m=cl(1-(1-m)*(1-t),.05,1);return isLimb(k)?1-(1-m)*.5:m}
@@ -6800,9 +6800,11 @@ const GUILD={
   tailor:{n:'Tailor',at:90,fit:c=>c.trait.curious*.5+.3+(c.species==='elf'?.3:0),makes:[['boots'],['leather armor',{food:6,wood:2}],['padded armor',{food:3,wood:4}],['padded cap',{food:2,wood:2}],['wool coat',{food:5,wood:2}],['leather cap',{food:3}]]},
   healer:{n:'Healer',at:120,fit:c=>c.trait.kind+(has(c,'healer')?1:0),makes:[['bandage'],['poultice',{food:3}],['medicine',null,'medicine']]},
   merchant:{n:'Merchant',at:30,fit:c=>c.trait.curious*.6+c.trait.brave*.5,makes:[]},
-  engineer:{n:'Engineer',at:-90,tech:'engineering',fit:c=>c.trait.curious+(c.species==='android'?.5:0),makes:[['electric lamp'],['wire_',null]].slice(0,0)}};
+  engineer:{n:'Engineer',at:-90,tech:'engineering',fit:c=>c.trait.curious+(c.species==='android'?.5:0),makes:[['electric lamp'],['wire_',null]].slice(0,0)},
+  guard:{n:'Guard',at:0,fit:c=>c.trait.brave*1.4+(c.species==='orc'?.4:0),makes:[]},hunter:{n:'Hunter',at:0,fit:c=>c.trait.brave*.6+c.trait.curious*.4+(c.species==='elf'?.6:0),makes:[]},lumberjack:{n:'Lumberjack',at:0,fit:c=>c.trait.brave*.7+(c.species==='orc'?.3:c.species==='dwarf'?.2:0),makes:[]}};
 for(const k in GUILD)GUILD[k].makes=GUILD[k].makes.filter(([o])=>THINGS[o]&&(o==='torch'||RECIPE[o]||COOK[o]||FOODS[o]));
-const ROLL=['farmer','carpenter','smith','miner','cook','engineer','merchant','tailor','healer','farmer','miner','carpenter'];
+/* a farmer and a guard first; after that villages differ, so that a small one has its own character */
+const ROLLMID=['carpenter','hunter','smith','lumberjack','miner','cook'],ROLL=['engineer','merchant','tailor','healer','farmer','guard','miner','lumberjack','carpenter','hunter'],rollOf=t=>{const i=(t.id||0)%ROLLMID.length;return['farmer','guard',...ROLLMID.slice(i),...ROLLMID.slice(0,i),...ROLL]};
 const worker=c=>alive(c)&&!c.dead&&grown(c)&&!aged(c)&&!c.net&&!c.inv&&c!==hero&&!c.guest,skillOf=c=>c.trade?LIFE_.skill.filter(n=>c.trade.xp>=n).length:0,SKILLED=['learning','skilled','a master'],tradeWord=c=>GUILD[c.trade.k].n+', '+SKILLED[skillOf(c)];
 const costOf=k=>{for(const g_ in GUILD)for(const m of GUILD[g_].makes)if(m[0]===k&&m[1])return m[1];const r=RECIPE[k]||COOK[k]&&COOK[k].need||{};return VILLAGECOST.get(r)||r};
 /* things nobody can simply make are priced by how rare and useful they are */
@@ -6811,9 +6813,10 @@ const worth=(k,f=0,deep=0)=>{if(RAREWORTH[k])return RAREWORTH[k]*(1+[0,.6,1.5][f
 const affords=(t,q)=>Object.keys(q).every(k=>STUFF[k]&&(t.res[k]||0)>=q[k]),spendRes=(t,q)=>{for(const k in q)t.res[k]-=q[k]},gains=(t,k,n)=>{t.res[k]=(t.res[k]||0)+n};
 const goodsN=t=>(t.goods||[]).reduce((n,q)=>n+q.n,0),addGood=(t,o,f,by)=>{const L=(t.goods||[]).map(q=>({...q})),q=L.find(q=>q.o===o&&q.f===f);if(q)q.n++;else L.push({o,f,n:1,by});t.goods=L},dropGood=(t,o,f)=>{const L=(t.goods||[]).map(q=>({...q})),q=L.find(q=>q.o===o&&q.f===f);if(!q||q.n<1)return false;q.n--;t.goods=L.filter(q=>q.n>0);return true};
 /* ---- who does what ---- */
-function guildTick(){for(const t of towns){const F=folkOf(t).filter(worker),r=realmOf(t);if(!r)continue;for(const c of F)if(c.trade&&!GUILD[c.trade.k])c.trade=null;
-    const L=ROLL.filter(k=>!GUILD[k].tech||r.know.includes(GUILD[k].tech)).slice(0,Math.max(2,F.length)),have={};for(const c of F)if(c.trade)have[c.trade.k]=(have[c.trade.k]||0)+1;const need={};for(const k of L)need[k]=(need[k]||0)+1;
-    const miss=L.find(k=>(have[k]||0)<need[k]);if(!miss)continue;let P=F.filter(c=>!c.trade&&!c.trek);if(!P.length)P=F.filter(c=>!c.trek&&c.trade.xp<LIFE_.skill[0]&&have[c.trade.k]>(need[c.trade.k]||0));if(!P.length)continue;const c=P.sort((a,b)=>GUILD[miss].fit(b)-GUILD[miss].fit(a))[0];c.trade={k:miss,xp:0};if(!c.act)say(c,miss==='engineer'?'I want to know how the machines work.':'I will be the '+GUILD[miss].n.toLowerCase()+' here.',3);remember(c,'Became a '+GUILD[miss].n.toLowerCase()+' in '+t.name)}}
+function guildTick(n=0){for(const t of towns){const F=folkOf(t).filter(worker),r=realmOf(t);if(!r)continue;for(const c of F)if(c.trade&&!GUILD[c.trade.k])c.trade=null;
+    const L=rollOf(t).filter(k=>!GUILD[k].tech||r.know.includes(GUILD[k].tech)).slice(0,Math.max(2,F.length)),have={};for(const c of F)if(c.trade)have[c.trade.k]=(have[c.trade.k]||0)+1;const need={};for(const k of L)need[k]=(need[k]||0)+1;
+    const miss=L.find(k=>(have[k]||0)<need[k]);if(!miss)continue;let P=F.filter(c=>!c.trade&&!c.trek);if(!P.length)P=F.filter(c=>!c.trek&&!c.trade.set&&c.trade.xp<LIFE_.skill[0]&&have[c.trade.k]>(need[c.trade.k]||0));if(!P.length)continue;const c=P.sort((a,b)=>GUILD[miss].fit(b)-GUILD[miss].fit(a))[0];c.trade={k:miss,xp:0};if(!c.act&&!n)say(c,miss==='engineer'?'I want to know how the machines work.':'I will be the '+GUILD[miss].n.toLowerCase()+' here.',3);remember(c,'Became '+(/^[AEIOU]/.test(GUILD[miss].n)?'an ':'a ')+GUILD[miss].n.toLowerCase()+' in '+t.name)}
+  if(n<12&&towns.some(t=>realmOf(t)&&folkOf(t).some(c=>worker(c)&&!c.trade&&!c.trek)))guildTick(n+1)}
 const learnTrade=(c,n=1)=>{const a=skillOf(c);c.trade={...c.trade,xp:c.trade.xp+n};if(skillOf(c)>a){say(c,skillOf(c)>1?'They call me a master now.':'My hands know the work now.',3);remember(c,'Became '+SKILLED[skillOf(c)]+' at '+c.trade.k+' work');feel(c,.15)}};
 const shopX=(c,t)=>{const G_=GUILD[c.trade.k],h=G_.shop&&homes.find(h=>h.pub==='workshop'&&h.done&&h.town===t.id)||c.trade.k==='cook'&&homes.find(h=>h.pub==='inn'&&h.done&&h.town===t.id)||c.trade.k==='healer'&&homes.find(h=>/infirm/.test(h.pub||'')&&h.done&&h.town===t.id);return h?h.x-30:depot(t)+G_.at};
 const canMake=(t,k)=>{const r=realmOf(t),L=[];for(const [o,,tech] of GUILD[k].makes)if(!tech||!r||r.know.includes(tech))L.push(o);return L};
@@ -6828,7 +6831,7 @@ const wearNeed=(c,t)=>{if(c.species==='android')return null;for(const q of t.goo
   if(k==='merchant'){const to=marketFor(c,t);if(to&&time>(t.merch||0))add(2.2,'setout',null,{to:to.id});return}
   if(k==='engineer'){const q=gridNeed(t);if(q)add(2.6,'toil',null,{job:{grid:1}});return}
   if(k==='farmer'){const l=objs.filter(o=>o.type==='crop'&&!o.mine&&o.g<1&&Math.abs(o.x-t.x)<1800&&!taken(o,c));if(l.length)add(1.4,'toil',null,{job:{crop:pick(l)}});return}
-  if(k==='miner')return;const q=nextJob(c,t);if(!q&&(k==='carpenter'||k==='smith')&&(t.res.wood||0)<30&&!full(c)&&!job)collect(c,'wood',add,1.5);if(q)add(q.id?5:job?1.2:2.1,'toil',null,{job:q})};
+  if(k==='miner'||k==='guard'||k==='hunter'||k==='lumberjack')return;const q=nextJob(c,t);if(!q&&(k==='carpenter'||k==='smith')&&(t.res.wood||0)<30&&!full(c)&&!job)collect(c,'wood',add,1.5);if(q)add(q.id?5:job?1.2:2.1,'toil',null,{job:q})};
  civic=function(c,a,o,dt){if(a.type==='toil')return toil(c,a,dt);if(a.type==='lamplight')return lampUp(c,a,dt);if(a.type==='fetch')return fetchGood(c,a,dt);if(a.type==='setout')return setOut(c,a);return v0(c,a,o,dt)}}
 const restUp=c=>{c.toilAt=Math.round(time+rnd(...LIFE_.rest));done(c)};
 function toil(c,a,dt){const t=townOf(c),J=a.job;if(!t||!c.trade)return done(c);
@@ -6875,7 +6878,7 @@ function gridWorkBy(c,a,t,dt){const q=a.q||(a.q=gridNeed(t));if(!q||q.o&&!objs.i
   restUp(c)}
 /* a village that is gone leaves its machines to whoever finds them */
 function lifeTick(){for(const o of objs)if(o.vil&&o.type==='generator'){const t=towns.find(t=>t.id===o.vil),off=t&&night()<.08&&(t.res.coal||0)<60?1:0;/* little coal: lights at night only */if(t&&(o.cut||0)!==off){o.cut=off;gridNow=1}}for(const t of towns){if(!t.goods)t.goods=[];if(t.orders)for(const q of t.orders)if(q.by){const c=byId(q.by);if(!c||c.dead||!c.act||c.act.type!=='toil')t.orders=t.orders.map(z=>z===q?{...z,by:0}:z)}}guildTick()}
-let lifeN=0;{const s0=society;society=function(){s0();if(!onGuest()&&++lifeN%(LIFE_.every*60)===0)lifeTick()}}
+let lifeN=0;{const s0=society;society=function(){s0();if(!onGuest()&&(++lifeN===4||lifeN%(LIFE_.every*60)===0))lifeTick()}}
 /* ---- the market in the store ---- */
 const marketAt=c=>c&&!c.dead&&!c.ghost&&c.inv?towns.find(t=>Math.abs(depot(t)-c.x)<170&&Math.abs(c.fl-surfaceY(c.x))<90):null;
 const warm=(c,t)=>{const F=folkOf(t).filter(o=>o!==c&&!o.net);if(!F.length)return 0;const s=F.reduce((n,o)=>n+(o.bond[c.id]||0),0)/F.length;return cl(s*2,-1,1)},inCur=(v,cur)=>Math.max(1,Math.round(v/VAL[cur]));
@@ -6910,7 +6913,7 @@ function drawMart(){const c=hero,t=marketAt(c),p=MART;if(!p)return;if(!t)return 
  hudTick=function(){h0();if(MART)martTick()}}
 addEventListener('keydown',e=>{if(MART&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();shutMart()}},true);
 /* ---- people talk about their work ---- */
-{const a0=answer,WORDS={farmer:['The soil is good this year.','Rain would help the field.'],miner:['It is all about the next vein.','My back! That rock is hard.'],carpenter:['Every tree is a chair, if you ask me.','Mind the shavings.'],smith:['Hot iron waits for nobody.','You break it, I fix it.'],cook:['Taste this. No, taste it!','The secret is more spice.'],tailor:['Stand still, let me look at that sleeve.','Good boots, long life.'],healer:['Keep that wound clean.','An herb for everything.'],merchant:['Buy low, walk far, sell high.','I have seen every market around here.'],engineer:['Can you hear it hum?','One day the lights will never go out.']};
+{const a0=answer,WORDS={guard:['I watch, you sleep.','Nothing gets past me.'],hunter:['The deer are shy this year.','Walk softly. You scare them.'],lumberjack:['An axe is a friend for life.','Timber! I love to shout that.'],farmer:['The soil is good this year.','Rain would help the field.'],miner:['It is all about the next vein.','My back! That rock is hard.'],carpenter:['Every tree is a chair, if you ask me.','Mind the shavings.'],smith:['Hot iron waits for nobody.','You break it, I fix it.'],cook:['Taste this. No, taste it!','The secret is more spice.'],tailor:['Stand still, let me look at that sleeve.','Good boots, long life.'],healer:['Keep that wound clean.','An herb for everything.'],merchant:['Buy low, walk far, sell high.','I have seen every market around here.'],engineer:['Can you hear it hum?','One day the lights will never go out.']};
  answer=function(o,c){if(o.trade&&WORDS[o.trade.k]&&(o.bond[c.id]||0)>=-.2&&R()<.4)return R()<.4&&GUILD[o.trade.k].makes.length?'I am the '+GUILD[o.trade.k].n.toLowerCase()+' here. My things are in the store.':pick(WORDS[o.trade.k]);return a0(o,c)}}
 </script>
 <script>
@@ -7659,7 +7662,7 @@ function ruleAsk(c,w,a,b){if(!c||c.dead||c.ghost)return;const key=plKey(c),r=myR
   if(w==='peace'){if(!q.war||q.ask>time)return;q.ask=Math.round(time+REIGN.peaceGap);const A=mightR(r),B=mightR(o),l=byId(o.leader),p=cl(.25+(A-B)/(A+B+1)*.7+(l?l.trait.kind-.5:0)*.5+(time-q.war)/600,.05,.95);if(R()<p)setWar(r,o,false);else{log(o.name+' will not hear of peace yet.',o.col,true);if(c.sayT<=0)say(c,'They refused.',2.5)}return}
   if(w==='raid'&&q.war){const T_=townById(b);if(!T_||realmOf(T_)!==o)return;const z=raids.find(z=>z.by===r.id);if(z)return;sendRaid(c,r,o,T_)}}
 function sendRaid(c,r,o,t){let s=null,F=[];for(const q of townsOf(r).sort((a,b)=>Math.abs(a.x-t.x)-Math.abs(b.x-t.x))){const all=folkOf(q).filter(m=>grown(m)&&!isPl(m)&&m.band==null&&m.limp<=0&&!m.trek&&!(m.arr>0)&&m.hp>.6&&!(m.rout>time)&&!aged(m)),f=all.sort((a,b)=>b.trait.brave-a.trait.brave).slice(0,Math.min(REIGN.raid,Math.ceil(all.length*REIGN.share)));if(f.length>F.length){F=f;s=q}}
-  if(F.length<2){if(c.sayT<=0)say(c,'We have nobody left to send.',3);return}const z={id:uid++,by:r.id,on:o.id,town:t.id,born:time,clear:0,ids:[],order:1};z.born=Math.round(time+Math.max(0,Math.abs(s.x-t.x)-9000)/70);F.forEach((m,i)=>{z.ids.push(m.id);m.blade=m.hold&&isArm(m.hold.type)?0:s.res.iron>=3?1:0;if(m.blade)s.res.iron-=3;march(m,'raid',t.x+(i-F.length/2)*40,{raid:z});say(m,i%2?'For '+r.name+'!':'To '+t.name+'!',4);remember(m,'Marched on '+t.name)});raids.push(z);c.flag_=1;log(r.name+' marches on '+t.name+' with '+F.length+' fighters, by order of '+c.name+'.',r.col,true)}
+  if(F.length<2){if(c.sayT<=0)say(c,'We have nobody left to send.',3);return}const z={id:uid++,by:r.id,on:o.id,town:t.id,born:time,clear:0,ids:[],order:1};z.born=Math.round(time+Math.max(0,Math.abs(s.x-t.x)-9000)/70);F.forEach((m,i)=>{z.ids.push(m.id);m.blade=m.hold&&isArm(m.hold.type)?0:s.res.iron>=3&&!fightW(m)?1:0;if(m.blade)s.res.iron-=3;march(m,'raid',t.x+(i-F.length/2)*40,{raid:z});say(m,i%2?'For '+r.name+'!':'To '+t.name+'!',4);remember(m,'Marched on '+t.name)});raids.push(z);c.flag_=1;log(r.name+' marches on '+t.name+' with '+F.length+' fighters, by order of '+c.name+'.',r.col,true)}
 const giftFrom=t=>{const k=PAYS.filter(k=>(t.res[k]||0)*VAL[k]>=REIGN.gift).sort((a,b)=>t.res[b]*VAL[b]-t.res[a]*VAL[a])[0];return k?[k,inCur(REIGN.gift,k)]:(t.res.wood||0)>=70?['wood',50]:null};
 const buildWhy=(t,k)=>{const B=BUILD[k],F=folkOf(t);if(homes.some(h=>h.pub&&!h.done&&h.town===t.id))return'Finish the last building first.';if(homes.filter(h=>h.pub===k&&h.town===t.id).length>=(B.max||(k==='farm'&&F.length>9?2:1)))return'Already built.';if(F.length<B.pop)return'Needs '+B.pop+' people.';if(B.tech&&!realmOf(t).know.includes(B.tech))return'Needs to learn '+B.tech+' first.';if(B.if&&!B.if(t))return'Not needed here.';if(!Object.entries(B.cost||{}).every(([i,v])=>t.res[i]>=v))return'Needs '+costText(B.cost)+'.';return''};
 const foundWhy=c=>{const x=c.x;if(c.x<LX0+500||c.x>LX1-500)return'Nobody would settle out here.';if(c.fl>surfaceY(x)+40||c.wet>8||c.boat)return'It has to stand on open ground.';if(towns.some(t=>Math.abs(t.x-x)<REIGN.found))return'Too close to '+towns.find(t=>Math.abs(t.x-x)<REIGN.found).name+'.';if(inZone(x,200))return'Not here.';if(towns.length>=16)return'There are enough villages in this world.';return''};
@@ -7722,14 +7725,15 @@ let kingSig='',kingN=0,newsN=0;
 function openKing(){shutFolk();if(KING){shutKing();return}if(!hero||hero.ghost||hero.dead)return;KING=boxOf('Kingdom');KING.style.width='min(430px,46vw)';kingSig='';drawKing()}
 const relWord_=q=>q.war?'At war':q.ally?'Allies':q.v>.25?'Friendly':q.v>-.2?'Neutral':'Hostile';
 function drawKing(){const c=hero,p=KING;if(!p)return;if(!c||c.dead||c.ghost)return shutKing();const t=townOf(c),r=realmOf(t),ld=leads(c),B=bandOf(c),near_=chars.filter(w=>w!==c&&!w.dead&&alive(w)&&!isPl(w)&&grown(w)&&w.band!==plKey(c)&&Math.abs(w.x-c.x)<REIGN.near&&Math.abs(w.fl-c.fl)<220).sort((a,b)=>(a.trait.brave<b.trait.brave)*2-1).slice(0,14);
-  const sig=JSON.stringify([kingTab_,c.id,t&&t.id,r&&[r.id,r.leader],B.map(w=>[w.id,w.bo,w.bandT?daysLeft(w):0,Math.round(w.hp*10)]),kingTab_==='Village'?[t&&folkOf(t).length,t&&PAYS.concat(['wood','food']).map(k=>Math.floor((t.res[k]||0)/5)),votes(c),homes.filter(h=>h.pub&&t&&h.town===t.id).map(h=>h.pub+!!h.done),Math.round(c.x/300)]:0,kingTab_==='Kingdoms'?[realms.map(o=>r&&o!==r?[o.id,relWord_(rel(r,o)),rel(r,o).gift>time,rel(r,o).ask>time,Math.round(rel(r,o).v*5),subjects(o).length]:0),raids.map(z=>[z.id,z.ids.length])]:0,kingTab_==='Followers'?[near_.map(w=>[w.id,hireWhy(c,w)]),!!paysFor(c,REIGN.pay)]:0]);if(sig===kingSig)return;kingSig=sig;const top=p.scrollTop;p.replaceChildren();
-  el('h2',r?r.name:'No home',p);const T_=rowOf(p);for(const n of['Village','Followers','Kingdoms']){const b=btn_(T_,n,()=>{kingTab_=n;kingSig='';drawKing()});b.setAttribute('aria-pressed',kingTab_===n);if(kingTab_===n)b.style.background='#8a6420'}btn_(T_,'Close (K)',shutKing);
+  const sig=JSON.stringify([kingTab_,c.id,t&&t.id,r&&[r.id,r.leader],B.map(w=>[w.id,w.bo,w.bandT?daysLeft(w):0,Math.round(w.hp*10)]),kingTab_==='Village'?[t&&folkOf(t).length,t&&PAYS.concat(['wood','food']).map(k=>Math.floor((t.res[k]||0)/5)),votes(c),homes.filter(h=>h.pub&&t&&h.town===t.id).map(h=>h.pub+!!h.done),Math.round(c.x/300)]:0,kingTab_==='Kingdoms'?[realms.map(o=>r&&o!==r?[o.id,relWord_(rel(r,o)),rel(r,o).gift>time,rel(r,o).ask>time,Math.round(rel(r,o).v*5),subjects(o).length]:0),raids.map(z=>[z.id,z.ids.length])]:0,kingTab_==='Jobs'?subjects(r||{id:-1}).map(w=>[w.id,w.trade&&w.trade.k]):0,kingTab_==='Followers'?[near_.map(w=>[w.id,hireWhy(c,w)]),!!paysFor(c,REIGN.pay)]:0]);if(sig===kingSig)return;kingSig=sig;const top=p.scrollTop;p.replaceChildren();
+  el('h2',r?r.name:'No home',p);const T_=rowOf(p);for(const n of['Village','Jobs','Followers','Kingdoms']){const b=btn_(T_,n,()=>{kingTab_=n;kingSig='';drawKing()});b.setAttribute('aria-pressed',kingTab_===n);if(kingTab_===n)b.style.background='#8a6420'}btn_(T_,'Close (K)',shutKing);
   const l=r&&byId(r.leader);
   if(kingTab_==='Village'){if(!t){small_('You belong to no village. Stand in one and move there, or make a village banner and found your own.',p)}else{small_(folkOf(t).length+' people live in '+t.name+'. '+(ld?'You are their leader.':l?l.name+' leads '+r.name+'.':'Nobody leads it.'),p);
       if(!ld){const [n,m]=votes(c);small_(n+' of '+m+' people would choose you. You need half. Talk, trade, bring gifts, heal and defend them.',p);btn_(rowOf(p),'Become the leader',()=>askRule('lead'),n*2<m||l&&isPl(l)&&!l.dead)}
       else{el('h3','Build next',p);const d=rowOf(p);for(const k in BUILD){const y=buildWhy(t,k);if(y==='Already built.'||y==='Not needed here.')continue;const b=btn_(d,BUILD[k].n,()=>askRule('build',t.id,k),y,y||BUILD[k].why+(BUILD[k].cost?' Costs '+costText(BUILD[k].cost)+'.':''));b.style.fontSize='13px'}small_('Hold the mouse over a building to see what it needs. The village builds it by itself from its stores: '+['wood','rock','brick','iron','copper','gold','food'].map(k=>Math.floor(t.res[k]||0)+' '+k).join(', ')+'.',p);
         btn_(rowOf(p),'Step down as leader',()=>askRule('down'))}}
     const q=towns.find(q=>q!==t&&Math.abs(q.x-c.x)<900);if(q)btn_(rowOf(p),'Move to '+q.name,()=>askRule('move',q.id));}
+  else if(kingTab_==='Jobs'){const L=r?subjects(r).filter(w=>!isPl(w)&&grown(w)&&!aged(w)).sort((a,b)=>a.town-b.town||a.id-b.id):[];small_(ld?'Choose what everyone does. The job decides the tool they carry and fight with.':'What everyone in '+(r?r.name:'your village')+' does. Only the leader can change it.',p);let tn=0;for(const w of L){if(w.town!==tn){tn=w.town;el('h3',(townOf(w)||{}).name||'',p)}const d=el('div',null,p);d.className='line';el('span',w.name+(w.trade&&GUILD[w.trade.k]&&!ld?', '+GUILD[w.trade.k].n.toLowerCase():'')+(w.arms||(rackOf(w)&&rackOf(w).rack||[]).length?', has a weapon or armor at home':''),d);if(!ld)continue;const i=el('select',null,d);if(!w.trade)el('option','No job yet',i).value='';for(const k in GUILD){const o=el('option',GUILD[k].n,i);o.value=k}i.value=w.trade?w.trade.k:'';i.onchange=()=>{if(i.value)askRule('trade_',w.id,i.value)};for(const e of['keydown','keyup'])i.addEventListener(e,q=>q.stopPropagation())}}
   else if(kingTab_==='Followers'){small_(B.length+' of '+room_(c)+' follow you.'+(ld?'':' A leader can take '+REIGN.lead+'.')+' J: follow or hold. Shift J: attack where the mouse points.',p);if(B.length){const d=rowOf(p);btn_(d,'Follow',()=>askRule('order',0,'follow'));btn_(d,'Hold here',()=>askRule('order',0,'hold'));for(const w of B){const d=el('div',null,p);d.className='line';el('span',w.name+', '+ORDERS[w.bo||'follow'].toLowerCase()+(w.bandT?', '+daysLeft(w)+' d left':'')+(w.hp<.6?', hurt':''),d);btn_(d,'Send home',()=>askRule('free',w.id))}}
     el('h3','People near you',p);if(!near_.length)small_('Nobody. Go to a village.',p);for(const w of near_){const d=el('div',null,p);d.className='line';const y=hireWhy(c,w),s=el('span',w.name,d);if(y){const u=el('small',' '+y,s);u.style.opacity='.75'}if(!y)hireRow(c,w,d)}}
   else{if(!r)small_('You belong to no kingdom.',p);else{if(!ld)small_('Only the leader of '+r.name+' decides about war and peace.',p);const z=raids.find(z=>z.by===r.id&&z.order);if(z){const d=rowOf(p);el('span',z.ids.map(byId).filter(m=>m&&!m.dead&&m.trek).length+' fighters march on '+(townById(z.town)||{name:'?'}).name+'. ',d);if(ld)btn_(d,'Call them home',()=>askRule('call'))}
@@ -7742,13 +7746,110 @@ const folkAt=c=>{if(!c||c.ghost||c.dead||!c.inv||c.limp>0||opened||MART||shopT||
 /* ---- keys, news and flags over followers ---- */
 {const n0=useNear,d0=draw,h0=hudTick;useNear=function(){if(FOLKC){shutFolk();return}const c=hero,q=folkAt(c);if(q){c.face=Math.sign(q.x-c.x)||1;if(!(q.act&&FIGHTS.includes(q.act.type))){if(!onGuest()){release(q);q.wait=Math.max(q.wait||0,3)}q.face=-c.face}if(c.sayT<=0)say(c,smallTalk(c,q));if(!onGuest()){bond(q,c,.03);bond(c,q,.03)}openFolk(q);return}let w=null;if(c&&!c.ghost&&!c.dead&&c.inv&&!(c.limp>0)&&!opened){const L=chars.filter(w=>w!==c&&alive(w)&&!w.dead&&w.limp<=0&&!isPl(w)&&grown(w)&&Math.abs(w.x-c.x)<85&&Math.abs(w.fl-c.fl)<60);w=near(c,L)}const t0=w&&w.wait;const r=n0();if(w&&w.wait===3.5&&w.face===-c.face&&!KING&&!FOLKC&&!opened&&!MART&&!shopT)openFolk(w);return r};
   hudTick=function(){const r=h0.apply(this,arguments);if(FOLKC)drawFolk();if(KING)drawKing();if(++newsN%3===0)warNews();return r};
-  const e0=drawEyes;drawEyes=function(){e0();const c=hero;if(!c||c.dead||c.ghost)return;const q=FOLKC||KING?null:folkAt(c);if(q){const s='E: talk to '+q.name,y=q.p.head.y-26;g.font='700 12px "Segoe UI",system-ui,sans-serif';g.textAlign='center';g.lineWidth=3.4;g.strokeStyle='rgba(20,28,30,.8)';g.fillStyle='#f2efe6';g.strokeText(s,q.x,y);g.fillText(s,q.x,y);g.textAlign='start'}const r=myRealm(c),col=r?r.col:'#d9a02b';for(const w of bandOf(c)){if(!w.p)continue;const x=w.p.head.x,y=w.p.head.y-34;g.fillStyle='rgba(16,20,26,.6)';g.fillRect(x-1,y-9,2,13);g.fillStyle=col;g.beginPath();if(w.bo==='hold')g.rect(x+1,y-9,9,7);else{g.moveTo(x+1,y-9);g.lineTo(x+11,y-5.5);g.lineTo(x+1,y-2)}g.fill()}}}
+  const e0=drawEyes;drawEyes=function(){e0();const c=hero;if(!c||c.dead||c.ghost)return;const q=FOLKC||KING?null:folkAt(c);if(q){const s='E: talk to '+q.name+(q.trade&&GUILD[q.trade.k]?', '+GUILD[q.trade.k].n.toLowerCase():''),y=q.p.head.y-26;g.font='700 12px "Segoe UI",system-ui,sans-serif';g.textAlign='center';g.lineWidth=3.4;g.strokeStyle='rgba(20,28,30,.8)';g.fillStyle='#f2efe6';g.strokeText(s,q.x,y);g.fillText(s,q.x,y);g.textAlign='start'}const r=myRealm(c),col=r?r.col:'#d9a02b';for(const w of bandOf(c)){if(!w.p)continue;const x=w.p.head.x,y=w.p.head.y-34;g.fillStyle='rgba(16,20,26,.6)';g.fillRect(x-1,y-9,2,13);g.fillStyle=col;g.beginPath();if(w.bo==='hold')g.rect(x+1,y-9,9,7);else{g.moveTo(x+1,y-9);g.lineTo(x+11,y-5.5);g.lineTo(x+1,y-2)}g.fill()}}}
 const typing=e=>e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName||'');
 addEventListener('keydown',e=>{if(e.key==='Escape'&&(KING||FOLKC)){e.preventDefault();e.stopImmediatePropagation();shutKing();shutFolk();return}if(e.repeat||typing(e)||onScreen||!hero||hero.ghost||hero.dead)return;const k=e.key.toLowerCase();if(k==='k')openKing();else if(k==='j'){const B=bandOf(hero);if(e.shiftKey)askRule('order',0,['attack',Math.round(aimX||hero.x),Math.round(aimY||hero.fl)]);else askRule('order',0,B.some(w=>w.bo!=='follow')?'follow':'hold')}},true);
 /* news about your own kingdom, made on each player's own machine */
 let WARS=null,RAIDN=null;
 function warNews(){const c=hero;if(!c||c.ghost||c.dead){WARS=RAIDN=null;return}const r=myRealm(c);if(!r){WARS=RAIDN=null;return}const W=new Set(realms.filter(o=>o!==r&&atWar(r,o)).map(o=>o.name)),Z=new Set(raids.map(z=>z.id)),k=r.id;if(WARS&&WARS.k===k){for(const n of W)if(!WARS.s.has(n))note(r.name+' is at war with '+n+'!');for(const n of WARS.s)if(!W.has(n))note(realms.some(o=>o.name===n)?'Peace with '+n+'.':n+' is no more.');for(const z of raids)if(!RAIDN.has(z.id)&&z.on===k){const t=townById(z.town),b=realmById(z.by);if(t)note('Raiders from '+(b?b.name:'far away')+' march on '+t.name+'!')}}WARS={k,s:W};RAIDN=Z}
 {const c0=charShow;charShow=function(){const was=charSig;c0();const a=hb.about;if(!a||charSig===was||!charSig)return;const r=[...a.querySelectorAll('button')].find(b=>b.textContent==='Elements'||b.textContent==='Research');if(!r)return;const s=el('button','Kingdom');s.style.margin='6px 0 2px 6px';s.title='Your village, your followers, war and peace (K)';s.onclick=()=>{s.blur();openKing()};r.after(s)}}
+</script>
+<script>
+'use strict';
+/* ================= everybody has a job =================
+   The trade decides the clothes and the tool. The tool is carried, swung at work and used to fight with when there is nothing better.
+   Weapons and armor found lying around go home on a rack, and are fetched for a war or a raid. */
+const TOOLKIT={farmer:'hoe',miner:'pickaxe',lumberjack:'axe',carpenter:'hammer',smith:'hammer',cook:'kitchen knife',tailor:'shears',healer:'quarterstaff',merchant:'dagger',engineer:'wrench',guard:'spear',hunter:'bow'},
+  JOBSUIT={farmer:'#8a9a4e',miner:'#6d6a66',lumberjack:'#a8412f',carpenter:'#b98548',smith:'#4b4f55',cook:'#e6dfcf',tailor:'#8a5a94',healer:'#d8e4de',merchant:'#3f6b8f',engineer:'#4c7f86',guard:'#5d6b7c',hunter:'#4f6b3a'},
+  /* what a tool is worth in a villager's fight. Bare hands do about .13, a sword .2 to .3 */
+  TOOLHIT={hoe:.15,hammer:.18,'kitchen knife':.17,shears:.15,wrench:.17,pickaxe:.19,axe:.31,quarterstaff:.17,dagger:.19},
+  POLES={hoe:26,spear:34,halberd:36,quarterstaff:22,pike:50,scythe:22},
+  JOBSET={rack:4,near:1000,shy:260,wait:45,kit:22,far:1500,patrol:[5,12],hunt:[45,90],range:1500,shot:250,keep:2,meat:{deer:9,fox:4,rabbit:3},brave:.45,hunter:.15,tool:-.1};
+for(const [k,d,t,R_,dt,cost,tip] of[['hammer',.17,.42,72,'blunt',{iron:2,wood:3},'a carpenter\'s and smith\'s tool, a short club in a fight'],['kitchen knife',.12,.22,62,'cut',{iron:1,wood:1},'for the kitchen, and quick in a corner'],['shears',.11,.3,60,'stab',{iron:2},'a tailor\'s tool, a poor weapon'],['wrench',.16,.4,70,'blunt',{iron:3},'an engineer\'s tool, heavy enough to hurt']]){
+  WEP[k]={n:k[0].toUpperCase()+k.slice(1),how:'swing',d,t,R:R_,kb:3,crit:.04,dt,tip};LONG[k]=26;BLADE[k]=dt;newThing(k,{r:8,bounce:.1,dir:1},cost,'Equipment',tip)}
+/* the hoe is a polearm: long, slow and weak */
+Object.assign(WEP.hoe,{d:.13,t:.5,R:118,kb:5,dt:'cut',tip:'tills the ground for seeds. Held like a polearm it reaches far, but it is a weak weapon'});LONG.hoe=74;BLADE.hoe='cut';
+ITEMART.hammer=()=>{rect_('#8a5c33',-1.8,-8,3.6,24,1);rect_('#59646a',-9,-15,18,8,1.5);rect_('#8b979d',-9,-15,18,2.5,1)};
+ITEMART['kitchen knife']=()=>{rect_('#4a3420',-1.8,3,3.8,9,1.2);g.fillStyle='#c9d2d6';g.beginPath();g.moveTo(-2,3);g.lineTo(-2,-14);g.quadraticCurveTo(4,-9,4,3);g.fill()};
+ITEMART.shears=()=>{g.lineWidth=2.4;g.strokeStyle='#7d4a86';for(const x of[-4,4]){g.beginPath();g.ellipse(x,9,3.4,4.4,0,0,7);g.stroke()}g.strokeStyle='#c9d2d6';g.lineWidth=3;g.beginPath();g.moveTo(-3,5);g.lineTo(3.5,-14);g.moveTo(3,5);g.lineTo(-3.5,-14);g.stroke()};
+ITEMART.wrench=()=>{rect_('#77858c',-2.2,-9,4.4,23,1.6);g.strokeStyle='#77858c';g.lineWidth=4;g.beginPath();g.arc(0,-13,5,-.7,3.84);g.stroke()};
+
+/* ---- what is in a villager's hands ---- */
+const hired=c=>!!c.trade&&!!GUILD[c.trade.k]&&!isPl(c)&&!c.inv&&alive(c)&&!c.dead&&grown(c);
+function toolOf(c){if(!hired(c)||aged(c)&&c.trade.k!=='healer')return null;const k=c.trade.k;if(k==='guard'){const r=realmOf(townOf(c));return r&&r.know.includes('metal')?'sword':'spear'}return TOOLKIT[k]||null}
+/* what they would fight with now; nothing for bare hands and for a weapon already held */
+function fightW(c){if(!c||c.foe||isPl(c)||c.inv||c.species==='zombie')return null;if(c.hold&&isArm(c.hold.type)||c.blade)return null;if(c.arms&&WEP[c.arms])return c.arms;if(c.hold&&c.hold.type!=='bow')return null;const t=toolOf(c);return t==='bow'?'dagger':t}
+const poleOf=c=>POLES[c.hold&&isArm(c.hold.type)?c.hold.type:fightW(c)]||0;
+const realArms=c=>!!c.blade||!!c.arms||c.hold&&isArm(c.hold.type)||hired(c)&&['guard','hunter','lumberjack'].includes(c.trade.k);
+const FIGHTING=['battle','brawl','duel','flee'],IDLEHANDS=['sleep','dine','eat','sit','drink','dance','court','hug','talk','pet','learn','rule','furn','heal','rest','bandage','bow','shoot','cast','radio','ride','bury','ponder'];
+function toolShown(c){if(c.hold||c.blade||c.limp>0||c.dead||c.pose==='lie'||c.pose==='sleep'||c.wet>40||(handsOf(c)<1))return null;const a=c.act&&c.act.type;if(FIGHTING.includes(a))return fightW(c);if(IDLEHANDS.includes(a)&&!c.arms)return null;if(c.arms)return c.arms;
+  if(!alive(c)||isPl(c)||c.inv||!grown(c))return null;if(a==='mine')return'pickaxe';if(a==='gather')return'axe';if(a==='harvest'||a==='toil'&&c.act.job&&c.act.job.crop)return'hoe';if(a==='build'||a==='furnish'||a==='demolish')return'hammer';if(c.pose==='sit'||c.climb)return null;return toolOf(c)}
+function drawTool(c){const t=toolShown(c);if(!t)return;const h=c.p.haB,n=c.p.neck,z=c.sz||1,f=c.face,work=!!c.reach||c.act&&FIGHTING.includes(c.act.type);let a=t==='bow'?0:POLES[t]?f*.12:f*.4;if(work&&t!=='bow'){const k=cl((h.y-n.y+22)/62);a=f*(k*2-.75)}else if(c.walk>0)a+=Math.sin(c.ph)*.06;
+  g.save();g.translate(h.x,h.y);g.scale(z,z);drawThing({type:t,x:t==='bow'?f*4:0,y:0,a,r:(THINGS[t]||{}).r||9,dir:f,holder:{face:f,p:c.p}});g.restore()}
+/* ---- clothes: a color for the trade, a hat, and an apron or a tabard ---- */
+{const l0=chrLook;chrLook=function(c){const q=hired(c)&&!aged(c)&&JOBSUIT[c.trade.k];if(!q||c.royal)return l0(c);const o=c.cloth;c.cloth=q;try{return l0(c)}finally{c.cloth=o}}}
+function jobDress(c){if(!hired(c)||c.royal||c.limp>0&&c.dead)return;const k=c.trade.k,z=c.sz||1,p=c.p,f=c.face,n=p.neck,h=p.hip,fill=(q,...P)=>{g.fillStyle=q;g.beginPath();P.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()};
+  if(!c.gear.body&&['smith','cook','carpenter','healer'].includes(k)){const q={smith:'#5a3a26',cook:'#fbf8ef',carpenter:'#8a6238',healer:'#b9473f'}[k],ax=(h.x-n.x),ay=(h.y-n.y),at=(u,s)=>[n.x+ax*u+s*z,n.y+ay*u];if(k==='healer'){const [x,y]=at(.42,f*4);g.fillStyle=q;g.fillRect(x-1.6*z,y-6*z,3.2*z,12*z);g.fillRect(x-6*z,y-1.6*z,12*z,3.2*z)}else{fill(q,at(.3,f*-1),at(.3,f*10),at(1.28,f*12),at(1.28,f*-6),at(.75,f*-4));g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=1.2*z;g.beginPath();const a=at(.78,f*-5),b=at(.78,f*11);g.moveTo(...a);g.lineTo(...b);g.stroke()}}
+  if(c.gear.head)return;const H=p.head,A=Math.atan2(H.y-n.y,H.x-n.x)+Math.PI/2;g.save();g.translate(H.x,H.y);g.rotate(A);g.scale(z*f,z);const el_=(q,x,y,a,b)=>{g.fillStyle=q;g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill()},r=(q,x,y,w,v,s=2)=>rect_(q,x,y,w,v,s);
+  if(k==='farmer'){el_('#b48a3a',0,-9,20,3.6);el_('#d8b25c',0,-10.4,19,3);r('#d8b25c',-8.5,-19,17,9,4);r('#8a4a34',-8.5,-13,17,2.4,1)}
+  else if(k==='miner'){r('#c99a2e',-12.5,-17,25,10,7);r('#a87c20',-13,-9,28,2.6,1);r('#5b4a20',7,-16,7,6,2);el_('#fff3c0',12,-13,2.6,2.6)}
+  else if(k==='lumberjack'){r('#7d2c22',-12,-17,24,9.5,5);r('#5a1f18',-12.4,-10,24.8,3.4,1.5);el_('#7d2c22',0,-18,3,2.4)}
+  else if(k==='cook'){r('#fbf8ef',-10,-13,20,6,1.5);el_('#fbf8ef',-5,-17,7,6);el_('#fbf8ef',5,-17,7,6);el_('#fbf8ef',0,-20,7,6);r('rgba(0,0,0,.14)',-10,-9,20,1.4,0)}
+  else if(k==='guard'){r('#7e8b95',-12.5,-17.5,25,12,7);r('#aab6be',-12.5,-17.5,25,3,3);r('#56616a',-13,-7.6,26,2.6,1);r('#7e8b95',8,-8,3.4,8,1);const R_=realmOf(townOf(c));if(R_)r(R_.col,-2,-24,4,8,1.5)}
+  else if(k==='hunter'){g.fillStyle='#3c5429';g.beginPath();g.moveTo(-14,-7);g.quadraticCurveTo(-8,-22,4,-18);g.lineTo(18,-7);g.fill();r('#2c3f1e',-14,-8.5,32,2.6,1);g.strokeStyle='#c8453d';g.lineWidth=2;g.beginPath();g.moveTo(-5,-15);g.lineTo(-14,-25);g.stroke()}
+  else if(k==='engineer'){r('#3d3426',-12.6,-12.5,25.2,3,1);el_('#8fd0da',7,-11,4,3.4);g.strokeStyle='#3d3426';g.lineWidth=1.4;g.stroke()}
+  else if(k==='merchant'){r('#2f4f6b',-11,-16,22,8,4);r('#d9a93c',-11.4,-10,22.8,2.6,1);el_('#2f4f6b',-3,-17,8,3.6)}
+  else if(k==='smith'){r('#7a2f26',-12.2,-13,24.4,4.6,1.5);r('#7a2f26',-16,-12,5,8,1.5)}
+  else if(k==='carpenter'){r('#8a6238',-11.5,-15.5,23,8,4);r('#6b4a28',2,-9.6,16,2.6,1)}
+  else if(k==='tailor'){r('#8a5a94',-11,-16,20,7,4);r('#6b4374',-11,-10.4,20,2.4,1)}
+  g.restore()}
+{const b0=chrFront;chrFront=function(c,K,p){b0(c,K,p);if(cam.z>.2||chrPreview.get(c.p)==null)jobDress(c)}}
+
+/* ---- nerve: a guard stands their ground, a cook with a knife a little ---- */
+{const n0=nerve;nerve=function(c,z){let n=n0(c,z);if(hired(c)){const k=c.trade.k;if(k==='guard')n+=JOBSET.brave;else if(k==='hunter')n+=JOBSET.hunter;else if(!realArms(c)&&fightW(c))n+=JOBSET.tool}return n}}
+
+/* ---- found weapons and armor ---- */
+/* the axe is a digging tool for a player, but a real weapon in a villager's hands. Small tools are quick, and still no match for a sword */
+const MEANWORTH={axe:.81,dagger:.55,'kitchen knife':.4,hammer:.42},weaponly=t=>t==='axe'||isArm(t),armsWorth=t=>{const w=t&&WEP[t];return MEANWORTH[t]||(w&&isArm(t)?w.d/w.t*(1+(w.R||80)/400):0)},suitWorth=t=>{const s=SUIT[t];if(!s)return 0;let n=0;for(const k of['cut','stab','blunt','pierce','bite'])n+=1-Math.min(1,s[k]??1);return n};
+const slotSuit=t=>SUIT[t]&&THINGS[t]?THINGS[t].slot:null;
+/* nobody is using it: not near a player, and not something a player has just put down */
+function unattended(o){if(o.holder||o.fixed||o.furn||o.claim||o.lift||!objs.includes(o))return false;for(const c of chars)if(isPl(c)&&Math.abs(c.x-o.x)<JOBSET.shy&&Math.abs(c.fl-o.y)<260)return false;if(o.thrower&&(isPl(o.thrower)||o.thrower.inv)){o.leftT=o.leftT||Math.round(time);if(time-o.leftT<JOBSET.wait)return false}return true}
+function betterThan(c,o,h){const L=(h&&h.rack||[]).map(q=>q.t),w=armsWorth(o.type),s=slotSuit(o.type);if(w){const own=Math.max(0,...L.map(armsWorth),armsWorth(c.arms),armsWorth(toolOf(c)),c.hold?armsWorth(c.hold.type):0);return w>own*1.08}if(s){const own=Math.max(0,suitWorth(c.gear[s]),...L.filter(t=>slotSuit(t)===s).map(suitWorth));return suitWorth(o.type)>own+.05}return false}
+const rackOf=c=>{const h=homeOf(c);return h&&h.done&&!h.ruin?h:null},onDuty=c=>hired(c)&&c.trade.k==='guard';
+const warned=c=>{const t=townOf(c);return!!t&&raids.some(z=>z.town===t.id&&!z.over)},atWarNow=c=>!!c.trek&&c.trek.k==='raid'||!!c.band||warned(c);
+/* put on what hangs on the rack; what was worn before hangs there instead */
+function suitUp(c,h){const K=h.rack||[];if(!K.length)return false;const left=[];c.kit=c.kit||{};for(const q of K){const s=slotSuit(q.t);if(s){if(suitWorth(q.t)>suitWorth(c.gear[s])){if(c.gear[s])left.push({t:c.gear[s],f:0});c.gear[s]=q.t;c.kit[s]=q.t;if(q.f)(c.fineW=c.fineW||{})[s]=[q.t,q.f]}else left.push(q)}else if(armsWorth(q.t)>armsWorth(c.arms)&&!(c.hold&&armsWorth(c.hold.type)>=armsWorth(q.t))){if(c.arms)left.push({t:c.arms,f:0});c.arms=q.t}else left.push(q)}h.rack=left;return true}
+function hangUp(c,h){const K=[...(h.rack||[])];if(c.arms){K.push({t:c.arms,f:0});c.arms=null}for(const s in c.kit||{})if(c.gear[s]&&c.gear[s]===c.kit[s]){K.push({t:c.gear[s],f:0});delete c.gear[s]}c.kit=null;h.rack=K.slice(-JOBSET.rack-2)}
+{const t0=think;think=function(c){if(!alive(c)||young(c)||isPl(c)||c.inv||!mats)return t0(c);const h=rackOf(c);
+    if(h&&h.rack&&h.rack.length&&!c.kitN&&atWarNow(c)&&!c.arms&&Math.abs(h.x-c.x)<JOBSET.far&&c.fl<surfaceY(c.x)+90&&!chars.some(o=>enemy(c,o)&&Math.abs(o.x-c.x)<330)){c.kitN=1;start(c,'kitup',null,{h});return}
+    if(!atWarNow(c)){c.kitN=0;if((c.arms||c.kit&&Object.keys(c.kit).length)&&!onDuty(c)&&h&&!c.trek){start(c,'kitoff',null,{h});return}}
+    return t0(c)}}
+{const r0=raidOn;raidOn=function(r,foe){const had=new Set(raids),x=r0(r,foe);for(const z of raids)if(!had.has(z))for(const id of z.ids){const c=byId(id),h=c&&!isPl(c)&&rackOf(c);if(h&&h.rack&&h.rack.length&&Math.abs(h.x-c.x)<JOBSET.far){c.kitN=1;c.wait=0;start(c,'kitup',null,{h})}}return x}}
+{const d0=die;die=function(c,by){if(c&&!NET.client&&!isPl(c)&&c.arms&&!c.dead){const o=addThing(c.arms,c.x+rnd(-12,12),c.fl-50);if(o)o.fade=time+LITTER.dead;c.arms=null}return d0(c,by)}}
+{const d0=dropHeld;dropHeld=function(c,ux){if(c&&c.arms&&!isPl(c)&&!NET.client){const o=addThing(c.arms,c.p.haB.x,c.p.haB.y);o.vx=ux*2;o.vy=-2;o.fade=time+LITTER.dead;c.arms=null}return d0(c,ux)}}
+
+/* ---- the new trades at work ---- */
+const wildPrey=t=>objs.filter(o=>o.beast&&JOBSET.meat[o.type]&&!o.holder&&!o.owner&&!o.pl&&o.pl!==0&&!o.name&&!o.bard&&Math.abs(o.x-t.x)<JOBSET.range&&Math.abs(o.y-surfaceY(o.x))<120);
+{const c0=civicThink,v0=civic;
+ civicThink=function(c,add,mine_,job){c0(c,add,mine_,job);const t=townOf(c);if(!t||!alive(c)||isPl(c)||!grown(c)||aged(c))return;const h=rackOf(c);
+  if((h||onDuty(c))&&!c.carry_&&c.fl<surfaceY(c.x)+90){const o=near(c,objs.filter(o=>(weaponly(o.type)||slotSuit(o.type))&&!(THINGS[o.type]||{}).beast&&Math.abs(o.y-c.fl)<140&&betterThan(c,o,h)&&unattended(o)),JOBSET.near);if(o)add(1.5,'salvage',o)}
+  if(!hired(c)||c.shaft||c.trek)return;const k=c.trade.k,dark=night(),free=!(time<(c.toilAt||0));
+  if(k==='guard'){if(free&&(dark<.5||c.id%2===0))add(dark<.5?1.7:3.2,'patrol',null,{x:cl(rnd(t.a-60,t.b+60),LX0+20,LX1-20)})}
+  else if(dark>.45)return;else if(k==='lumberjack'){if(!full(c)&&(t.res.wood||0)<900)collect(c,'wood',add,1.9)}
+  else if(k==='hunter'&&free){const L=wildPrey(t).filter(o=>!taken(o,c)&&Math.abs(o.x-c.x)<1100),n={};for(const o of L)n[o.type]=(n[o.type]||0)+1;const q=near(c,L.filter(o=>n[o.type]>=JOBSET.keep),1100);if(q)add(2,'stalk',null,{q})}};
+ civic=function(c,a,o,dt){const t=townOf(c);switch(a.type){
+  case'patrol':a.age=(a.age||0)+dt;if(a.age>40)return done(c,.2);a.t=0;if(a.s||go(c,a.x,12,.8)){a.s=(a.s||0)+dt;c.walk=0;c.pose='stand';if(t&&!a.f){a.f=1;c.face=Math.sign(c.x-t.x)||1;if(R()<.06)say(c,pick(['All quiet.','Who goes there?','Nothing to report.','I keep my eyes open.']))}if(a.s>3){c.toilAt=Math.round(time+rnd(...JOBSET.patrol));if(c.trade&&R()<.3)learnTrade(c,.4);done(c)}}else if(c.stuck>.6)done(c,.5);return;
+  case'stalk':{const q=a.q;a.age=(a.age||0)+dt;if(!t||!objs.includes(q)||q.holder||a.age>30)return done(c,.3);a.t=0;const d=Math.abs(q.x-c.x);c.face=Math.sign(q.x-c.x)||1;if(d>JOBSET.shot||!clear_(c.x,c.p.neck.y,q.x,q.y)){a.s=0;c.drawn=0;if(d<60)return done(c,1);go(c,q.x,JOBSET.shot-40,1.25);return}
+    c.walk=0;c.pose='stand';a.s=(a.s||0)+dt;const n=c.p.neck,l=Math.hypot(q.x-n.x,q.y-n.y)||1;c.reach={x:n.x+(q.x-n.x)/l*40,y:n.y+(q.y-n.y)/l*40+4};c.drawn=cl(a.s/.9);if(a.s<1.05)return;a.s=0;c.drawn=0;a.n=(a.n||0)+1;fx.push({line:[n.x+c.face*22,n.y+4,q.x,q.y],t:.35,vx:0,vy:0,x:0,y:0,col:'#e8e2d0'});if(typeof SND!=='undefined'&&SND.play)SND.play('bow',c.x,c.fl-50,{gap:.1,v:.5});
+    if(R()<.72){const had=new Set(objs),x=q.x;hurtBeast(q,c,rnd(.4,.7),c.face,q.x,q.y,'hit');if(!objs.includes(q)){let hide=0;const L=objs.filter(z=>!had.has(z)&&Math.abs(z.x-x)<120&&['meat','leather','wool'].includes(z.type));for(const z of L)if(z.type==='leather')hide++;objs=objs.filter(z=>!L.includes(z));t.res.food=(t.res.food||0)+JOBSET.meat[q.type];if(hide)addGood(t,'leather',0,c.name);say(c,pick(['That feeds us for a day.','A clean shot.','Meat for the village.']),2.5);remember(c,'Brought down a '+q.type);learnTrade(c,1);c.toilAt=Math.round(time+rnd(...JOBSET.hunt));return done(c,.5)}}if(a.n>5){c.toilAt=Math.round(time+20);done(c)}return}
+  case'salvage':{const q=a.o;if(a.got){const h=rackOf(c);if(!h||a.t>24&&!(c.act.t=0)&&(a.long=(a.long||0)+1)>3){c.arms=c.arms||(weaponly(a.got.t)?a.got.t:null);c.carry_=0;return done(c)}a.t=Math.min(a.t,20);if(go(c,h.x,30,1.1)){h.rack=[...(h.rack||[]),a.got].sort((x,y)=>armsWorth(y.t)+suitWorth(y.t)-armsWorth(x.t)-suitWorth(x.t)).slice(0,JOBSET.rack+2);c.carry_=0;say(c,pick(['I hope I never need this.','Safe at home, just in case.','That goes on the wall.']),2.6);remember(c,'Hung '+an_thing(a.got.t)+' on the wall at home');a.got=null;done(c)}return}
+    if(!q||!unattended(q)&&!(q.claim===c))return done(c,.4);if(go(c,q.x,20,1.1)){c.walk=0;c.reach=q;a.g=(a.g||0)+dt;if(a.g>.5){objs=objs.filter(z=>z!==q);c.reach=null;const got={t:q.type,f:q.fine||0};if(onDuty(c)){const s=slotSuit(got.t);if(s){c.gear[s]=got.t}else c.arms=got.t;say(c,'This will serve the village well.',2.6);remember(c,'Took up '+an_thing(got.t));return done(c)}a.got=got;c.carry_=1;say(c,'Nobody is using this.',2.2)}}return}
+  case'kitup':{const h=a.h;if(!homes.includes(h)||a.t>25)return done(c);if(go(c,h.x,34,1.7)){c.walk=0;a.s=(a.s||0)+dt;if(a.s>.7){if(suitUp(c,h)){say(c,pick(['Now I am ready.','Where is my '+(c.arms||'armor')+'? There.','For '+(t?t.name:'us')+'!']),2.4)}done(c,.05)}}return}
+  case'kitoff':{const h=a.h;if(!homes.includes(h)||a.t>25){if(!homes.includes(h))c.kit=null;return done(c,2)}if(go(c,h.x,34)){hangUp(c,h);done(c,.4)}return}}
+  return v0(c,a,o,dt)}}
+{const r0=release;release=function(c){if(c&&c.act&&c.act.type==='salvage'&&c.act.got){const g_=c.act.got;c.carry_=0;const h=rackOf(c);if(h)h.rack=[...(h.rack||[]),g_].slice(-JOBSET.rack-2)}return r0(c)}}
+/* followers fetch their things before they go along */
+{const a0=ruleAsk;ruleAsk=function(c,w,a,b){const r=a0(c,w,a,b);if(w==='hire'){const W=byId(a);if(W&&W.band)W.kitN=0}if(w==='trade_'){const W=byId(a);if(W&&W.trade&&W.trade.k===b)W.trade={...W.trade,set:1}}return r}}
 </script>
 <script>
 'use strict';
@@ -8292,7 +8393,7 @@ const LAN={port:8321,every:3,      /* send every 3rd step, 20 times a second */
   ease:.34,snap:260,               /* how others glide to where they are, and when they jump instead */
   lag:40};                         /* wait for a slow computer after this many unanswered messages */
 {
-const N=NET;N.V=29;N.me=null;N.port=LAN.port;N.stats={out:0,in:0,ms:0,n:0,patch:{}};
+const N=NET;N.V=30;N.me=null;N.port=LAN.port;N.stats={out:0,in:0,ms:0,n:0,patch:{}};
 const te=new TextEncoder(),td=new TextDecoder();
 let ws=null,peers=new Map(),reg_=new Map(),ids=new WeakMap(),nextId=1,SEQ=1,tickNo=0,stepNo=0,SH=null,slabY=0,joinNo=0,fxSeen=new WeakSet(),turn=0,who=[],myNid=0,myM=null,mail=[],hostNews='',addresses=[],uidStep=1e6;
 /* every kind of thing that is shared: how to get the list and put it back */

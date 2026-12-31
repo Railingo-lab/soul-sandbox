@@ -14,9 +14,11 @@ const GUILD={
   tailor:{n:'Tailor',at:90,fit:c=>c.trait.curious*.5+.3+(c.species==='elf'?.3:0),makes:[['boots'],['leather armor',{food:6,wood:2}],['padded armor',{food:3,wood:4}],['padded cap',{food:2,wood:2}],['wool coat',{food:5,wood:2}],['leather cap',{food:3}]]},
   healer:{n:'Healer',at:120,fit:c=>c.trait.kind+(has(c,'healer')?1:0),makes:[['bandage'],['poultice',{food:3}],['medicine',null,'medicine']]},
   merchant:{n:'Merchant',at:30,fit:c=>c.trait.curious*.6+c.trait.brave*.5,makes:[]},
-  engineer:{n:'Engineer',at:-90,tech:'engineering',fit:c=>c.trait.curious+(c.species==='android'?.5:0),makes:[['electric lamp'],['wire_',null]].slice(0,0)}};
+  engineer:{n:'Engineer',at:-90,tech:'engineering',fit:c=>c.trait.curious+(c.species==='android'?.5:0),makes:[['electric lamp'],['wire_',null]].slice(0,0)},
+  guard:{n:'Guard',at:0,fit:c=>c.trait.brave*1.4+(c.species==='orc'?.4:0),makes:[]},hunter:{n:'Hunter',at:0,fit:c=>c.trait.brave*.6+c.trait.curious*.4+(c.species==='elf'?.6:0),makes:[]},lumberjack:{n:'Lumberjack',at:0,fit:c=>c.trait.brave*.7+(c.species==='orc'?.3:c.species==='dwarf'?.2:0),makes:[]}};
 for(const k in GUILD)GUILD[k].makes=GUILD[k].makes.filter(([o])=>THINGS[o]&&(o==='torch'||RECIPE[o]||COOK[o]||FOODS[o]));
-const ROLL=['farmer','carpenter','smith','miner','cook','engineer','merchant','tailor','healer','farmer','miner','carpenter'];
+/* a farmer and a guard first; after that villages differ, so that a small one has its own character */
+const ROLLMID=['carpenter','hunter','smith','lumberjack','miner','cook'],ROLL=['engineer','merchant','tailor','healer','farmer','guard','miner','lumberjack','carpenter','hunter'],rollOf=t=>{const i=(t.id||0)%ROLLMID.length;return['farmer','guard',...ROLLMID.slice(i),...ROLLMID.slice(0,i),...ROLL]};
 const worker=c=>alive(c)&&!c.dead&&grown(c)&&!aged(c)&&!c.net&&!c.inv&&c!==hero&&!c.guest,skillOf=c=>c.trade?LIFE_.skill.filter(n=>c.trade.xp>=n).length:0,SKILLED=['learning','skilled','a master'],tradeWord=c=>GUILD[c.trade.k].n+', '+SKILLED[skillOf(c)];
 const costOf=k=>{for(const g_ in GUILD)for(const m of GUILD[g_].makes)if(m[0]===k&&m[1])return m[1];const r=RECIPE[k]||COOK[k]&&COOK[k].need||{};return VILLAGECOST.get(r)||r};
 /* things nobody can simply make are priced by how rare and useful they are */
@@ -25,9 +27,10 @@ const worth=(k,f=0,deep=0)=>{if(RAREWORTH[k])return RAREWORTH[k]*(1+[0,.6,1.5][f
 const affords=(t,q)=>Object.keys(q).every(k=>STUFF[k]&&(t.res[k]||0)>=q[k]),spendRes=(t,q)=>{for(const k in q)t.res[k]-=q[k]},gains=(t,k,n)=>{t.res[k]=(t.res[k]||0)+n};
 const goodsN=t=>(t.goods||[]).reduce((n,q)=>n+q.n,0),addGood=(t,o,f,by)=>{const L=(t.goods||[]).map(q=>({...q})),q=L.find(q=>q.o===o&&q.f===f);if(q)q.n++;else L.push({o,f,n:1,by});t.goods=L},dropGood=(t,o,f)=>{const L=(t.goods||[]).map(q=>({...q})),q=L.find(q=>q.o===o&&q.f===f);if(!q||q.n<1)return false;q.n--;t.goods=L.filter(q=>q.n>0);return true};
 /* ---- who does what ---- */
-function guildTick(){for(const t of towns){const F=folkOf(t).filter(worker),r=realmOf(t);if(!r)continue;for(const c of F)if(c.trade&&!GUILD[c.trade.k])c.trade=null;
-    const L=ROLL.filter(k=>!GUILD[k].tech||r.know.includes(GUILD[k].tech)).slice(0,Math.max(2,F.length)),have={};for(const c of F)if(c.trade)have[c.trade.k]=(have[c.trade.k]||0)+1;const need={};for(const k of L)need[k]=(need[k]||0)+1;
-    const miss=L.find(k=>(have[k]||0)<need[k]);if(!miss)continue;let P=F.filter(c=>!c.trade&&!c.trek);if(!P.length)P=F.filter(c=>!c.trek&&c.trade.xp<LIFE_.skill[0]&&have[c.trade.k]>(need[c.trade.k]||0));if(!P.length)continue;const c=P.sort((a,b)=>GUILD[miss].fit(b)-GUILD[miss].fit(a))[0];c.trade={k:miss,xp:0};if(!c.act)say(c,miss==='engineer'?'I want to know how the machines work.':'I will be the '+GUILD[miss].n.toLowerCase()+' here.',3);remember(c,'Became a '+GUILD[miss].n.toLowerCase()+' in '+t.name)}}
+function guildTick(n=0){for(const t of towns){const F=folkOf(t).filter(worker),r=realmOf(t);if(!r)continue;for(const c of F)if(c.trade&&!GUILD[c.trade.k])c.trade=null;
+    const L=rollOf(t).filter(k=>!GUILD[k].tech||r.know.includes(GUILD[k].tech)).slice(0,Math.max(2,F.length)),have={};for(const c of F)if(c.trade)have[c.trade.k]=(have[c.trade.k]||0)+1;const need={};for(const k of L)need[k]=(need[k]||0)+1;
+    const miss=L.find(k=>(have[k]||0)<need[k]);if(!miss)continue;let P=F.filter(c=>!c.trade&&!c.trek);if(!P.length)P=F.filter(c=>!c.trek&&!c.trade.set&&c.trade.xp<LIFE_.skill[0]&&have[c.trade.k]>(need[c.trade.k]||0));if(!P.length)continue;const c=P.sort((a,b)=>GUILD[miss].fit(b)-GUILD[miss].fit(a))[0];c.trade={k:miss,xp:0};if(!c.act&&!n)say(c,miss==='engineer'?'I want to know how the machines work.':'I will be the '+GUILD[miss].n.toLowerCase()+' here.',3);remember(c,'Became '+(/^[AEIOU]/.test(GUILD[miss].n)?'an ':'a ')+GUILD[miss].n.toLowerCase()+' in '+t.name)}
+  if(n<12&&towns.some(t=>realmOf(t)&&folkOf(t).some(c=>worker(c)&&!c.trade&&!c.trek)))guildTick(n+1)}
 const learnTrade=(c,n=1)=>{const a=skillOf(c);c.trade={...c.trade,xp:c.trade.xp+n};if(skillOf(c)>a){say(c,skillOf(c)>1?'They call me a master now.':'My hands know the work now.',3);remember(c,'Became '+SKILLED[skillOf(c)]+' at '+c.trade.k+' work');feel(c,.15)}};
 const shopX=(c,t)=>{const G_=GUILD[c.trade.k],h=G_.shop&&homes.find(h=>h.pub==='workshop'&&h.done&&h.town===t.id)||c.trade.k==='cook'&&homes.find(h=>h.pub==='inn'&&h.done&&h.town===t.id)||c.trade.k==='healer'&&homes.find(h=>/infirm/.test(h.pub||'')&&h.done&&h.town===t.id);return h?h.x-30:depot(t)+G_.at};
 const canMake=(t,k)=>{const r=realmOf(t),L=[];for(const [o,,tech] of GUILD[k].makes)if(!tech||!r||r.know.includes(tech))L.push(o);return L};
@@ -42,7 +45,7 @@ const wearNeed=(c,t)=>{if(c.species==='android')return null;for(const q of t.goo
   if(k==='merchant'){const to=marketFor(c,t);if(to&&time>(t.merch||0))add(2.2,'setout',null,{to:to.id});return}
   if(k==='engineer'){const q=gridNeed(t);if(q)add(2.6,'toil',null,{job:{grid:1}});return}
   if(k==='farmer'){const l=objs.filter(o=>o.type==='crop'&&!o.mine&&o.g<1&&Math.abs(o.x-t.x)<1800&&!taken(o,c));if(l.length)add(1.4,'toil',null,{job:{crop:pick(l)}});return}
-  if(k==='miner')return;const q=nextJob(c,t);if(!q&&(k==='carpenter'||k==='smith')&&(t.res.wood||0)<30&&!full(c)&&!job)collect(c,'wood',add,1.5);if(q)add(q.id?5:job?1.2:2.1,'toil',null,{job:q})};
+  if(k==='miner'||k==='guard'||k==='hunter'||k==='lumberjack')return;const q=nextJob(c,t);if(!q&&(k==='carpenter'||k==='smith')&&(t.res.wood||0)<30&&!full(c)&&!job)collect(c,'wood',add,1.5);if(q)add(q.id?5:job?1.2:2.1,'toil',null,{job:q})};
  civic=function(c,a,o,dt){if(a.type==='toil')return toil(c,a,dt);if(a.type==='lamplight')return lampUp(c,a,dt);if(a.type==='fetch')return fetchGood(c,a,dt);if(a.type==='setout')return setOut(c,a);return v0(c,a,o,dt)}}
 const restUp=c=>{c.toilAt=Math.round(time+rnd(...LIFE_.rest));done(c)};
 function toil(c,a,dt){const t=townOf(c),J=a.job;if(!t||!c.trade)return done(c);
@@ -89,7 +92,7 @@ function gridWorkBy(c,a,t,dt){const q=a.q||(a.q=gridNeed(t));if(!q||q.o&&!objs.i
   restUp(c)}
 /* a village that is gone leaves its machines to whoever finds them */
 function lifeTick(){for(const o of objs)if(o.vil&&o.type==='generator'){const t=towns.find(t=>t.id===o.vil),off=t&&night()<.08&&(t.res.coal||0)<60?1:0;/* little coal: lights at night only */if(t&&(o.cut||0)!==off){o.cut=off;gridNow=1}}for(const t of towns){if(!t.goods)t.goods=[];if(t.orders)for(const q of t.orders)if(q.by){const c=byId(q.by);if(!c||c.dead||!c.act||c.act.type!=='toil')t.orders=t.orders.map(z=>z===q?{...z,by:0}:z)}}guildTick()}
-let lifeN=0;{const s0=society;society=function(){s0();if(!onGuest()&&++lifeN%(LIFE_.every*60)===0)lifeTick()}}
+let lifeN=0;{const s0=society;society=function(){s0();if(!onGuest()&&(++lifeN===4||lifeN%(LIFE_.every*60)===0))lifeTick()}}
 /* ---- the market in the store ---- */
 const marketAt=c=>c&&!c.dead&&!c.ghost&&c.inv?towns.find(t=>Math.abs(depot(t)-c.x)<170&&Math.abs(c.fl-surfaceY(c.x))<90):null;
 const warm=(c,t)=>{const F=folkOf(t).filter(o=>o!==c&&!o.net);if(!F.length)return 0;const s=F.reduce((n,o)=>n+(o.bond[c.id]||0),0)/F.length;return cl(s*2,-1,1)},inCur=(v,cur)=>Math.max(1,Math.round(v/VAL[cur]));
@@ -124,5 +127,5 @@ function drawMart(){const c=hero,t=marketAt(c),p=MART;if(!p)return;if(!t)return 
  hudTick=function(){h0();if(MART)martTick()}}
 addEventListener('keydown',e=>{if(MART&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();shutMart()}},true);
 /* ---- people talk about their work ---- */
-{const a0=answer,WORDS={farmer:['The soil is good this year.','Rain would help the field.'],miner:['It is all about the next vein.','My back! That rock is hard.'],carpenter:['Every tree is a chair, if you ask me.','Mind the shavings.'],smith:['Hot iron waits for nobody.','You break it, I fix it.'],cook:['Taste this. No, taste it!','The secret is more spice.'],tailor:['Stand still, let me look at that sleeve.','Good boots, long life.'],healer:['Keep that wound clean.','An herb for everything.'],merchant:['Buy low, walk far, sell high.','I have seen every market around here.'],engineer:['Can you hear it hum?','One day the lights will never go out.']};
+{const a0=answer,WORDS={guard:['I watch, you sleep.','Nothing gets past me.'],hunter:['The deer are shy this year.','Walk softly. You scare them.'],lumberjack:['An axe is a friend for life.','Timber! I love to shout that.'],farmer:['The soil is good this year.','Rain would help the field.'],miner:['It is all about the next vein.','My back! That rock is hard.'],carpenter:['Every tree is a chair, if you ask me.','Mind the shavings.'],smith:['Hot iron waits for nobody.','You break it, I fix it.'],cook:['Taste this. No, taste it!','The secret is more spice.'],tailor:['Stand still, let me look at that sleeve.','Good boots, long life.'],healer:['Keep that wound clean.','An herb for everything.'],merchant:['Buy low, walk far, sell high.','I have seen every market around here.'],engineer:['Can you hear it hum?','One day the lights will never go out.']};
  answer=function(o,c){if(o.trade&&WORDS[o.trade.k]&&(o.bond[c.id]||0)>=-.2&&R()<.4)return R()<.4&&GUILD[o.trade.k].makes.length?'I am the '+GUILD[o.trade.k].n.toLowerCase()+' here. My things are in the store.':pick(WORDS[o.trade.k]);return a0(o,c)}}

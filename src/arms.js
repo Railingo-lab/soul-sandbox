@@ -89,10 +89,10 @@ RECIPE.armour={iron:14};
 let HITW=null,HITQ=null,SPELLT=null,HITM=1;
 const isArm=t=>!!t&&!!WEP[t]&&['swing','stab'].includes(WEP[t].how)&&t!=='wooden sword';
 /* what a villager does with the weapon in hand */
-const armD=c=>{if(c.blade||!c.hold||!isArm(c.hold.type))return c.blade?.27:.2;const w=WEP[c.hold.type];return cl(w.d*.4/w.t,.2,.32)};
-const strikeWith=by=>HITQ?HITQ.w&&WEP[HITQ.w]||null:HITW||by&&by!==hero&&by.hold&&isArm(by.hold.type)&&!by.blade&&WEP[by.hold.type]||null;
+const armD=c=>{const f=fightW(c);if(f&&TOOLHIT[f]&&(!c.arms||f==='axe'))return TOOLHIT[f];if(f){const w=WEP[f];return cl(w.d*.4/w.t,.2,.32)}if(c.blade||!c.hold||!isArm(c.hold.type))return c.blade?.27:.2;const w=WEP[c.hold.type];return cl(w.d*.4/w.t,.2,.32)};
+const strikeWith=by=>HITQ?HITQ.w&&WEP[HITQ.w]||null:HITW||by&&by!==hero&&fightW(by)&&WEP[fightW(by)]||by&&by!==hero&&by.hold&&isArm(by.hold.type)&&!by.blade&&WEP[by.hold.type]||null;
 blowType=function(by,how){if(how==='blast')return'blast';if(how==='magic')return SPELLT||HITQ&&BALL[HITQ.k]||'burn';if(how==='burn')return'burn';if(how==='rock')return'blunt';if(how==='shot')return HITQ&&BALL[HITQ.k]||'pierce';
-  if(!by)return how==='cut'?'cut':'blunt';if(by.foe)return CLAWS[by.kind]||'cut';if(HITW)return HITW.dt||'blunt';if(by.species==='zombie')return by.lunge>0?'bite':'cut';if(isPl(by))return(WEP[weaponOf(by)]||{}).dt||'blunt';if(by.blade)return'cut';
+  if(!by)return how==='cut'?'cut':'blunt';if(by.foe)return CLAWS[by.kind]||'cut';if(HITW)return HITW.dt||'blunt';if(by.species==='zombie')return by.lunge>0?'bite':'cut';if(isPl(by))return(WEP[weaponOf(by)]||{}).dt||'blunt';if(by.blade)return'cut';if(fightW(by))return(WEP[fightW(by)]||{}).dt||'blunt';
   return by.hold&&isArm(by.hold.type)?WEP[by.hold.type].dt:by.shaft?'stab':'blunt'};
 /* how much a person's armor lets through */
 function throughSuit(c,k,type,by){const A=SUIT[k==='head'?c.gear.head:c.gear.body];if(!A)return 1;let m=A[type]??1;const w=strikeWith(by),t=w&&!SPELLT&&w.thru||0;if(m<1)m=cl(1-(1-m)*(1-t),.05,1);return isLimb(k)?1-(1-m)*.5:m}
