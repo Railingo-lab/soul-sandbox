@@ -13,7 +13,7 @@ const LIFELONG=[[/^Chose to share my life/,.07],[/^Our child /,.06],[/saved my l
   [/^Lost an? /,-.05],[/^Lost [A-Z]/,-.05],[/^Killed [A-Z]/,-.03],[/^The dead broke down/,-.03],[/^Was buried/,-.02],[/^Lost myself/,-.04]];
 const SCARES=[[/^Caught fire/,'fire'],[/^Was buried|^Passed out from bad air/,'deep'],[/zombie bite|^The dead broke|^Heard the dead/,'dead'],[/cave spider/,'spider']],
   FEARN={fire:'fire',deep:'the deep',dead:'the dead',spider:'spiders'},EEK={fire:['Keep that fire away from me!','Not fire. Anything but fire.'],deep:['The ceiling is moving. I know it is.','I need the sky.'],dead:['Not them. Not again.','I can smell them!'],spider:['Legs. So many legs.','Is that a web?']};
-const yearNow=()=>Math.floor(time/YEAR);
+const yearNow=()=>yearsIn();
 const coreNow=(c,q)=>q.w*Math.pow(.33,Math.max(0,yearNow()-q.y)/SOUL.heals),coreSum=c=>c.core?cl(c.core.reduce((n,q)=>n+coreNow(c,q),0),-.22,.2):0;
 function keepCore(c,s,w){const L=c.core=c.core||[];if(L.some(q=>q.s===s))return;L.push({s,w,y:yearNow()});if(L.length>SOUL.core){let i=0;L.forEach((q,j)=>{if(Math.abs(q.w)<Math.abs(L[i].w))i=j});L.splice(i,1)}}
 function scare(c,k){if(!alive(c)||c.species==='android')return;const F=c.fears||{};if(F[k]){F[k]=Math.min(1,F[k]+.35);return}if(R()>SOUL.fear*(1.05-(c.trait.brave??.5)*.8))return;(c.fears=F)[k]=.7+R()*.3}

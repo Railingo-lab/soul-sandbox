@@ -17,7 +17,7 @@ The game saves your worlds in the browser about once a minute. You can also down
 
 ### Play together
 
-One Windows PC hosts and the others join from a browser on the same home network. Unzip `play-together/soul-sandbox-play-together.zip` and follow the text file inside. Each player has a PVP switch, which starts off, and can pick a team color. Two players can only hurt each other when both have PVP on and they aren't on the same team.
+One Windows PC hosts and the others join from a browser on the same home network. Unzip `play-together/soul-sandbox-play-together.zip` and follow the text file inside. Each player has a PVP switch, which starts off, and can pick a team color. Two players can only hurt each other when both have PVP on and they aren't on the same team. Guests keep their character, gear, pets and map in the host's world. To get them back, join again with the same name or press "Come back as".
 
 ## Controls
 
@@ -41,7 +41,7 @@ These are the keys while you are in a body.
 | Q | Throw |
 | X | Tip out a container |
 | Tab | Open the bag. Click an item to wear or wield it, or drag it to its place |
-| B | Building menu (R turns a piece) |
+| B | Building menu, boats too (R turns a piece) |
 | Z | Magic |
 | F, V | Cast, next spell |
 | M | Map (Survival) |
@@ -53,14 +53,14 @@ There are touch controls for phones too.
 ## What's in the game
 
 - **World:** nine regions with caves, dens and an underworld with a lava sea, and beyond them an open sea as wide as all the land, with islands, wrecks and treasure chests. Danger grows with depth.
-- **Boats:** a raft, rowboat, sailboat and motorboat. Passengers and animals can come along.
+- **Boats:** a raft, rowboat, sailboat and motorboat, all in the building menu. Pick one and click on the water beside you. Passengers and animals can come along.
 - **Life in the sea:** fishing, a diving helmet and swim fins, coral reefs, pearls, sharks and jellyfish. The Kraken sleeps in the deepest part, and slow boats wake it.
-- **Seasons and weather:** four seasons, rain and snow, thunderstorms, fog, strong wind, sandstorms, blizzards and heat waves. Rainwater soaks away instead of flooding the land.
+- **Seasons and weather:** four seasons of about an hour each, rain and snow, thunderstorms, fog, strong wind, sandstorms, blizzards and heat waves. Rainwater soaks away instead of flooding the land.
 - **World events:** traders, festivals, wild herds and falling stars, but also nights of the dead, slime tides and earthquakes.
 - **Materials:** about 250 of them, including all 118 elements of the periodic table. They burn, melt, corrode, glow and decay, with air pressure, gas pockets and cave-ins on top. Most elements lie underground, and a particle accelerator makes the rest.
 - **Uses for the elements:** alloys such as bronze and steel for better tools and weapons, fireworks in seven colors, magnets, gas lights, an atom battery and thermite.
 - **Peoples:** humans, dwarfs, elves, orcs, androids, aliens and zombies.
-- **Souls:** traits, needs, friendships, families and four languages. You can see why someone feels as they do, and their core memories, scars, fears and family tree.
+- **Souls:** traits, needs, friendships, families and four languages. A human life lasts about four hours of play. You can see why someone feels as they do, and their core memories, scars, fears and family tree.
 - **Villages:** rulers, borders, alliances, wars, discoveries and public buildings. Grown villagers have one of 12 jobs, such as farmer, smith, guard or hunter, and get better at it. They carry the tools of their job, fight with them if they must, and keep weapons and armor they find at home for war. You can buy, sell and order goods at the village market.
 - **Kingdoms and war:** found a village or win one over and lead it. Choose what it builds and who does which job, take followers along, make allies, declare war and order attacks.
 - **Creatures:** more than 20 kinds of monster and 10 kinds of animal. Spiders climb walls and ceilings and spin webs.

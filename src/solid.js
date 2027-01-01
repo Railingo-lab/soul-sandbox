@@ -9,7 +9,7 @@ const FIRM={side:6,       /* half the width of the body that has to be free */
   far:7};                 /* how many pixels squares away a way out is looked for */
 const inRock=(x,fl,k,a=FIRM.low,b=FIRM.high)=>{for(let h=a;h<b;h+=CS)if(SOLID(at_(x,fl-h*k)))return true;return SOLID(at_(x,fl-b*k))};
 let GOOD=null;
-function keepOut(c){const k=Math.min(1,c.sz||1);if(!mats||c.dead||c.ghost||c.limp>0||c.boat||c.mount||c.buried||c.held_){GOOD=null;return}
+function keepOut(c){const k=Math.min(1,c.sz||1);if(!mats||c.dead||c.ghost||c.limp>0||c.boat||c.mount||c.buried||c.held_||c.onStair>time-.1){GOOD=null;return}
   const G=GOOD&&GOOD.c===c&&Math.hypot(c.x-GOOD.x,c.fl-GOOD.fl)<60?GOOD:null;
   if(inRock(c.x,c.fl,k)){if(G){if(!inRock(G.x,c.fl,k)){c.x=G.x;c.walk=0}else if(!inRock(c.x,G.fl,k)){c.fl=G.fl;c.hvy=0}else if(!inRock(G.x,G.fl,k)){c.x=G.x;c.fl=G.fl;c.hvy=0;c.walk=0}else letOut(c,k)}else letOut(c,k)}
   if(!inRock(c.x,c.fl,k)){const top=c.duck?FIRM.high:FIRM.head,s=FIRM.side*k,l=inRock(c.x-s,c.fl,k,FIRM.low,top),r=inRock(c.x+s,c.fl,k,FIRM.low,top);if(l!==r){const n=c.x+(l?1:-1)*FIRM.ease;if(!inRock(n+(l?s:-s),c.fl,k,FIRM.low,top))c.x=n}}

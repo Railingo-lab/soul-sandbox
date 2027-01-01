@@ -1,3 +1,4 @@
+const HALO={air:.45,home:.24,lamp:.2};/* how strong the glow around flames, lit homes and lamps is. How far light reaches is not touched by this */
 /* ================= darkness and light =================
    Under the ground you only see what is lit: by the day that falls in, by fire, lava and lamps, or by a light you bring.
    Light spreads through air, loses strength with distance, and soaks into rock. Every number is in squares of 10 (a person is 11 tall).
@@ -65,7 +66,7 @@ const nightDim=(gx,gy)=>{const nt=night();if(nt<=0)return 0;const v=cl((litAt(gx
   look=function(){const c=hero;if(!c||c.ghost||!c.p)return look9();if((lightT++&1)===0||!litW)lightField(c);const n=(Math.ceil(innerWidth/cam.z/CS)+5)*(Math.ceil(viewH()/cam.z/CS)+5);if(eyeG.length!==n)eyeG=new Uint8Array(n);else eyeG.fill(0);look9()};
   drawFog=function(){const c=hero;if(!c||c.ghost)return fog9();
     /* warm light around every flame that can be seen */
-    const nt=night();g.save();g.globalCompositeOperation='lighter';for(const q of lampsNow){const deep=q.y>surfaceY(q.x)+40?1:nt;if(deep<.1||!inSight(q.x,q.y))continue;const f=q.q&&!q.q.open?1:.94+.06*Math.sin(time*11+q.x),r=q.s*7.5*f,blue=q.q&&!q.q.open&&gasNear(q.x,q.y),k=blue?[90,140,255]:q.col,G=g.createRadialGradient(q.x,q.y,2,q.x,q.y,r);G.addColorStop(0,'rgba('+k+','+.3*deep+')');G.addColorStop(.35,'rgba('+k+','+.11*deep+')');G.addColorStop(1,'rgba('+k+',0)');g.fillStyle=G;g.fillRect(q.x-r,q.y-r,r*2,r*2)}g.restore();
+    const nt=night();g.save();g.globalCompositeOperation='lighter';for(const q of lampsNow){let by=0;for(const o of lampsNow)if(Math.abs(o.x-q.x)<220&&Math.abs(o.y-q.y)<160)by++;const deep=HALO.air/Math.sqrt(by)*(q.y>surfaceY(q.x)+40?1:nt);if(deep<.03||!inSight(q.x,q.y))continue;const f=q.q&&!q.q.open?1:.94+.06*Math.sin(time*11+q.x),r=q.s*7.5*f,blue=q.q&&!q.q.open&&gasNear(q.x,q.y),k=blue?[90,140,255]:q.col,G=g.createRadialGradient(q.x,q.y,2,q.x,q.y,r);G.addColorStop(0,'rgba('+k+','+.3*deep+')');G.addColorStop(.35,'rgba('+k+','+.11*deep+')');G.addColorStop(1,'rgba('+k+',0)');g.fillStyle=G;g.fillRect(q.x-r,q.y-r,r*2,r*2)}g.restore();
     fog9();
     /* eyes in the dark: something is there, but you cannot see what */
     if(c.fl>surfaceY(c.x)+60)for(const f of foes){if(f.dead||f.K.blind||f.K.dig||f.K.ghost||Math.abs(f.x-c.x)>620||Math.abs(f.y-c.fl)>420)continue;const x=f.p.head.x,y=f.p.head.y,a=Math.floor(x/CS)-sx0,b=Math.floor(y/CS)-sy0;if(a<0||b<0||a>=sw||b>=sh_||!eyeG[b*sw+a]||sight[b*sw+a]<150||Math.sin(time*.7+f.id*3)>.93)continue;g.globalAlpha=.8;g.fillStyle=f.K.th>=2?'#ff6a4a':'#ffd98a';for(const u of[-3,3]){g.beginPath();g.arc(x+u+f.face*2,y,1.7,0,7);g.fill()}g.globalAlpha=1}}}

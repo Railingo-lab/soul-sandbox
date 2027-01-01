@@ -79,7 +79,7 @@ function harm(c,k,d,type,by,ux){if(gone(c,k))return false;const z=c.species==='z
 /* a part comes off, for good */
 function sever(c,k,by,ux=0){if(gone(c,k))return;const z=c.species==='zombie';c.lost=c.lost||{};c.limb=c.limb||{};c.fit=c.fit||{};const off=k,wd=k==='head'?'head':PARTN[k],leg_=k[0]==='l',ft_=ENDOF[k],bare=!!ft_&&own(c,ft_);const obj=wd,from=k==='head'?c.p.neck:k==='armA'?c.p.elA:k==='armB'?c.p.elB:k==='legA'?c.p.knA:k==='legB'?c.p.knB:k==='footA'?c.p.ftA:k==='footB'?c.p.ftB:k==='handA'?c.p.haA:c.p.haB;
   if((c.bitten===k||ft_&&c.bitten===ft_)&&c.sick>0&&time-(c.bittenT??-99)<FLESH.cutTime){c.sick=0;c.bitten=null;if(alive(c))remember(c,'Lost the '+PARTN[k]+' that was bitten, and lived')}
-  if(ft_){delete c.limb[ft_];delete c.fit[ft_];delete c.lost[ft_]}delete c.limb[k];delete c.fit[k];c.lost[k]=Math.floor(time/YEAR);c.lostT=time;if(!z&&k!=='head')c.bleed=Math.min(FLESH.most,(c.bleed||0)+FLESH.stump*(LIMBOF[k]?.5:1));
+  if(ft_){delete c.limb[ft_];delete c.fit[ft_];delete c.lost[ft_]}delete c.limb[k];delete c.fit[k];c.lost[k]=yearsIn();c.lostT=time;if(!z&&k!=='head')c.bleed=Math.min(FLESH.most,(c.bleed||0)+FLESH.stump*(LIMBOF[k]?.5:1));
   /* what it held falls, and a good arm takes over as the main one */
   if(off==='armB'||off==='handB'){dropHeld(c,ux);if(armUse(c,'armA')>0)swapSides(c)}
   if(bloody()){splash(from.x,from.y,BLOODNOW(c),Math.round(22*bloody()),ux);

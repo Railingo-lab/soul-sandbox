@@ -161,7 +161,7 @@ const hearthNear=c=>near(c,objs.filter(o=>HEARTH.includes(o.type)&&!o.holder&&Ma
     return useB(c,s)};
   /* a scythe takes the whole row in front of you */
   swing=function(c,W_,a){const r=swingB(c,W_,a);if(c===hero&&c.inv&&c.hold&&c.hold.type==='scythe')mow(c,Math.sign(a.ux)||c.face);return r};
-  perish=function(o,how){const was=objs.includes(o),x=o.x,y=o.y;perishB(o,how);const h=HIDES[o.type];if(!was||objs.includes(o)||!h||o.size<.7||!['burned','hunted','roasted','an explosion'].includes(how))return;for(const k in h)for(let i=0;i<h[k]&&objs.length<1050;i++){const m=addThing(k,x+rnd(-18,18),y-10);m.vx=rnd(-1.8,1.8);m.vy=-2.4}};
+  perish=function(o,how){const was=objs.includes(o),x=o.x,y=o.y;perishB(o,how);const h=HIDES[o.type];if(!was||objs.includes(o)||!h||o.size<.7||!['burned','hunted','roasted','an explosion'].includes(how))return;for(const k in h)for(let i=0;i<h[k]&&objs.length<FULL;i++){const m=addThing(k,x+rnd(-18,18),y-10);m.vx=rnd(-1.8,1.8);m.vy=-2.4}};
   weather=function(c){let t=weatherB(c);if(t<0){t*=(WARM[c.gear.body]||1)*(WARM[c.gear.head]||1);if(t<-.1&&objs.some(o=>o.type==='campfire'&&!o.holder&&Math.abs(o.x-c.x)<150&&Math.abs(o.y-c.fl)<120))t*=.3}else t*=SHADE[c.gear.head]||1;return t};
   landscape=function(){landB.apply(this,arguments);sow()};
   settle=function(){settleB.apply(this,arguments);herds()};

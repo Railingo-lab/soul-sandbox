@@ -94,7 +94,7 @@ const LASTN=new Map();function rideAlong(c){if(!c||c.dead||c.ghost)return;for(co
 {const s0=thingSpot,l0=layPart;
   thingSpot=function(k){const q=ELEC[k];if(!q||!q.turn)return s0(k);const c=hero,s=q.turn[(builder.turn||0)%q.turn.length];let x=mouse.x,y=mouse.y;if(k==='dart trap'){const r=s0(k);return r}
     const w=k==='piston'?4:k==='sliding gate'?2:s,h=k==='piston'?4:k==='trapdoor'?1:s;if(k==='sliding gate'){const f=floorAt(x,y-10,null,false);if(f-y<120)y=f-h*CS/2}const X=Math.round((x-w*CS/2)/CS),Y=Math.round((y-h*CS/2)/CS),L_=cellsIn([X,Y,w,h]);x=(X+w/2)*CS;y=(Y+h/2)*CS;
-    let ok=inReach(x,Math.abs(y-mouse.y)<90?mouse.y:y)&&L_.length===w*h&&objs.length<1150&&!L_.some(i=>IND[T[i]]||T[i]===DOOR_||built(i%CW*CS+5,Math.floor(i/CW)*CS+5));
+    let ok=inReach(x,Math.abs(y-mouse.y)<90?mouse.y:y)&&L_.length===w*h&&objs.length<FULL&&!L_.some(i=>IND[T[i]]||T[i]===DOOR_||built(i%CW*CS+5,Math.floor(i/CW)*CS+5));
     if(ok)ok=!objs.some(o=>{if(o.holder||!ELEC[o.type]||!ELEC[o.type].move)return false;const [a,b,e,f]=boxFor(o.type,o.x,o.y,sizeOf(o));return a<X+w&&a+e>X&&b<Y+h&&b+f>Y});
     if(ok&&k==='actuator')ok=L_.some(i=>SOLT[T[i]]||T[i]===M.platform);
     if(ok&&k!=='actuator'){ok=!inBox(X*CS,Y*CS,(X+w)*CS,(Y+h)*CS).length;if(ok&&!freeBuild()&&c)ok=!L_.some(i=>SOLT[T[i]]&&tooHard(c,T[i],i%CW,Math.floor(i/CW)));

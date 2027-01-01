@@ -30,9 +30,10 @@ function drawTool(c){const t=toolShown(c);if(!t)return;const h=c.p.haB,n=c.p.nec
   g.save();g.translate(h.x,h.y);g.scale(z,z);drawThing({type:t,x:t==='bow'?f*4:0,y:0,a,r:(THINGS[t]||{}).r||9,dir:f,holder:{face:f,p:c.p}});g.restore()}
 /* ---- clothes: a color for the trade, a hat, and an apron or a tabard ---- */
 {const l0=chrLook;chrLook=function(c){const q=hired(c)&&!aged(c)&&JOBSUIT[c.trade.k];if(!q||c.royal)return l0(c);const o=c.cloth;c.cloth=q;try{return l0(c)}finally{c.cloth=o}}}
-function jobDress(c){if(!hired(c)||c.royal||c.limp>0&&c.dead)return;const k=c.trade.k,z=c.sz||1,p=c.p,f=c.face,n=p.neck,h=p.hip,fill=(q,...P)=>{g.fillStyle=q;g.beginPath();P.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()};
+/* K and p: the look and the drawn body. Each people has its own head size and height, which the plain body c.p does not know */
+function jobDress(c,K,p){if(!hired(c)||c.royal||c.limp>0&&c.dead)return;const k=c.trade.k,z=c.sz||1,f=c.face,n=p.neck,h=p.hip,hm=(K.m||{}),hz=(1+(1-z)*.55)*(hm.headSize||1),fill=(q,...P)=>{g.fillStyle=q;g.beginPath();P.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()};
   if(!c.gear.body&&['smith','cook','carpenter','healer'].includes(k)){const q={smith:'#5a3a26',cook:'#fbf8ef',carpenter:'#8a6238',healer:'#b9473f'}[k],ax=(h.x-n.x),ay=(h.y-n.y),at=(u,s)=>[n.x+ax*u+s*z,n.y+ay*u];if(k==='healer'){const [x,y]=at(.42,f*4);g.fillStyle=q;g.fillRect(x-1.6*z,y-6*z,3.2*z,12*z);g.fillRect(x-6*z,y-1.6*z,12*z,3.2*z)}else{fill(q,at(.3,f*-1),at(.3,f*10),at(1.28,f*12),at(1.28,f*-6),at(.75,f*-4));g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=1.2*z;g.beginPath();const a=at(.78,f*-5),b=at(.78,f*11);g.moveTo(...a);g.lineTo(...b);g.stroke()}}
-  if(c.gear.head)return;const H=p.head,A=Math.atan2(H.y-n.y,H.x-n.x)+Math.PI/2;g.save();g.translate(H.x,H.y);g.rotate(A);g.scale(z*f,z);const el_=(q,x,y,a,b)=>{g.fillStyle=q;g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill()},r=(q,x,y,w,v,s=2)=>rect_(q,x,y,w,v,s);
+  if(c.gear.head)return;const H=p.head,hx=H.x-n.x,hy=H.y-n.y,dx=h.x-n.x,dy=h.y-n.y,/* from a picture, the head of somebody standing is drawn straight */A=K.fast&&dy>0&&Math.abs(dx)<dy*.3&&hy<0&&Math.abs(hx)<-hy*.45?0:Math.atan2(hy,hx)+Math.PI/2;g.save();g.translate(H.x,H.y);g.rotate(A);g.scale(f*hz*(hm.headW||1),hz*(hm.headH||1));g.translate(0,K.hatY+8);const el_=(q,x,y,a,b)=>{g.fillStyle=q;g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill()},r=(q,x,y,w,v,s=2)=>rect_(q,x,y,w,v,s);
   if(k==='farmer'){el_('#b48a3a',0,-9,20,3.6);el_('#d8b25c',0,-10.4,19,3);r('#d8b25c',-8.5,-19,17,9,4);r('#8a4a34',-8.5,-13,17,2.4,1)}
   else if(k==='miner'){r('#c99a2e',-12.5,-17,25,10,7);r('#a87c20',-13,-9,28,2.6,1);r('#5b4a20',7,-16,7,6,2);el_('#fff3c0',12,-13,2.6,2.6)}
   else if(k==='lumberjack'){r('#7d2c22',-12,-17,24,9.5,5);r('#5a1f18',-12.4,-10,24.8,3.4,1.5);el_('#7d2c22',0,-18,3,2.4)}
@@ -45,7 +46,7 @@ function jobDress(c){if(!hired(c)||c.royal||c.limp>0&&c.dead)return;const k=c.tr
   else if(k==='carpenter'){r('#8a6238',-11.5,-15.5,23,8,4);r('#6b4a28',2,-9.6,16,2.6,1)}
   else if(k==='tailor'){r('#8a5a94',-11,-16,20,7,4);r('#6b4374',-11,-10.4,20,2.4,1)}
   g.restore()}
-{const b0=chrFront;chrFront=function(c,K,p){b0(c,K,p);if(cam.z>.2||chrPreview.get(c.p)==null)jobDress(c)}}
+{const b0=chrFront;chrFront=function(c,K,p){b0(c,K,p);if(cam.z>.2||chrPreview.get(c.p)==null)jobDress(c,K,p)}}
 
 /* ---- nerve: a guard stands their ground, a cook with a knife a little ---- */
 {const n0=nerve;nerve=function(c,z){let n=n0(c,z);if(hired(c)){const k=c.trade.k;if(k==='guard')n+=JOBSET.brave;else if(k==='hunter')n+=JOBSET.hunter;else if(!realArms(c)&&fightW(c))n+=JOBSET.tool}return n}}

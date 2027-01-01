@@ -12,7 +12,7 @@ hook("  else if(petting){o.st='idle'","  else if(o.goal!=null&&!petting){const d
 exec(open('hooks.py').read()) if os.path.exists('hooks.py') else None
 exec(open('sea_hooks.py').read())
 add=''
-for f in (['doors','saves','body','crouch','air','sink','artdata','art','craft','fight','point','arms','hurt','stamina','fall','bones','modes','build','magic','light','farm','gear','food','skill','season','oil','souls','sky','events','crawl','timber','guard','power','signal','research','elements','village','balance','alloys','taming','sea','boats','fishing','seafoes','rule','jobs','audit','medical','giveup','mines','solid'] + (['sound'] if len(sys.argv)<2 else [])+['net']):
+for f in (['doors','saves','body','crouch','air','sink','artdata','art','craft','fight','point','arms','hurt','stamina','fall','bones','modes','build','magic','light','farm','gear','food','skill','season','oil','souls','sky','events','crawl','timber','guard','power','signal','research','elements','village','balance','alloys','taming','sea','boats','fishing','seafoes','rule','jobs','audit','medical','giveup','mines','solid','room','bump','age','guests'] + (['sound'] if len(sys.argv)<2 else [])+['net']):
     p=f'src/{f}.js'
     if os.path.exists(p): add+=f"<script>\n'use strict';\n{open(p).read()}</script>\n"
 add+="<script>'use strict';bootGame();</script>\n"

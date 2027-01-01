@@ -111,7 +111,7 @@ function sayType(o,x,y,m,armor){if(m>.75&&m<1.25||(o.typeT||0)>time)return;o.typ
   struck=function(c,o,W_,ux,uy){const w=habit(c,o,W_);HITW=w;try{struck2(c,o,w,ux,uy)}finally{HITW=null}/* a heavy blunt blow stuns monsters for a moment */if(o.foe&&!o.dead&&w.dt==='blunt'&&w.kb>=5&&o.K.m<4)reel(o,.42)};
   strikeBeast=function(c,o,W_,u){const w=habit(c,o,W_);HITW=w;try{beast2(c,o,w,u)}finally{HITW=null}};
   heroAct=function(c){const d0=new Set(darts),t=weaponOf(c);act2(c);for(const q of darts)if(!d0.has(q)&&q.by===c)q.w=t};
-  slay=function(f,by){const n=!f.dead;slay2(f,by);if(!n)return;for(const [t,p] of SPOILS[f.kind]||[])if(R()<p&&objs.length<1000)addThing(t,f.x+rnd(-20,20),f.y-30)};
+  slay=function(f,by){const n=!f.dead;slay2(f,by);if(!n)return;for(const [t,p] of SPOILS[f.kind]||[])if(R()<p&&objs.length<FULL)addThing(t,f.x+rnd(-20,20),f.y-30)};
   drawHat=function(t){if(t==='padded cap'){g.fillStyle='#b79a6a';g.beginPath();g.arc(0,1,15,Math.PI,0);g.lineTo(15,7);g.lineTo(-15,7);g.closePath();g.fill();g.strokeStyle='#8d7348';g.lineWidth=1.4;g.beginPath();for(const x of[-8,0,8]){g.moveTo(x,6);g.quadraticCurveTo(x*.9,-6,x*.35,-13)}g.stroke()}
     else if(t==='chain hood'){g.fillStyle='#77848b';g.beginPath();g.moveTo(-14,18);g.quadraticCurveTo(-19,-15,0,-15);g.quadraticCurveTo(15,-14,13,0);g.quadraticCurveTo(3,-6,-1,3);g.lineTo(-3,20);g.closePath();g.fill();links_(-13,-11,10,17,3.4,(x,y)=>x<-3||y<-5)}else hat2(t)}}
 const SPOILS={skeleton:[['war pick',.1]],archer:[['longbow',.12]],ghoul:[['leather armor',.05]],king:[['scythe',.7]],daemon:[['greatsword',.3]],worm:[['scale armor',.12]],wyrm:[['scale armor',.8]],spider:[['padded cap',.04]],imp:[['javelin',.1]]};

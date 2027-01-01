@@ -2,7 +2,7 @@
    Everything here follows from the clock, so everyone in a shared world has the same season, the same rain and the same snow.
    The snow and the bare trees are only drawn: the land itself does not change, except that lakes freeze on winter nights.
    laws.turn moves the calendar, laws.hold stops it (0 spring to 4). Deserts, jungles, seas and strange lands keep their own weather. */
-const SEASON={days:3,                                       /* days in a season; a day is DAY seconds */
+const SEASON={days:13,                                      /* days in a season; a day is DAY seconds, so a season is an hour and a year as long as a human life */
   blend:.16,                                                /* the last part of a season already looks like the next */
   names:['Spring','Summer','Autumn','Winter'],
   warmth:[0,.12,-.08,-.34],                                 /* added to how warm it is; past .32 people suffer */
@@ -21,11 +21,12 @@ const dayOf=()=>Math.floor((yearAt()%1)*SEASON.days)+1;
 /* the same dice for everyone, from the clock alone */
 const dice=(n,s=0)=>{let h=Math.imul((n|0)^0x5bd1e995,374761393)+Math.imul(s+7,668265263)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
 /* how hard it rains or snows, 0 to 1 */
-function wetNow(){const at=t=>{const n=Math.floor(t/SEASON.slot);return dice(n,11)<ofYear(SEASON.wet)?.45+.55*dice(n,12):0},v=at(time),n=at(time+12),u=cl((time%SEASON.slot-(SEASON.slot-12))/12);return v+(n-v)*u}
+function wetNow(){const at=t=>{const n=Math.floor(t/SEASON.slot),w=laws.hold!=null?mixNow():mixAt((((n*SEASON.slot+(laws.turn||0))/(DAY*SEASON.days)+1e-6)%4+4)%4);/* decided once for each stretch, so it cannot change its mind halfway */return dice(n,11)<SEASON.wet.reduce((a,v,i)=>a+v*w[i],0)?.45+.55*dice(n,12):0},v=at(time),n=at(time+12),u=cl((time%SEASON.slot-(SEASON.slot-12))/12);return v+(n-v)*u}
 /* what falls here: 0 nothing, 1 rain, 2 snow */
 let fallsAt=x=>{const k=regAt(x);if(k===2||k===7)return 0;if(k===5||surfaceY(x)<SY-1000)return 2;return FOURS[k]&&ofYear([0,0,0,1])>.5?2:1};
 let coldOf=X=>FOURS[reg[X]]?ofYear(SEASON.warmth):reg[X]===5?ofYear([0,.14,0,-.1]):0;
-KEEPS.year=[()=>[laws.turn||0,laws.hold??null],v=>{laws.turn=v[0]||0;laws.hold=v[1]??null},()=>[-(time%(DAY*SEASON.days*4)),null]];
+/* a world from when seasons had another length goes on at the same point of the same season */
+KEEPS.year=[()=>[laws.turn||0,laws.hold??null,SEASON.days],v=>{const d=v[2]||3;laws.turn=v[0]||0;if(d!==SEASON.days){const y=(time+laws.turn)/(DAY*d);laws.turn=(((y%4)+4)%4)*DAY*SEASON.days-time}laws.hold=v[1]??null},()=>[-(time%(DAY*SEASON.days*4)),null]];
 FRESH.push(()=>{laws.turn=0;laws.hold=null});
 
 /* ---- the colors ---- */

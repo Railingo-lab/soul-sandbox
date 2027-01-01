@@ -9,15 +9,15 @@ const onGuest=()=>typeof NET!=='undefined'&&!!NET.client,tid=()=>Math.floor(Math
 AFTERLOAD.push(()=>{if(onGuest())return;for(const t of trees){if(t.z)continue;t.z=1;if(!(t.H>0)||homes.some(h=>t.x>h.x0-150&&t.x<h.x1+150)||towns.some(q=>t.x>q.a-60&&t.x<q.b+60&&t.s<STG))continue;t.H=Math.round(t.H*FELL.older);if(!t.wait&&t.s>=STG&&logs(t)>5)shapeTree(t)}});
 const rowsOf=t=>{const s=new Map();if(t.W)for(const i of t.W)if(T[i]===M.log){const y=Math.floor(i/CW),r=s.get(y);if(r)r.push(i%CW);else s.set(y,[i%CW])}return s};
 /* one bit of work on a standing tree. k is how hard; gives back the trunk if it goes */
-function cutTree(t,k,d,by){const need=20+(t.h||10);if(t.cutD&&t.cutD!==d&&(t.cut||0)<.3)t.cut=0;t.cutD=t.cut>0&&t.cutD||d;t.cut=(t.cut||0)+k/need;t.cutT=time;d=t.cutD;
+function cutTree(t,k,d,by){const need=20+(t.h||10);/* for a player it falls away from where they stand at the last blow, whichever side was cut first */if(by)t.cutD=d;else{if(t.cutD&&t.cutD!==d&&(t.cut||0)<.3)t.cut=0;t.cutD=t.cut>0&&t.cutD||d}t.cut=(t.cut||0)+k/need;t.cutT=time;d=t.cutD;
   if(t.h>=FELL.small){const x=Math.floor(t.x/CS),R_=rowsOf(t);for(const [y,deep] of[[t.r-FELL.stump-1,1],[t.r-FELL.stump-2,.6]]){const r=(R_.get(y)||[]).filter(X=>Math.abs(X-x)<=3).sort((p,q)=>(p-q)*d),n=Math.floor(r.length*Math.min(.99,t.cut)*deep);for(let i=0;i<n;i++)put(y*CW+r[i],0)}}
   if(R()<.5)splash(t.x-d*14,(t.r-FELL.stump-1)*CS,'#d9b27c',3,-d);
   if(t.cut>.75&&!t.crk){t.crk=1;ding('creak',t.x,t.r*CS-60)}
   return t.cut>=1?topple(t,d,by):null}
-function topple(t,d,by){const x=Math.floor(t.x/CS),S=t.h<FELL.small?0:FELL.stump,y0=t.r-S-1,all=[];let w=0,n=0;const by_=trees.filter(q=>q!==t&&Math.abs(q.x-t.x)<500),mine=i=>!by_.some(q=>q.L&&q.L.has(i)||q.W&&q.W.has(i));
+function topple(t,d,by){const x=Math.floor(t.x/CS),S=t.h<FELL.small?0:FELL.stump,y0=t.r-S-1,all=[];let w=0,n=0;const by_=trees.filter(q=>q!==t&&Math.abs(q.x-t.x)<500),mine=i=>!by_.some(q=>q.L&&q.L.has(i)||q.W&&q.W.has(i)),/* wood that stands in a neighbour's leaves is still this tree's wood */ours=i=>!by_.some(q=>q.W&&q.W.has(i)),gap_=i=>{if(by_.some(q=>!q.wait&&q.L&&q.L.has(i))&&(typeof bareAt!=='function'||!bareAt(i%CW,Math.floor(i/CW))))put(i,M.leaves)};
   /* what goes with it */
   if(t.L)for(const i of t.L)if(T[i]===M.leaves&&mine(i)){const X=i%CW,Y=Math.floor(i/CW);if(typeof bareAt!=='function'||!bareAt(X,Y))all.push([X-x,y0-Y,1]);put(i,0)}
-  const keep=new Set();if(t.W)for(const i of t.W)if(T[i]===M.log){const X=i%CW,Y=Math.floor(i/CW);if(Y>y0){keep.add(i);continue}if(mine(i)){all.push([X-x,y0-Y,0]);put(i,0)}if(Math.abs(X-x)<=2)n=Math.max(n,y0-Y+1);if(Y===y0-3)w=Math.max(w,Math.abs(X-x))}
+  const keep=new Set();if(t.W)for(const i of t.W)if(T[i]===M.log){const X=i%CW,Y=Math.floor(i/CW);if(Y>y0){keep.add(i);continue}if(ours(i)){all.push([X-x,y0-Y,0]);put(i,0);gap_(i)}if(Math.abs(X-x)<=2)n=Math.max(n,y0-Y+1);if(Y===y0-3)w=Math.max(w,Math.abs(X-x))}
   t.L=null;t.W=keep.size?keep:null;t.h=S;t.stump=S?1:0;t.stC=0;t.wait=80;t.cut=0;t.crk=0;t.cutD=0;if(!all.length||n<1)return null;
   const rad=w*CS+5,L_=n*CS,px=t.x,X0=x*CS+5,q={id:tid(),x:X0,y:(y0+1)*CS,d,t0:time,w,n,a:S?2:0,b:n,rg:reg[x],leaf:all.some(o=>o[2])?1:0,by:by&&by.id||0,s:t.h};
   /* where the butt slides to, and how far over it can go */
@@ -26,6 +26,18 @@ function topple(t,d,by){const x=Math.floor(t.x/CS),S=t.h<FELL.small?0:FELL.stump
   /* on open ground it settles where its weight lies lowest, touching on both sides of the middle */
   if(q.end>1){let best=1e9,E=q.end,Yb=q.Y;const mid=n*.55;for(let a=1;a<=2.05;a+=.02){const s=Math.sin(a)*d,c=Math.cos(a);let top=1e9;for(let r=0;r<=n;r+=2){const u=q.X+s*r*CS,f=floorAt(u,q.Y-Math.max(60,c*r*CS+50));top=Math.min(top,f-rad/Math.max(.5,Math.sin(a))+c*r*CS)}const g_=-(top-c*mid*CS);if(g_<best-.5){best=g_;E=a;Yb=top}}if(Yb>q.Y-70&&Yb<q.Y+160){q.end=E;q.Y=Yb}}
   q.T=1.1+q.end*.75*(1+L_/700);q.px=packTree(all);TIMBER.trunks.push(q);if(TIMBER.trunks.length>FELL.max)TIMBER.trunks.shift();ding('creak',px,q.y-60,{gap:.1,key:'fall'+q.id});mats=1;scatter(q,by);return q}
+/* wood that belongs to no tree: in the air, or a splinter standing on the ground, but not fixed to anything built. Left over from trees felled before, it goes. Nobody builds with logs in survival */
+function looseWood(x0,x1){const own=new Set();for(const t of trees)if(t.x>x0*CS-900&&t.x<x1*CS+900){if(t.W)for(const i of t.W)own.add(i);else if(t.h>0)for(let y=t.r-t.h-3;y<t.r;y++)for(let a=-9;a<=9;a++)own.add(y*CW+Math.floor(t.x/CS)+a)}const wild=m=>['soil','sand','rock'].includes(PIXOF[m])&&m!==M['stone bricks']||/grass|snow|ice|gravel|mud|clay|sand|moss/i.test(DEF[m].name);const seen=new Set();let n=0;
+  for(let X=Math.max(1,x0);X<Math.min(CW-1,x1);X++){const end=Math.min(CH-1,Math.floor(surf[X]/CS)+1);for(let Y=1;Y<end;Y++){const i=Y*CW+X;if(T[i]!==M.log||own.has(i)||seen.has(i))continue;
+    const L=[i];seen.add(i);let held=false;for(let k=0;k<L.length;k++){const c=L[k];for(const d of[1,-1,CW,-CW,CW+1,CW-1,-CW+1,-CW-1]){const j=c+d,m=T[j];if(j<0||j>=T.length)continue;if(m===M.log){if(!own.has(j)&&!seen.has(j)){seen.add(j);L.push(j)}}else if(m!==M.leaves&&(SOLID(m)&&!wild(m)||m===M.wallpaper||m===M.window||m===M.platform))held=true}}
+    if(held)continue;const hx=(L[0]%CW)*CS,hy=Math.floor(L[0]/CW)*CS;if(homes.some(h=>hx>h.x0-60&&hx<h.x1+60&&hy<h.y+20&&hy>h.y-420))continue;
+    for(const c of L){const t=trees.find(t=>!t.wait&&t.L&&t.L.has(c));put(c,t&&(typeof bareAt!=='function'||!bareAt(c%CW,Math.floor(c/CW)))?M.leaves:0);n++}}}
+  if(n)mats=1;return n}
+/* trunks that lost bits to a neighbour are whole again */
+function mendTrunks(){for(const t of trees){if(t.wait||!t.W||!(t.h>8)||t.cut>0||cutOff(t)||t.kind==='cactus')continue;const x=Math.floor(t.x/CS),w=t.s>3&&t.kind!=='palm'?t.H>=34&&t.s>7&&t.kind!=='pine'?2:1:0;for(let y=t.r-t.h;y<t.r;y++)for(let a=-w;a<=w;a++){const i=y*CW+x+a;if(y>0&&(T[i]===0||T[i]===M.leaves)){put(i,M.log);t.W.add(i)}}}}
+AFTERLOAD.push(()=>{if(!onGuest()&&survival()){looseWood(1,CW-1);mendTrunks()}});
+/* a trunk that was dug, burned or blasted away at the bottom does not leave its top hanging */
+const cutOff=t=>{if(t.wait||!t.W||(t.h||0)<FELL.small)return false;const x=Math.floor(t.x/CS);for(let y=t.r-FELL.stump-3;y<t.r;y++){let w=0;for(let a=-3;a<=3;a++)if(T[y*CW+x+a]===M.log)w=1;if(!w){for(const i of t.W)if(T[i]===M.log&&Math.floor(i/CW)<y)return true;return false}}return false};
 function butt(q,a){const k=cl(a/1.35,0,1)**2;return[q.x+(q.X-q.x)*k,q.y+(q.Y-q.y)*k]}
 const swayAt=u=>(Math.cosh(4.2*u)-1)/(Math.cosh(4.2)-1),leanOf=(q,t=time)=>q.end*swayAt(cl((t-q.t0)/q.T,0,1)),lying=q=>time>=q.t0+q.T;
 const onTrunk=(q,r,a=leanOf(q))=>{const [x,y]=butt(q,a);return[x+Math.sin(a)*q.d*r*CS,y-Math.cos(a)*r*CS]};
@@ -73,6 +85,7 @@ function takeLogs(c){if(!c||c.dead||c.ghost||!c.inv||!TIMBER.logs.length)return;
 function gotWood(c,n){c.bag.wood=(c.bag.wood||0)+n;hudSig='';ding('d_wood',c.x,c.fl-40,{gap:.05,v:.6});fx.push({x:c.x,y:c.p.head.y-26,vx:0,vy:-.7,t:1.1,text:'+'+n+' wood'})}
 function timberTick(){if(onGuest())return;
   for(const q of [...TIMBER.trunks]){if(!q.down){if(lying(q))landed(q);else crush(q)}else if((gridT+q.id)%90===0){if(time-q.t0>(q.by?FELL.wait:FELL.wait*.6)){endTrunk(q);continue}let ok=false;for(let r=q.a;r<=q.b&&!ok;r+=2){const [x,y]=onTrunk(q,r,q.end);for(let v=0;v<q.w*CS+24&&!ok;v+=6){const t=at_(x,y+v);if(SOLID(t)||FLUID(t))ok=true}const e=q.w*CS+14,t=at_(x+Math.cos(q.end)*q.d*e,y+Math.sin(q.end)*e);if(SOLID(t)||FLUID(t))ok=true}if(!ok){while(q.by&&q.b-q.a>0){const m=Math.min(FELL.seg,q.b-q.a),[x,y]=onTrunk(q,q.a+m/2,q.end);dropLog(x,y,m*FELL.wood);q.a+=m}endTrunk(q)}}}
+  if(gridT%120===60)for(const t of[...trees])if(cutOff(t)){const p=chars.filter(c=>isPl(c)&&!c.dead&&Math.abs(c.x-t.x)<700).sort((a,b)=>Math.abs(a.x-t.x)-Math.abs(b.x-t.x))[0];topple(t,p?Math.sign(t.x-p.x)||1:R()<.5?-1:1,null)};
   if(gridT%120===0){TIMBER.logs=TIMBER.logs.filter(o=>time-o.t<FELL.logs);for(const o of TIMBER.logs)if(!SOLID(at_(o.x,o.y+14))){const y=Math.round(floorAt(o.x,o.y-4)-8);if(y>o.y+12){o.y0=o.y;o.y=y;o.t=Math.max(o.t,time-FELL.logs+60)}}
     for(const t of trees)if(t.cut>0&&!t.wait&&time-t.cutT>FELL.heal){t.cut=0;t.crk=0;t.cutD=0;shapeTree(t)}else if(!t.wait&&t.stump)t.stump=0}}
 {const f0=foesTick;foesTick=function(){f0();timberTick()};let n=0;const h0=heroStep;heroStep=function(c){const r=h0(c);if(c===hero&&++n%8===0)takeLogs(c);return r}}

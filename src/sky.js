@@ -10,11 +10,12 @@ const SKY={slot:150,ramp:14,warn:20,                      /* seconds one kind of
   heatCrops:.6,
   strike:[7,15],aim:1.5,near:800,hurt:.6,                 /* seconds between strikes, how long the warning sparks show, how far from a player, how hard */
   veil:{fog:[214,221,224,.86,90,560],sand:[206,170,112,.72,120,640],blizzard:[233,239,245,.7,130,700]}, /* color, how thick, clear up to, thickest from */
+  calm:2.5,bolt:.13,                                      /* seconds between two flashes at the least, and how bright one is: never a strobe */
   shelter:.5};                                            /* how readily villagers go inside */
 const WXN={storm:'thunderstorm',fog:'fog',wind:'strong wind',blizzard:'blizzard',heat:'heat wave',sand:'sandstorm'},
   WXWARN={storm:'Dark clouds are gathering. A thunderstorm is coming.',fog:'The air is getting thick. Fog is coming.',wind:'The wind is picking up.',blizzard:'The sky is turning white. A blizzard is coming.',heat:'The air is getting very hot. A heat wave is coming.',sand:'The horizon is turning brown. A sandstorm is coming.'},
   WXSAY={storm:['Did you hear that?','Stay away from the tall trees!','One, two, three... close.'],fog:['I cannot see my own feet.','Who is there?','Keep to the path.'],wind:['Hold on to your hat!','What a wind!'],blizzard:['Inside! Quickly!','I cannot feel my nose.','It is all white.'],heat:['Too hot to work.','I would trade my boots for shade.','Water. Please.'],sand:['Cover your eyes!','Sand in everything. Again.']};
-const slotYear=n=>{const v=yearAt()-(laws.hold!=null?0:(time-n*SKY.slot)/(DAY*SEASON.days));return((Math.floor(v)%4)+4)%4};
+const slotYear=n=>{const v=yearAt()-(laws.hold!=null?0:(time-n*SKY.slot)/(DAY*SEASON.days));return((Math.floor(v+1e-6)%4)+4)%4};/* the tiny bit more: a stretch that starts exactly on a new season must not fall on either side of it from frame to frame */
 function frontOf(n){if(n<1)return'';let r=dice(n,41);const o=SKY.odds[slotYear(n)];for(const k in o){if(r<o[k])return k;r-=o[k]}return''}
 let FRONT={k:'',v:0},frontT=-1;
 /* what the sky does now, and how much of it, 0 to 1 */
@@ -44,11 +45,11 @@ let DRIFT=0,DRIFTS=0,driftT=0;
   /* ---- how it looks ---- */
   tone=function(f,x,k=1){const q=tone0(f,x,k),w=wxAt(x),d=w.v*({storm:.62,fog:.6,blizzard:.7,sand:.7,heat:.28,wind:.12}[w.k]||0);if(d){const c={storm:[74,86,104],fog:[206,214,218],blizzard:[222,230,238],sand:[212,180,124],heat:[246,206,130],wind:[190,202,210]}[w.k];for(let j=0;j<3;j++)q[j]+=(c[j]*k-q[j])*d*(f==='hill'?.6:1)}return q};
   drawFalling=function(){const now=time,dt=cl(now-driftT,0,.1);driftT=now;const w=windAt(cam.x);DRIFT+=(-120+w*620)*dt;DRIFTS+=(-18+w*330)*dt;drop0();drawSky()};
-  draw=function(){draw0.apply(this,arguments);if(FLASH>0&&!onScreen){const q=wxAt(cam.x);if(q.k==='storm'&&cam.y<surfaceY(cam.x)+260){g.save();g.setTransform(1,0,0,1,0,0);g.fillStyle='rgba(232,238,255,'+(.2*FLASH).toFixed(3)+')';g.fillRect(0,0,g.canvas.width,g.canvas.height);g.restore()}FLASH=Math.max(0,FLASH-.05)}}}
+  draw=function(){draw0.apply(this,arguments);if(FLASH>0&&!onScreen){if(FLASH>=1){if(time-flashAt<SKY.calm&&time>=flashAt)FLASH=0;else flashAt=time}FLASH=Math.max(0,FLASH-.05)}}}
 
 /* ---- signs, thunder far away, and what people say ---- */
 const HIDE={storm:1,blizzard:1,sand:1};
-let FLASH=0,flashN=-1,signN=-1,signW=null,THUNDER=[];
+let flashAt=-9,FLASH=0,flashN=-1,signN=-1,signW=null,THUNDER=[];
 function skySigns(){const at=hero?hero.x:cam.x;if(gridT%30===0&&laws.wx==null&&laws.wild!==false){const n=Math.floor((time+SKY.warn)/SKY.slot);if(signW!==worldSeed){signW=worldSeed;signN=n}else if(n!==signN){signN=n;const k=kindIn(regAt(at),frontOf(n));if(k&&frontOf(n-1)!==frontOf(n)&&!(hero&&hero.fl>surfaceY(hero.x)+400))note(WXWARN[k])}}
   const q=wxAt(at);if(q.k==='storm'&&q.v>.5){const n=Math.floor(time/5);if(n!==flashN){flashN=n;if(dice(n,47)<.55){FLASH=1;THUNDER.push({t:time+.6+dice(n,48)*2.6,v:.35+.5*dice(n,49)})}}}
   if(NET.client&&fx.some(f=>f.zap&&f.t>.85))FLASH=1;/* sparks and bolts reach guests as effects */
@@ -82,7 +83,7 @@ function drawSky(){const q=wxAt(cam.x);if(q.v<=0||!q.k||!mats)return;const [a,b]
   /* only over the open air: down to the ground and no further */
   g.beginPath();g.moveTo(a-20,top);const st=Math.max(CS,(b-a)/160);for(let x=a-20;x<=b+st+20;x+=st)g.lineTo(x,Math.max(top,surfaceY(cl(x,0,CW*CS-1))+6));g.lineTo(b+st+20,top);g.closePath();
   const V=SKY.veil[q.k];if(V){const [r,gg,bb,m,n0,n1]=V,c=q.v*m,s=(k)=>'rgba('+r+','+gg+','+bb+','+(c*k).toFixed(3)+')';if(hero&&!hero.ghost){const X=hero.x,Y=hero.p.neck.y,G_=g.createRadialGradient(X,Y,n0*.5,X,Y,n1);G_.addColorStop(0,s(.12));G_.addColorStop(.35,s(.4));G_.addColorStop(1,s(1));g.fillStyle=G_}else g.fillStyle=s(.5);g.fill()}
-  else if(q.k==='storm'){g.fillStyle='rgba(30,38,58,'+(.3*q.v).toFixed(3)+')';g.fill()}else if(q.k==='heat'){g.fillStyle='rgba(255,186,84,'+(.13*q.v).toFixed(3)+')';g.fill()}
+  else if(q.k==='storm'){g.fillStyle='rgba(30,38,58,'+(.3*q.v).toFixed(3)+')';g.fill();if(FLASH>0&&FLASH<1){/* only the sky lights up, not the ground or the dark below */g.fillStyle='rgba(232,238,255,'+(SKY.bolt*FLASH).toFixed(3)+')';g.fill()}}else if(q.k==='heat'){g.fillStyle='rgba(255,186,84,'+(.13*q.v).toFixed(3)+')';g.fill()}
   /* streaks in the wind */
   const w=windAt(cam.x);if(Math.abs(w)>.3&&cam.z>.22){const n=Math.round(46*Math.abs(w)),W_=b-a,H=hh*2,big=cl(1/cam.z,.8,2.2),wr=(v,n)=>((v%n)+n)%n;g.clip();g.lineWidth=1.6*big;g.strokeStyle=q.k==='sand'?'rgba(150,112,58,.45)':q.k==='storm'?'rgba(210,222,240,.18)':'rgba(255,255,255,.42)';g.beginPath();for(let i=0;i<n;i++){const l=(40+dice(i,61)*90)*big,x=a+wr(dice(i,62)*W_*3+DRIFTS*(2.6+dice(i,63)*1.6)-a,W_+200)-100,y=top+wr(dice(i,64)*H*3+Math.sin(time*.7+i)*14-top,H);g.moveTo(x,y);g.quadraticCurveTo(x-w*l*.5,y+Math.sin(i+time)*5,x-Math.sign(w)*l,y+3)}g.stroke()}
   g.restore()}

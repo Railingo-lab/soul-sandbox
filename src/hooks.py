@@ -349,3 +349,35 @@ hook("if(f.kind==='imp')loot('staff',.08);",'')
 
 # cloth from wool is cloth (N.V 32)
 hook("const newItem=(type,q)=>({id:uid++,type,","const newItem=(type,q)=>(type=type==='wool cloth'?'cloth':type,{id:uid++,type,")
+
+# 33: the camera centers on the feet of whoever you play or watch
+hook("const X=c.p.hip.x,Y=c.p.hip.y-30;cam.x+=","const X=c.x,Y=c.fl;cam.x+=")
+hook("cam.x=c.x;cam.y=c.fl-60;drag=down=pan=null","cam.x=c.x;cam.y=c.fl;drag=down=pan=null")
+hook("cam.x+=(follow.p.hip.x-cam.x)*.08;cam.y+=(follow.p.hip.y-60-cam.y)*.08","cam.x+=(follow.x-cam.x)*.08;cam.y+=(follow.fl-cam.y)*.08")
+# 34: the ladder between floors also shows while the upper home is under repair
+hook("for(const h of homes)if(h.base&&h.done&&h.x1>s0&&h.x0<s1){const x=h.x0+36;g.fillStyle='#8a6238';g.fillRect(x-11,h.y-6,3,h.base.y-h.y+6);g.fillRect(x+8,h.y-6,3,h.base.y-h.y+6);for(let y=h.y+6;y<h.base.y-3;y+=12)g.fillRect(x-9,y,18,3);g.fillStyle='#2c211b';g.fillRect(x-13,h.y,26,10);g.fillStyle='#8a6238';g.fillRect(x-9,h.y+3,18,3)}",'for(const h of homes)if(stairOn(h)&&h.x1>s0&&h.x0<s1)houseLadder(h);')
+hook('x:g_.x0+36,y:want','x:g_.x0+STAIR.at,y:want')
+
+# 36: what a player does no longer stops when the world is full of villagers' furniture (room.js)
+hook("R()<p&&objs.length<1000","R()<p&&objs.length<FULL")
+hook("objs.length<1200)addThing(k)","objs.length<FULL)addThing(k)")
+hook("objs.length>940||","objs.length>FULL||")
+# 37: a tree that grows or goes leaves the wood of its neighbours alone
+hook("function fell(t){if(!t.h&&!t.W)return;clearLeaves(t);if(t.W){for(const i of t.W)if(T[i]===M.log)put(i,0);t.W=null}","function fell(t){if(!t.h&&!t.W)return;clearLeaves(t);const by_=trees.filter(n=>n!==t&&n.W&&Math.abs(n.x-t.x)<400),free=i=>!by_.some(n=>n.W.has(i));if(t.W){for(const i of t.W)if(T[i]===M.log&&free(i))put(i,0);t.W=null}")
+hook("for(let a=-1;a<=1;a++)if(x+a>=0&&x+a<CW&&T[y*CW+x+a]===M.log)put(y*CW+x+a,0)}\nfunction plantTree","for(let a=-1;a<=1;a++)if(x+a>=0&&x+a<CW&&T[y*CW+x+a]===M.log&&free(y*CW+x+a))put(y*CW+x+a,0)}\nfunction plantTree")
+# 38: an animal that runs into somebody does not always knock them over (bump.js)
+hook("        c.hitT=1;\n        if(c.species==='zombie'){knock(c,o.vx*.5,-3,3)","        if(o.beast&&c.species!=='zombie'&&!tumbles(o,c))continue;\n        c.hitT=1;\n        if(c.species==='zombie'){knock(c,o.vx*.5,-3,3)")
+# 39: longer lives (age.js)
+hook("if(laws.age)c.age+=1/YEAR;","if(laws.age)c.age+=(young(c)?1:1/AGE.slow)/YEAR;")
+hook("const year=()=>1+Math.floor(time/YEAR);","const year=()=>1+yearsIn();")
+hook("aged=c=>c.age>c.life*.8","aged=c=>c.age>c.life*AGE.old")
+hook("(fed?1/32:1/120)*(pop<5?2:1)","(fed?1/32:1/120)*(pop<6?2:pop<9?.45:.2)")
+hook("if(n.length>=96)continue;","if(n.length>=84)continue;")
+hook("chars.filter(c=>!c.dead).length<120&&R()<(hasB(t,'inn')","chars.filter(c=>!c.dead).length<100&&R()<(hasB(t,'inn')")
+# 39: a guest who is away still owns their home, partner and pets (guests.js)
+hook("byId=i=>chars.find(c=>c.id===i)","byId=i=>chars.find(c=>c.id===i)||offline_(i)")
+hook("ownerOf=o=>o.owner&&chars.find(c=>c.id===o.owner)","ownerOf=o=>o.owner&&(chars.find(c=>c.id===o.owner)||offline_(o.owner))")
+
+# 39: softer glow (HALO in light.js)
+hook("'rgba(255,206,120,'+nt*.5+')'","'rgba(255,206,120,'+nt*HALO.home+')'")
+hook("',110,'+nt*.5+')'","',110,'+nt*HALO.lamp+')'")

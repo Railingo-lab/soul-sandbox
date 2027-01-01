@@ -40,7 +40,7 @@ function thaw(g_){const src=g_.nodes;if(!Array.isArray(src))throw Error('The sav
 
 /* ---- one world to bytes ---- */
 const alive_=()=>chars.filter(c=>!c.dead&&alive(c)).length;
-function record(){return{id:world.id,name:world.name,mode:MODE,seed:worldSeed,created:world.created,saved:Date.now(),years:Math.floor(time/YEAR),people:alive_(),rev:(world.rev||0)+1,v:SAVEV}}
+function record(){return{id:world.id,name:world.name,mode:MODE,seed:worldSeed,created:world.created,saved:Date.now(),years:yearsIn(),people:alive_(),rev:(world.rev||0)+1,v:SAVEV}}
 function packParts(meta){const state={};for(const k in KEEPS)state[k]=KEEPS[k][0]();const raw={};for(const k in LANDS_)raw[k]=LANDS_[k]();for(const e of EXTRA)Object.assign(raw,e.get());
   const secs=[],bufs=[];for(const k in raw){const v=raw[k];if(!v)continue;const b=v.slice();secs.push([k,v.constructor.name,v.length]);bufs.push(b.buffer)}
   const head=new TextEncoder().encode(JSON.stringify({magic:MAGIC,v:SAVEV,meta,size:[CW,CH],els:DEF.map(d=>d.name),secs,state:freeze(state)}));
