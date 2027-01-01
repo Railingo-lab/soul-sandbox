@@ -78,8 +78,8 @@ const stacksOk=k=>!THINGS[k].slot&&!THINGS[k].box&&!WEP[k];
 /* something worth the trip on every island */
 function hoard(q){const at=(d)=>{const X=q.c+Math.round(q.w*d);return[X,surf[X]/CS]},box=(d,L_,deep=0)=>{const [X,Y]=at(d);if(deep){for(let y=0;y<4;y++)for(let a=-2;a<3;a++)T[(Y+deep-y)*CW+X+a]=0}return filled('chest',X*CS,(Y+(deep?deep+1:0))*CS-16,L_)};
   if(q.k===9)box(.35,[['bread',4],['silver',60],['throwing knife',12],['bandage',4]].filter(k=>LAY[k[0]]||THINGS[k[0]]),9);
-  if(q.k===10)box(-.55,[['starmetal',30],['titanium',60],['fire staff',1],['potion',3]].filter(k=>LAY[k[0]]||THINGS[k[0]]),12);
-  if(q.k===11)box(.3,[['wool coat',1],['frost staff',1],['silver',90],['crystal',4]].filter(k=>LAY[k[0]]||THINGS[k[0]]),12);
+  if(q.k===10)box(-.55,[['starmetal',30],['titanium',60],['staff',1],['potion',3]].filter(k=>LAY[k[0]]||THINGS[k[0]]),12);
+  if(q.k===11)box(.3,[['wool coat',1],['spellbook',1],['silver',90],['crystal',4]].filter(k=>LAY[k[0]]||THINGS[k[0]]),12);
   if(q.k===12){/* an old temple of the people who once lived here */const X=q.c-Math.round(q.w*.12);let lo=0,hi=1e9;for(let a=-17;a<=17;a++){lo=Math.max(lo,surf[X+a]/CS);hi=Math.min(hi,surf[X+a]/CS)}const F_=Math.round((lo+hi)/2),br=M['stone bricks'];
     for(let a=-17;a<=17;a++){for(let y=F_-26;y<F_;y++)T[y*CW+X+a]=0;for(let y=F_;y<Math.max(F_+3,surf[X+a]/CS+1);y++)T[y*CW+X+a]=br;surf[X+a]=F_*CS}
     for(let s=0;s<4;s++)for(let a=-17+s*4;a<=17-s*4;a++)for(let y=0;y<3;y++)T[(F_-14-s*3-y)*CW+X+a]=br;for(const a of[-15,-14,-8,-7,7,8,14,15])for(let y=1;y<=13;y++)if(R()>.06)T[(F_-y)*CW+X+a]=br;

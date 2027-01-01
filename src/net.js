@@ -14,7 +14,7 @@ const LAN={port:8321,every:3,      /* send every 3rd step, 20 times a second */
   ease:.34,snap:260,               /* how others glide to where they are, and when they jump instead */
   lag:40};                         /* wait for a slow computer after this many unanswered messages */
 {
-const N=NET;N.V=30;N.me=null;N.port=LAN.port;N.stats={out:0,in:0,ms:0,n:0,patch:{}};
+const N=NET;N.V=32;N.me=null;N.port=LAN.port;N.stats={out:0,in:0,ms:0,n:0,patch:{}};
 const te=new TextEncoder(),td=new TextDecoder();
 let ws=null,peers=new Map(),reg_=new Map(),ids=new WeakMap(),nextId=1,SEQ=1,tickNo=0,stepNo=0,SH=null,slabY=0,joinNo=0,fxSeen=new WeakSet(),turn=0,who=[],myNid=0,myM=null,mail=[],hostNews='',addresses=[],uidStep=1e6;
 /* every kind of thing that is shared: how to get the list and put it back */
@@ -173,6 +173,7 @@ RUN.set('pet',(p,o,w,x)=>{if(p.c&&typeof w==='string'&&(w==='whistle'||isThing(o
 RUN.set('boat',(p,o,w)=>{if(p.c&&isThing(o)&&(w==='pack'||w==='fuel'))boatAsk(p.c,o,w)});N.boat=(o,w)=>call('boat',o,w);
 RUN.set('rule',(p,w,a,b)=>{if(p.c&&typeof w==='string')ruleAsk(p.c,w,a,b)});N.rule=(w,a,b)=>call('rule',w,a,b);
 RUN.set('mem',(p,c,s)=>{if(c&&c.memory)remember(c,s)});
+RUN.set('aid',(p,k,o)=>{if(!p.c||!isThing(o)||!o.p||Math.hypot(o.x-p.c.x,o.fl-p.c.fl)>200)return;if(k==='draw'){if(!o.net&&o!==hero)drawBlood(o,p.c)}else if(typeof k==='string'&&AID[k]){if(o.net>0)N.aidTell(k,o,p.c);else aidDo(k,o,p.c)}});N.aid=(k,o)=>call('aid',k,o);N.aidTell=(k,o,by)=>{const p=owner(o);if(p)tell_(p,'aid',k,by.id);return true};
 RUN.set('let',(p,c)=>{if(c&&c.p&&!c.net)release(c)});
 RUN.set('log',(p,s,col,loud)=>log(s,col,loud));
 RUN.set('rung',(p,X,Y,v)=>{rung0(X,Y,v);for(const q of peers.values())if(q!==p)tell_(q,'rung',X,Y,v)});
@@ -220,7 +221,7 @@ function fromHost(j){if(j.no){farewell(j.no);return}if(j.ids){N.pre_=j;return}N.
   for(const a of j.r||[]){const f=TOLD[a[0]];if(f)try{f(...(a[0]==='yours'?a.slice(1):a.slice(1).map(dec)))}catch(x){console.error('lan',a[0],x)}}}
 /* colored flames and flashes are worked out by the host only, so the guests who can see the place are told, a few at a time */
 {let got=[],last=0;N.puffs=(i,col,n)=>{if(N.host&&peers.size&&got.length<60)got.push([i,col,n]);if(performance.now()-last>120&&got.length){last=performance.now();const L=got;got=[];for(const p of peers.values()){const c=p.c;if(!c)continue;const m=L.filter(([i])=>Math.abs(i%CW*CS-c.x)<1700&&Math.abs(Math.floor(i/CW)*CS-c.fl)<1100);if(m.length)tell_(p,'puffs',m.flat())}}}}
-const TOLD={puffs(L){if(Array.isArray(L))for(let k=0;k+2<L.length;k+=3)puffAt(L[k],String(L[k+1]),Math.min(8,+L[k+2]||1))},given(o,f){if(hero&&hero.inv&&THINGS[o])handTo(hero,o,f)},repay(q){if(hero&&q)giveBack_(hero,q)},haul(got){if(hero&&got)haulIn(hero,got)},wood(n){if(hero)gotWood(hero,n)},tree(id,L){if(L&&L[id]){lineage=L;drawTree(id)}},
+const TOLD={aid(k,id){if(hero&&typeof k==='string'&&AID[k])aidDo(k,hero,chars.find(c=>c.id===id)||null)},puffs(L){if(Array.isArray(L))for(let k=0;k+2<L.length;k+=3)puffAt(L[k],String(L[k+1]),Math.min(8,+L[k+2]||1))},given(o,f){if(hero&&hero.inv&&THINGS[o])handTo(hero,o,f)},repay(q){if(hero&&q)giveBack_(hero,q)},haul(got){if(hero&&got)haulIn(hero,got)},wood(n){if(hero)gotWood(hero,n)},tree(id,L){if(L&&L[id]){lineage=L;drawTree(id)}},
   yours(id,f){const m=reg_.get(id);if(!m)return;const c=m.e;for(const k of Object.keys(f)){if(k==='p'){m.tp=f.p;continue}setField(c,k,f[k])}m.tx=f.x;m.tf=f.fl;snapTo(m);m.k=Object.create(null);myM=m;myNid=id;if(c.hold){const h=metaOf(c.hold);if(h)h.own=1}delete c.net;if(!c.memory)c.memory=[];
     if(survival()){if(!seenT)seenT=new Uint8Array(N_);const G=hero&&hero.ghost;if(me&&N.host_){Object.assign(me,{own:!!N.baby||!!N.home_,host:c.id,since:time,strain:0,slip:0});if(N.baby||N.home_)me.name=c.name}else me={name:c.name,own:true,host:c.id,since:time,strain:0,slip:0,bodies:[],deaths:0};if(G)hero=null}
     wearSoul(c,true);if(N.home_)wokeCard(c,me&&me.home);else if(N.baby)showCard('A new life','Your ghost faded away, and somewhere far off a child opened their eyes. You are '+c.name+' now.',[['Begin again',null,1]]);else if(N.host_)note('You are '+c.name+' now. The body remembers its own friends.');N.host_=N.baby=N.home_=false;asking=-1e9;joinBox.hidden=true;for(const k in keys)keys[k]=false},

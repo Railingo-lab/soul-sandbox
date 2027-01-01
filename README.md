@@ -66,11 +66,12 @@ There are touch controls for phones too.
 - **Creatures:** more than 20 kinds of monster and 10 kinds of animal. Spiders climb walls and ceilings and spin webs.
 - **Taming and riding:** win an animal over with food it likes, then name it, saddle it or have it follow you. You can ride horses, cows and deer, and dogs and foxes fight beside you.
 - **Combat:** no single health bar. Ten body parts can be hurt or lost, wounds bleed, and lost limbs can be replaced.
-- **Weapons and gear:** more than 30 weapons, each with strengths and weaknesses, and nine places to wear things, from helm to rings. Guns need gunpowder and bullets. Old gear can be recycled at a workbench.
+- **Medicine:** bandages, splints, antiseptic, antidotes, stitches and blood transfusions, made from cloth, thread, alcohol and herbs. You can treat other people, and healers treat you.
+- **Weapons and gear:** more than 30 weapons, each with strengths and weaknesses, and nine places to wear things, from helm to rings. Guns need gunpowder and bullets. Guns and magic staffs have to be researched or found deep underground. Old gear can be recycled at a workbench.
 - **Crafting and building:** basics by hand, the rest at a workbench, and a building menu with ladders, ropes and furniture. You can make a thing at once, or work on it by hand in a mini-game for a better one.
 - **Farming and food:** fields, wild herbs and spices, leather, wool and cooking. You have three food slots, and each food gives a bonus for 6 to 24 minutes.
 - **Trees:** cut a notch, and the tree falls away from you and hurts whoever it lands on. Chop the trunk into logs, and the stump grows back.
-- **Research:** a tree of steps, from metalworking to guns, power and boats. Studying a step at a research table unlocks what it teaches for everyone in the world.
+- **Research:** a tree of steps, from metalworking to medicine, guns, power and boats. Studying a step at a research table unlocks what it teaches for everyone in the world.
 - **Mining, oil and gas:** torches, safety lamps and mining helmets for the dark. Oil pumps, a motor drill, a gas heater and fire bombs. An open flame can set gas alight. Timbers hold up a mine's roof.
 - **Electricity:** generators, power banks, poles and wires that run lamps, heaters, fans, pumps, shock coils and mining rigs.
 - **Signals and machines:** levers, buttons, pressure plates, timers, sensors and logic boxes that work pistons, trapdoors, gates, actuators and dart traps.
@@ -89,6 +90,8 @@ There are touch controls for phones too.
 ![Fireworks, gas lights and tools made from the elements](pictures/element-uses.png)
 
 ![A village at night with its lamps lit](pictures/village-night.png)
+
+![The research tree, with medicine as one of its rows](pictures/medical-research.png)
 
 ![Generators, wires and machines above and below ground](pictures/electricity.png)
 

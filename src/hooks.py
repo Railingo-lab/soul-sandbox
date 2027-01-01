@@ -336,3 +336,16 @@ hook("if(c.act&&c.act.type==='bow'){","if(c.act&&(c.act.type==='bow'||c.act.type
 hook("if(!c.hold&&T.brave>.45){const w=near(c,freeObj(c,o=>(['staff','bow'].includes(o.type)||isArm(o.type))||","if(!c.hold&&T.brave>.45){const w=near(c,freeObj(c,o=>(['staff','bow'].includes(o.type)||isArm(o.type)&&!homeOf(c))&&unattended(o)||")
 hook("const wearable=near(c,freeObj(c,o=>o.slot&&","const wearable=near(c,freeObj(c,o=>o.slot&&!(SUIT[o.type]&&homeOf(c))&&unattended(o)&&")
 hook("if(!c.blade&&!c.hold&&!c.trek&&pay(c,{iron:3}))c.blade=1;","if(!c.blade&&!c.hold&&!c.trek&&!fightW(c)&&pay(c,{iron:3}))c.blade=1;")
+
+# nothing valuable lies in the open (N.V 31)
+hook("for(const [t,x] of[['ball',430],['apple',250],['apple',780],['radio',620],['book',940],['plant',140],['chair',560],['battery',1010],['medicine',60],['crate',830],['spellbook',380],['sword',2680],['helmet',2900],['plant',1300],['apple',1570],['ball',2150],['crystal',2250],['battery',2550],['gun',3300],['armour',3380],['staff',3620],['potion',4600]])","for(const [t,x] of[['ball',430],['apple',250],['apple',780],['radio',620],['book',940],['plant',140],['chair',560],['crate',830],['plant',1300],['apple',1570],['ball',2150]])")
+hook("  village(2,['orc','orc','orc','orc'],['fox','rabbit','bird'],['battery','battery','apple','gun','medicine','crate']);","  village(2,['orc','orc','orc','orc'],['fox','rabbit','bird'],['apple','crate']);")
+hook("  village(3,['elf','elf','elf','elf'],['deer','deer','fox','rabbit','rabbit','bird','bird','dog'],['apple','apple','book','sword','radio','plant']);","  village(3,['elf','elf','elf','elf'],['deer','deer','fox','rabbit','rabbit','bird','bird','dog'],['apple','apple','book','radio','plant']);")
+hook("  village(4,['human','human','human','human'],['bird','bird','bird','bird','cat','rabbit'],['apple','plant','plant','potion','staff','ball']);","  village(4,['human','human','human','human'],['bird','bird','bird','bird','cat','rabbit'],['apple','plant','plant','ball']);")
+hook("  village(5,['dwarf','dwarf','dwarf','dwarf'],['fox','rabbit','rabbit','sheep','sheep','deer','dog'],['apple','apple','boots','armour','book','chair']);","  village(5,['dwarf','dwarf','dwarf','dwarf'],['fox','rabbit','rabbit','sheep','sheep','deer','dog'],['apple','apple','book','chair']);")
+hook("  village(6,['orc','orc','orc','orc'],['deer','deer','sheep','bird','bird','cat','rabbit'],['apple','apple','battery','ball','radio','book']);","  village(6,['orc','orc','orc','orc'],['deer','deer','sheep','bird','bird','cat','rabbit'],['apple','apple','ball','radio','book']);")
+hook("  village(7,['elf','elf','elf','elf'],['cat','sheep','bird','cat'],['crystal','spellbook','staff','battery','crown','potion']);","  village(7,['elf','elf','elf','elf'],['cat','sheep','bird','cat'],[]);")
+hook("if(f.kind==='imp')loot('staff',.08);",'')
+
+# cloth from wool is cloth (N.V 32)
+hook("const newItem=(type,q)=>({id:uid++,type,","const newItem=(type,q)=>(type=type==='wool cloth'?'cloth':type,{id:uid++,type,")

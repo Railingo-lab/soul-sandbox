@@ -55,7 +55,7 @@ FRESH.push(()=>hideNiter());AFTERLOAD.push(()=>{if(!niter&&!NET.client)hideNiter
 let RES={know:[],now:null,left:0};
 const allBut=L=>({know:Object.keys(STEPS).filter(k=>!L.includes(k)),now:null,left:0});
 /* a world from before the tree keeps all it could make, except guns */
-KEEPS.research=[()=>RES,v=>{RES=v&&Array.isArray(v.know)?v:{know:[],now:null,left:0}},()=>allBut([...GUNSTEPS,'atoms',...Object.keys(STEPS2)])];FRESH.push(()=>{RES={know:[],now:null,left:0}});
+KEEPS.research=[()=>RES,v=>{RES=v&&Array.isArray(v.know)?v:{know:[],now:null,left:0}},()=>allBut([...GUNSTEPS,'firstaid','clean','surgery','blood','staffs','atoms',...Object.keys(STEPS2)])];FRESH.push(()=>{RES={know:[],now:null,left:0}});
 const knownStep=k=>RES.know.includes(k),openTo=i=>!survival()||!LOCKOF[i]||knownStep(LOCKOF[i]),stepReady=k=>!knownStep(k)&&(STEPS[k].req||[]).every(knownStep);
 const needsStep=i=>'Needs research: '+STEPS[LOCKOF[i]].n;
 /* half price: your kingdom knows it, or you have one with you */
@@ -88,7 +88,7 @@ let STUDY=null,studyPick=null,studySig='';
 function shutStudy(){if(STUDY){STUDY.remove();STUDY=null;studySig=''}}
 function openStudy(){if(opened)toggleInv();if(builder)closeBuilder();held=held2=0;if(!studyPick||knownStep(studyPick))studyPick=RES.now||Object.keys(STEPS).find(stepReady)||'copper';drawStudy()}
 const picOf=i=>{const z=BPARTS[i]&&i!=='anvil'?partPic(i):icon(i),q=document.createElement('canvas');q.width=z.width;q.height=z.height;q.getContext('2d').drawImage(z,0,0);return q};
-const sigStudy=()=>JSON.stringify([RES.know.length,RES.now,studyPick,hero&&hero.id,hero&&nearDesk(hero),hero&&hero.bag&&Object.keys(STUFF).map(k=>Math.floor(hero.bag[k]||0)),hero&&STEPS[studyPick]?!!helpFor(hero,studyPick):0]);
+const sigStudy=()=>JSON.stringify([RES.know.length,RES.now,studyPick,hero&&hero.id,hero&&nearDesk(hero),hero&&hero.bag&&[...Object.keys(STUFF).map(k=>Math.floor(hero.bag[k]||0)),...Object.keys(STEPS[studyPick]?STEPS[studyPick].cost:{}).map(k=>STUFF[k]?0:invHas(hero,k))],hero&&STEPS[studyPick]?!!helpFor(hero,studyPick):0]);
 function drawStudy(){const old=STUDY&&STUDY.querySelector('.w'),sx=old?old.scrollLeft:0,sy=old?old.scrollTop:0;if(STUDY)STUDY.remove();const w=STUDY=el('div',null,document.body);w.id='study';w.setAttribute('role','dialog');w.setAttribute('aria-label','Research');w.onclick=e=>{if(e.target===w)shutStudy()};for(const n of['wheel','pointerdown','mousedown'])w.addEventListener(n,e=>e.stopPropagation());studySig=sigStudy();
   const p=el('div',null,w);p.className='p';const x=el('button','Close',p);x.className='x';x.onclick=shutStudy;el('h2','Research',p);el('p',RES.now?'Working on '+STEPS[RES.now].n+'.':survival()?'Pick a step. It takes materials once, then some time. Everyone in this world shares what is learned.':'In Creative everything is open already.',p).className='t';
   const W_=el('div',null,p);W_.className='w';const G=el('div',null,W_);G.className='g';const H=54,X=k=>108+STEPS[k].at*194,Y=k=>4+BRANCH.indexOf(STEPS[k].b)*H;G.style.height=BRANCH.length*H+'px';

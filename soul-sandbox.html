@@ -1835,7 +1835,7 @@ function slay(f,by){const K=f.K;if(f.soul){for(const r of ruins)for(const o of r
   if(f.kind==='slime'&&f.size>.8)for(const u of[-1,1]){const s=addFoe('slime',f.x+u*10,f.y-6,f.free);s.size=.62;s.hp=.3;s.vx=u*3;s.vy=-4}
   if((f.kind==='skeleton'||f.kind==='archer')&&!f.again&&R()<.45){const X=f.x,Y=f.y,F=f.free;bones.push({x:X,y:Y,t:5,free:F,k:f.kind})}
   const loot=(t,p=1)=>{if(R()<p&&objs.length<1000)addThing(t,f.x+rnd(-20,20),f.y-30)};
-  if(f.kind==='golem'){loot('crystal');for(let i=0;i<9;i++)paint(M.stone,f.x+rnd(-24,24),f.y-10-i*6,1,.7)}if(f.kind==='skeleton')loot('helmet',.2);if(f.kind==='worm')loot('crystal',.6);if(f.kind==='wyrm'){for(let i=0;i<4;i++)loot('crystal');loot('armour',.5)}if(f.kind==='stalker')loot('potion',.6);if(f.kind==='imp')loot('staff',.08);if(f.kind==='archer')loot('bow',.35);if(f.kind==='dissolver')loot('potion');if(f.kind==='king'){loot('crown');loot('spellbook')}if(f.kind==='daemon'){loot('crystal');loot('sword',.6)}
+  if(f.kind==='golem'){loot('crystal');for(let i=0;i<9;i++)paint(M.stone,f.x+rnd(-24,24),f.y-10-i*6,1,.7)}if(f.kind==='skeleton')loot('helmet',.2);if(f.kind==='worm')loot('crystal',.6);if(f.kind==='wyrm'){for(let i=0;i<4;i++)loot('crystal');loot('armour',.5)}if(f.kind==='stalker')loot('potion',.6);if(f.kind==='archer')loot('bow',.35);if(f.kind==='dissolver')loot('potion');if(f.kind==='king'){loot('crown');loot('spellbook')}if(f.kind==='daemon'){loot('crystal');loot('sword',.6)}
   if(f.kind==='devourer'){for(let i=0;i<6;i++)loot('crystal');loot('crown');loot('spellbook');loot('staff');log('The Devourer is dead'+(by&&by.name&&!by.foe?', slain by '+by.name:'')+'!','#8a2f5a',true)}
   if(f.kind==='saucer'){if(f.cap)giveBack(f,f.x,f.y+40,0);for(let i=0;i<5;i++)loot(pick(['crystal','battery']),.6);bang(f.x,f.y,6);log('The saucer was brought down!','#8f86b8',true)}
   if(by&&by.p&&!by.foe&&alive(by)){feel(by,.1);if(by.bag){by.bag.gold=(by.bag.gold||0)+(K.th>=1?2:0);by.bag.iron=(by.bag.iron||0)+(f.kind==='skeleton'?3:0)}remember(by,'Killed '+K.a);if(K.th>=2&&f.kind!=='devourer')tell(by.name+' killed '+K.a+'!',by);if(by.sayT<=0)say(by,K.th>=2?'It bleeds. It dies!':pick(['And stay down.','That is that.','Is it dead?']))}}
@@ -3137,7 +3137,7 @@ let about=s=>{if(!s)return'';if(s.px)return LAY[s.px][0]+' pixels. Click to plac
   return nameOf(s.o)+({apple:': click to eat',bread:': click to eat',meat:': click to eat, or to cook it beside a fire or stove','cooked meat':': click to eat',medicine:': click to heal',potion:': click to heal',crystal:': click to refill mana',spellbook:': click to learn a spell',...TOMETIP,bomb:': click to throw'}[t]||(s.o.type==='workbench'?': click to set it down, then make things at it':s.o.box?': click to set it down, holds '+s.o.box+' stacks':s.o.slot?(suitText(s.o.type)+', click to wear').replace(/^, /,': '):': click to throw'))};
 let inv=null,picked=-1,opened=false,hudSig='',tipT=0;
 const cur=c=>c.inv&&c.inv[c.at]||null;
-const newItem=(type,q)=>({id:uid++,type,x:0,y:0,vx:0,vy:0,a:0,holder:null,claim:null,on:false,thrower:null,...THINGS[type],...q});
+const newItem=(type,q)=>(type=type==='wool cloth'?'cloth':type,{id:uid++,type,x:0,y:0,vx:0,vy:0,a:0,holder:null,claim:null,on:false,thrower:null,...THINGS[type],...q});
 /* find room: first with its own kind, then the first empty slot */
 function stash(c,o){const L=c.inv;if(stacks(o)){const s=L.find(s=>s&&s.o&&sameKind(s.o,o)&&stacks(s.o)&&s.n<PILE);if(s){s.n++;objs=objs.filter(x=>x!==o);if(s.o===c.hold&&!objs.includes(s.o))objs.push(s.o);return true}}
   const i=L.findIndex(s=>!s);if(i<0)return false;objs=objs.filter(x=>x!==o);o.holder=null;o.claim=null;o.vx=o.vy=0;L[i]={o,n:1};if(o.type==='staff'&&!c.spells.length)learn(c,' from a staff');handOn(c);return true}
@@ -3425,13 +3425,13 @@ function settle(){
   villages=[{x:OX+700,k:0}];
   for(const [k,x] of[['human',350],['human',520],['human',700],['human',860],['human',1420],['human',2150]])addBeing(k,OX+x).arr+=rnd(.2,2.2);found(OX+1100,[...chars]);know(chars);
   for(const [k,x] of[['dog',470],['cat',900],['rabbit',1180],['rabbit',1260],['sheep',2500],['sheep',2580],['deer',4800],['deer',4950],['fox',6100],['rabbit',5900],['rabbit',5960],['bird',600],['bird',1400],['bird',5200],['fish',1850],['fish',1900],['fish',1950]])addThing(k,OX+x,surfaceY(OX+x)-40);
-  for(const [t,x] of[['ball',430],['apple',250],['apple',780],['radio',620],['book',940],['plant',140],['chair',560],['battery',1010],['medicine',60],['crate',830],['spellbook',380],['sword',2680],['helmet',2900],['plant',1300],['apple',1570],['ball',2150],['crystal',2250],['battery',2550],['gun',3300],['armour',3380],['staff',3620],['potion',4600]])addThing(t,OX+x,surfaceY(OX+x)-60);
-  village(2,['orc','orc','orc','orc'],['fox','rabbit','bird'],['battery','battery','apple','gun','medicine','crate']);
-  village(3,['elf','elf','elf','elf'],['deer','deer','fox','rabbit','rabbit','bird','bird','dog'],['apple','apple','book','sword','radio','plant']);
-  village(4,['human','human','human','human'],['bird','bird','bird','bird','cat','rabbit'],['apple','plant','plant','potion','staff','ball']);
-  village(5,['dwarf','dwarf','dwarf','dwarf'],['fox','rabbit','rabbit','sheep','sheep','deer','dog'],['apple','apple','boots','armour','book','chair']);
-  village(6,['orc','orc','orc','orc'],['deer','deer','sheep','bird','bird','cat','rabbit'],['apple','apple','battery','ball','radio','book']);
-  village(7,['elf','elf','elf','elf'],['cat','sheep','bird','cat'],['crystal','spellbook','staff','battery','crown','potion']);
+  for(const [t,x] of[['ball',430],['apple',250],['apple',780],['radio',620],['book',940],['plant',140],['chair',560],['crate',830],['plant',1300],['apple',1570],['ball',2150]])addThing(t,OX+x,surfaceY(OX+x)-60);
+  village(2,['orc','orc','orc','orc'],['fox','rabbit','bird'],['apple','crate']);
+  village(3,['elf','elf','elf','elf'],['deer','deer','fox','rabbit','rabbit','bird','bird','dog'],['apple','apple','book','radio','plant']);
+  village(4,['human','human','human','human'],['bird','bird','bird','bird','cat','rabbit'],['apple','plant','plant','ball']);
+  village(5,['dwarf','dwarf','dwarf','dwarf'],['fox','rabbit','rabbit','sheep','sheep','deer','dog'],['apple','apple','book','chair']);
+  village(6,['orc','orc','orc','orc'],['deer','deer','sheep','bird','bird','cat','rabbit'],['apple','apple','ball','radio','book']);
+  village(7,['elf','elf','elf','elf'],['cat','sheep','bird','cat'],[]);
   for(let n=0;n<14;n++){const u=n%2,X=u?OW-rnd(150,1300):rnd(150,1300);addThing('fish',X,SEA*CS+rnd(60,Math.max(70,surfaceY(X)-SEA*CS-40)))}
   for(const l of lakes)if(l.d>90)for(let n=0;n<2+(l.b-l.a)/700;n++){const X=rnd(l.a+250,l.b-250);if(surfaceY(X)-l.y>80)addThing('fish',X,l.y+rnd(50,surfaceY(X)-l.y-20))}
   /* treasure and trouble in the deep */
@@ -3683,7 +3683,7 @@ const CLAWS={blue:'blunt',slime:'blunt',dissolver:'burn',golem:'blunt',skeleton:
 const TWOHANDS=['bow','crossbow','blunderbuss','war hammer','battle axe','halberd'];
 const PARTN={head:'head',torso:'body',armA:'arm',armB:'arm',legA:'leg',legB:'leg',footA:'foot',footB:'foot',handA:'hand',handB:'hand'},PARTK=['head','torso','armA','armB','legA','legB','footA','footB','handA','handB'],LIMBOF={footA:'legA',footB:'legB',handA:'armA',handB:'armB'},ENDOF={legA:'footA',legB:'footB',armA:'handA',armB:'handB'};
 const isLimb=k=>k!=='head'&&k!=='torso',isFoot=k=>k[0]==='f',isHand=k=>PARTN[k]==='hand',own=(c,k)=>!!(c.lost&&c.lost[k]!=null),cond=(c,k)=>gone(c,k)?0:c.limb&&c.limb[k]!=null?c.limb[k]:1,gone=(c,k)=>own(c,k)||!!LIMBOF[k]&&own(c,LIMBOF[k]),fitOf=(c,k)=>c.fit&&c.fit[LIMBOF[k]&&own(c,LIMBOF[k])?LIMBOF[k]:k]||null;
-const useOf=(c,k)=>gone(c,k)?FITS[fitOf(c,k)]?.use||0:cond(c,k)<FLESH.crippled?.5:1;
+const useOf=(c,k)=>gone(c,k)?FITS[fitOf(c,k)]?.use||0:cond(c,k)<FLESH.crippled?numbed(c,.5,1):1;
 const handUse=(c,k)=>own(c,k)?FITS[fitOf(c,k)]?.use||0:!gone(c,k)&&cond(c,k)<FLESH.crippled?FLESH.badHand:1,armUse=(c,k)=>useOf(c,k)*handUse(c,ENDOF[k]);
 const handsOf=(c,fine)=>['armA','armB'].filter(k=>armUse(c,k)>0&&!(fine&&(fitOf(c,k)==='hook'||fitOf(c,ENDOF[k])==='hook'))).length;
 const armF=c=>{if(!c||!c.limb&&!c.lost)return 1;const a=armUse(c,'armA'),b=armUse(c,'armB');return a+b===0?.7:Math.max(b,a*.85)*(Math.min(a,b)===0?.85:1)};
@@ -3762,7 +3762,7 @@ function bodyStep(c){const dt=1/60;
       if(c.hp<.25&&c.sayT<=0&&R()<.01)say(c,pick(['So much blood...','I am cold.','Help me. Please.','Everything is grey.']),2)}}
   if(crawling(c)&&!(c.limp>0)&&bloody()&&c.walk>0&&R()<.03)splash(c.x,c.fl-2,BLOODNOW(c),1);
   if((gridT+c.id)%30)return;
-  if(c.limb){const t=townOf(c),fast=(t&&hasB(t,'clinic')&&Math.abs(c.x-t.x)<2500?FLESH.clinic:1)*(c.pose==='lie'?FLESH.rest:1)*race(c,'heal');let any=false;for(const k in c.limb){if(c.limb[k]>=1||gone(c,k)){delete c.limb[k];continue}any=true;if(!(c.bleed>0)&&c.species!=='zombie')c.limb[k]=Math.min(1,c.limb[k]+.5*fast*(c.limb[k]<FLESH.crippled?FLESH.healCrippled:FLESH.heal))}if(!any)c.limb=null}
+  if(c.limb){const t=townOf(c),fast=(t&&hasB(t,'clinic')&&Math.abs(c.x-t.x)<2500?FLESH.clinic:1)*(c.pose==='lie'?FLESH.rest:1)*race(c,'heal');let any=false;for(const k in c.limb){if(c.limb[k]>=1||gone(c,k)){delete c.limb[k];continue}any=true;if(!(c.bleed>0)&&c.species!=='zombie')c.limb[k]=Math.min(1,c.limb[k]+.5*fast*healWith(c,k)*(c.limb[k]<FLESH.crippled?FLESH.healCrippled:FLESH.heal))}if(!any)c.limb=null}
   if(c===hero||!alive(c)||c.limp>0||c.arr>0)return;const calm=!(c.act&&['flee','brawl','battle','duel','bow','bandage','escape'].includes(c.act.type));
   if(!handsOf(c)&&c.hold)drop(c,0,-1);
   const threat=()=>foes.some(f=>!f.dead&&Math.abs(f.x-c.x)<170)||chars.some(w=>!w.dead&&w!==c&&Math.abs(w.x-c.x)<170&&(w.species==='zombie'||w.act&&w.act.o===c&&['brawl','battle','duel','hunt'].includes(w.act.type)));
@@ -3871,7 +3871,7 @@ function drawLimb(o){const c=o.of,z=c.sz||1,m=modelOf(c);g.scale(z,z);const red=
   bite=function(c,o){const s=o.sick>0;c.lunge=.4;bite1(c,o);if(!s&&o.sick>0&&!o.dead){o.bitten=o.lastPart;o.bittenT=time;if(o===hero&&canCut(o))say(o,'My '+PARTN[o.bitten]+'! If I cut it off now...',4)}};
   maul=function(c,o){if(!handsOf(c))return bite(c,o);return maul1(c,o)};
   cast=function(kind,by,w,...a){const r=cast1(kind,by,w,...a);if(kind==='mend'&&w&&!w.dead&&!w.foe)treat(w,true);return r};
-  swap=function(a,b){swap1(a,b);for(const k of['limb','lost','fit','bleed','bitten','bittenT','sick','hpL','lostT']){const t=a[k];a[k]=b[k];b[k]=t}};
+  swap=function(a,b){swap1(a,b);for(const k of['limb','lost','fit','bleed','bitten','bittenT','sick','hpL','lostT','splints','cleanT','painT']){const t=a[k];a[k]=b[k];b[k]=t}};
   handOn=function(c){if(c.lost&&!handsOf(c)){if(c.hold){const h=c.hold;c.hold=null;h.holder=null;objs=objs.filter(x=>x!==h)}return}return hand1(c)};
   useItem=function(c,s){const t=s.o.type,w=marked(c),o=w&&Math.abs(w.x-c.x)<95&&Math.abs(w.fl-c.fl)<70?w:c,no=q=>{if(c.sayT<=0)say(c,q);c.hcd=.35};
     if(t==='bandage'){if(!(o.bleed>0)&&!(o.limb&&PARTK.some(k=>cond(o,k)<FLESH.crippled&&!gone(o,k))))return no(o===c?'I am not bleeding.':o.name+' is not bleeding.');spend(c);o.bleed=0;o.bandaged=time;if(o.limb)for(const k in o.limb)if(o.limb[k]<FLESH.crippled)o.limb[k]=Math.min(FLESH.crippled+.02,o.limb[k]+.12);c.hcd=.8;c.reach={x:o.p.hip.x,y:o.p.hip.y-10};if(o!==c){bond(o,c,.3);remember(o,c.name+' stopped the bleeding');say(o,'Thank you.')}else say(c,'That should hold.');hudSig='';return}
@@ -3905,11 +3905,11 @@ function drawLimb(o){const c=o.of,z=c.sz||1,m=modelOf(c);g.scale(z,z);const red=
 /* ---- the little body on the screen ---- */
 const partCol=v=>v>=.95?'#8fcf9a':v>=FLESH.hurt?'#c9d987':v>=FLESH.crippled?'#f0b94a':'#e2604a';
 {const s=document.createElement('style');s.textContent='.bodybox{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:2px 0 6px}.bodybox canvas{position:static;inset:auto;width:66px;height:84px;cursor:default;touch-action:auto}.bodybox .parts{flex:1;min-width:0;font-size:12.5px;line-height:1.35}.bodybox .parts div{margin:1px 0}.bodybox .parts .bad{color:#ff9d8a;font-weight:600}.bodybox.light .parts .bad{color:#a83222}.bodybox button{flex-basis:100%;background:#8e3b30;pointer-events:auto}.bodybox button[hidden]{display:none}';document.head.append(s)}
-function bodyPanel(c,q,list,ink){const sig=PARTK.map(k=>gone(c,k)?'x'+fitOf(c,k):Math.round(cond(c,k)*12)).join()+Math.round(c.hp*40)+(c.bleed>0?Math.round(time*3)%2:'')+c.dead+c.bitten+(c.sick>0);if(q.sig===sig)return;q.sig=sig;const x=q.getContext('2d');x.setTransform(2,0,0,2,0,0);x.clearRect(0,0,66,84);
+function bodyPanel(c,q,list,ink){const sig=PARTK.map(k=>gone(c,k)?'x'+fitOf(c,k):Math.round(cond(c,k)*12)).join()+Math.round(c.hp*40)+(c.bleed>0?Math.round(time*3)%2:'')+c.dead+c.bitten+(c.sick>0)+(c.venom>0)+(c.cleanT>time)+(c.painT>time?Math.ceil((c.painT-time)/60):'')+(c.splints?Object.keys(c.splints).join():'');if(q.sig===sig)return;q.sig=sig;const x=q.getContext('2d');x.setTransform(2,0,0,2,0,0);x.clearRect(0,0,66,84);
   const R_=(k,a,b,w,h,r)=>{const off=gone(c,k),it=fitOf(c,k);x.beginPath();x.roundRect(a,b,w,h,r);if(off&&!it){x.setLineDash([2.5,2.5]);x.strokeStyle='rgba(226,96,74,.8)';x.lineWidth=1.3;x.stroke();x.setLineDash([]);return}x.fillStyle=it?FITS[it].col:partCol(cond(c,k));x.fill();if(c.sick>0&&c.bitten===k){x.strokeStyle='#7fae3a';x.lineWidth=2.4;x.stroke()}};
   R_('head',15,2,16,16,8);R_('torso',13,20,20,28,5);R_('armA',4,21,7,20,3.5);R_('armB',35,21,7,20,3.5);R_('handA',3.5,42,8,8,4);R_('handB',34.5,42,8,8,4);R_('legA',13,50,9,22,4);R_('legB',24,50,9,22,4);R_('footA',9,74,13,7,3);R_('footB',24,74,13,7,3);
   /* the blood that is left */const v=cl(c.hp);x.save();x.beginPath();x.moveTo(56,20);x.bezierCurveTo(60,29,65,34,65,41);x.arc(56,41,9,0,Math.PI);x.bezierCurveTo(47,34,52,29,56,20);x.closePath();x.fillStyle='rgba(130,130,130,.35)';x.fill();x.clip();x.fillStyle=c.species==='android'?'#f2b950':c.species==='alien'?'#5fd18a':'#d1392e';x.fillRect(46,50-30*v,20,31*v);x.restore();if(c.bleed>0&&Math.round(time*3)%2){x.fillStyle='#d1392e';x.beginPath();x.arc(56,58,3,0,7);x.fill()}
-  list.replaceChildren();const add=(t,bad)=>{const d=el('div',t,list);if(bad)d.className='bad'};add((c.species==='android'?'Power ':'Blood ')+Math.round(v*100)+'%',v<.35);if(c.dead){add('Dead',1)}else if(c.bleed>0)add(c.species==='android'?'Leaking power':c.bleed>.03?'Bleeding badly':'Bleeding',1);if(c.sick>0)add('Infected',1);
+  list.replaceChildren();const add=(t,bad)=>{const d=el('div',t,list);if(bad)d.className='bad'};add((c.species==='android'?'Power ':'Blood ')+Math.round(v*100)+'%',v<.35);if(c.dead){add('Dead',1)}else if(c.bleed>0)add(c.species==='android'?'Leaking power':c.bleed>.03?'Bleeding badly':'Bleeding',1);if(c.sick>0)add('Infected',1);if(c.venom>0)add('Poisoned',1);if(c.cleanT>time)add('Wounds clean');if(c.splints)add('Splinted: '+Object.keys(c.splints).map(k=>PARTN[k]).join(', '));if(c.painT>time)add('Painkiller, '+Math.ceil((c.painT-time)/60)+' min');
   const seen=[];for(const k of PARTK){if(LIMBOF[k]&&own(c,LIMBOF[k]))continue;const n=capital(PARTN[k]);if(gone(c,k))seen.push([n+(fitOf(c,k)?': '+fitOf(c,k):' lost'),!fitOf(c,k)]);else{const w=cond(c,k);if(w<FLESH.hurt)seen.push([n+(w<FLESH.crippled?' crippled':' hurt'),w<FLESH.crippled])}}for(const [t,b] of seen.slice(0,5))add(t,b);if(!seen.length&&!(c.bleed>0)&&!c.dead)add('Unhurt')}
 </script>
 <script>
@@ -4713,7 +4713,7 @@ const freeBuild=()=>!survival(),builderOn=()=>!!builder&&(hero?!hero.ghost&&!her
 const shapesFor=p=>p.kind==='block'?p===BPARTS.floor?['one','side']:Object.keys(SHAPES):p.kind==='rung'?p.v===3?['brace','one','up','side']:['one','up']:['one'];
 const have_=(c,q)=>freeBuild()||!!c&&Object.keys(q).every(k=>ownHas(c,k)>=q[k]);
 const payFor=(c,q)=>freeBuild()||!!c&&ownPay(c,q);
-const giveBack_=(c,q)=>{if(!c||freeBuild())return;for(const k in q)c.bag[k]=(c.bag[k]||0)+q[k];hudSig=''};
+const giveBack_=(c,q)=>{if(!c||freeBuild())return;for(const k in q)if(STUFF[k])c.bag[k]=(c.bag[k]||0)+q[k];else for(let i=0;i<q[k];i++)give_(c,k,c.x,c.fl-30);hudSig=''};
 const inReach=(x,y)=>{const c=hero;if(!c)return freeBuild();return Math.hypot(x-c.p.neck.x,y-c.p.neck.y-12)<=(freeBuild()?BUILDER.far:BUILDER.reach)};
 const RIPE=new Set(['stone bricks','wood','brick','metal','window','wallpaper','platform','glass'].map(n=>M[n]));
 const partFrom=t=>Object.values(BPARTS).find(p=>p.kind==='block'&&p.cell()===t);
@@ -5001,7 +5001,7 @@ function hideTomes(){const r=seeded(worldSeed+' tomes'),rr_=(a,b)=>a+r()*(b-a);t
       const mid=X+(w>>1);for(let b=0;b<h;b++)for(let a=0;a<w;a++){const cut=(b===0&&(a<2||a>w-3))||(b===1&&(a<1||a>w-2));if(!cut)put((Y+b)*CW+X+a,0)}for(let b=0;b<3;b++)for(let a=-1-(b===2?1:0);a<=1+(b===2?1:0);a++)put((Y+h-3+b)*CW+mid+a,M.obsidian);
       for(const [a,b] of[[-1,3],[w,3],[-1,4],[w,4],[3,-1],[w-4,-1]])put((Y+b)*CW+X+a,M['crystal ore']);const x=mid*CS+5,y=(Y+h-3)*CS-11;addThing(name,x,y).pop=0;tomesAt.push({k:FORBID[name],x,y});break}});
   /* and the ordinary ones: one of each near a village, two of each in the caves */
-  const D=dens.slice();for(const k in STUDYBOOK){const x=pickBy(r,xs);if(x!=null){const X=x+rr_(-260,260);addThing(k,X,surfaceY(X)-30)}for(let i=0;i<2&&D.length;i++){const q=D.splice(Math.floor(r()*D.length),1)[0];addThing(k,q.x+rr_(-.4,.4)*q.w,q.y-40)}}mats=1}
+  const D=dens.slice();for(const k in STUDYBOOK){for(let i=0;i<3&&D.length;i++){const q=D.splice(Math.floor(r()*D.length),1)[0];addThing(k,q.x+rr_(-.4,.4)*q.w,q.y-40)}}mats=1}
 const pickBy=(r,L)=>L[Math.floor(r()*L.length)];
 FRESH.push(()=>{blackShots=[];pulled=[];hideTomes()});AFTERLOAD.push(()=>{blackShots=[];pulled=[];studying.on=0;if(!tomesAt)hideTomes()});
 let hearT=0;
@@ -6625,7 +6625,7 @@ FRESH.push(()=>hideNiter());AFTERLOAD.push(()=>{if(!niter&&!NET.client)hideNiter
 let RES={know:[],now:null,left:0};
 const allBut=L=>({know:Object.keys(STEPS).filter(k=>!L.includes(k)),now:null,left:0});
 /* a world from before the tree keeps all it could make, except guns */
-KEEPS.research=[()=>RES,v=>{RES=v&&Array.isArray(v.know)?v:{know:[],now:null,left:0}},()=>allBut([...GUNSTEPS,'atoms',...Object.keys(STEPS2)])];FRESH.push(()=>{RES={know:[],now:null,left:0}});
+KEEPS.research=[()=>RES,v=>{RES=v&&Array.isArray(v.know)?v:{know:[],now:null,left:0}},()=>allBut([...GUNSTEPS,'firstaid','clean','surgery','blood','staffs','atoms',...Object.keys(STEPS2)])];FRESH.push(()=>{RES={know:[],now:null,left:0}});
 const knownStep=k=>RES.know.includes(k),openTo=i=>!survival()||!LOCKOF[i]||knownStep(LOCKOF[i]),stepReady=k=>!knownStep(k)&&(STEPS[k].req||[]).every(knownStep);
 const needsStep=i=>'Needs research: '+STEPS[LOCKOF[i]].n;
 /* half price: your kingdom knows it, or you have one with you */
@@ -6658,7 +6658,7 @@ let STUDY=null,studyPick=null,studySig='';
 function shutStudy(){if(STUDY){STUDY.remove();STUDY=null;studySig=''}}
 function openStudy(){if(opened)toggleInv();if(builder)closeBuilder();held=held2=0;if(!studyPick||knownStep(studyPick))studyPick=RES.now||Object.keys(STEPS).find(stepReady)||'copper';drawStudy()}
 const picOf=i=>{const z=BPARTS[i]&&i!=='anvil'?partPic(i):icon(i),q=document.createElement('canvas');q.width=z.width;q.height=z.height;q.getContext('2d').drawImage(z,0,0);return q};
-const sigStudy=()=>JSON.stringify([RES.know.length,RES.now,studyPick,hero&&hero.id,hero&&nearDesk(hero),hero&&hero.bag&&Object.keys(STUFF).map(k=>Math.floor(hero.bag[k]||0)),hero&&STEPS[studyPick]?!!helpFor(hero,studyPick):0]);
+const sigStudy=()=>JSON.stringify([RES.know.length,RES.now,studyPick,hero&&hero.id,hero&&nearDesk(hero),hero&&hero.bag&&[...Object.keys(STUFF).map(k=>Math.floor(hero.bag[k]||0)),...Object.keys(STEPS[studyPick]?STEPS[studyPick].cost:{}).map(k=>STUFF[k]?0:invHas(hero,k))],hero&&STEPS[studyPick]?!!helpFor(hero,studyPick):0]);
 function drawStudy(){const old=STUDY&&STUDY.querySelector('.w'),sx=old?old.scrollLeft:0,sy=old?old.scrollTop:0;if(STUDY)STUDY.remove();const w=STUDY=el('div',null,document.body);w.id='study';w.setAttribute('role','dialog');w.setAttribute('aria-label','Research');w.onclick=e=>{if(e.target===w)shutStudy()};for(const n of['wheel','pointerdown','mousedown'])w.addEventListener(n,e=>e.stopPropagation());studySig=sigStudy();
   const p=el('div',null,w);p.className='p';const x=el('button','Close',p);x.className='x';x.onclick=shutStudy;el('h2','Research',p);el('p',RES.now?'Working on '+STEPS[RES.now].n+'.':survival()?'Pick a step. It takes materials once, then some time. Everyone in this world shares what is learned.':'In Creative everything is open already.',p).className='t';
   const W_=el('div',null,p);W_.className='w';const G=el('div',null,W_);G.className='g';const H=54,X=k=>108+STEPS[k].at*194,Y=k=>4+BRANCH.indexOf(STEPS[k].b)*H;G.style.height=BRANCH.length*H+'px';
@@ -6804,14 +6804,14 @@ const GUILD={
   guard:{n:'Guard',at:0,fit:c=>c.trait.brave*1.4+(c.species==='orc'?.4:0),makes:[]},hunter:{n:'Hunter',at:0,fit:c=>c.trait.brave*.6+c.trait.curious*.4+(c.species==='elf'?.6:0),makes:[]},lumberjack:{n:'Lumberjack',at:0,fit:c=>c.trait.brave*.7+(c.species==='orc'?.3:c.species==='dwarf'?.2:0),makes:[]}};
 for(const k in GUILD)GUILD[k].makes=GUILD[k].makes.filter(([o])=>THINGS[o]&&(o==='torch'||RECIPE[o]||COOK[o]||FOODS[o]));
 /* a farmer and a guard first; after that villages differ, so that a small one has its own character */
-const ROLLMID=['carpenter','hunter','smith','lumberjack','miner','cook'],ROLL=['engineer','merchant','tailor','healer','farmer','guard','miner','lumberjack','carpenter','hunter'],rollOf=t=>{const i=(t.id||0)%ROLLMID.length;return['farmer','guard',...ROLLMID.slice(i),...ROLLMID.slice(0,i),...ROLL]};
+const ROLLMID=['carpenter','hunter','healer','smith','lumberjack','miner','cook'],ROLL=['engineer','merchant','tailor','farmer','guard','miner','lumberjack','carpenter','hunter'],rollOf=t=>{const i=(t.id||0)%ROLLMID.length;return['farmer','guard',...ROLLMID.slice(i),...ROLLMID.slice(0,i),...ROLL]};
 const worker=c=>alive(c)&&!c.dead&&grown(c)&&!aged(c)&&!c.net&&!c.inv&&c!==hero&&!c.guest,skillOf=c=>c.trade?LIFE_.skill.filter(n=>c.trade.xp>=n).length:0,SKILLED=['learning','skilled','a master'],tradeWord=c=>GUILD[c.trade.k].n+', '+SKILLED[skillOf(c)];
 const costOf=k=>{for(const g_ in GUILD)for(const m of GUILD[g_].makes)if(m[0]===k&&m[1])return m[1];const r=RECIPE[k]||COOK[k]&&COOK[k].need||{};return VILLAGECOST.get(r)||r};
 /* things nobody can simply make are priced by how rare and useful they are */
 const RAREWORTH={staff:75,spellbook:45,potion:14,crown:140,crystal:16,radio:16,apple:1.5,meat:3,'oil can':8,'gas can':8,motor:24,rocket:20,generator:58,'electric lamp':14,'electric heater':20,'air fan':24,'shock coil':70,'mining rig':126,'fire tome':80,'cold tome':80,'storm tome':80,'force tome':80,...Object.fromEntries(['leather','wool','herbs','spices','grass'].map(k=>[k,VAL[k]]))};
 const worth=(k,f=0,deep=0)=>{if(RAREWORTH[k])return RAREWORTH[k]*(1+[0,.6,1.5][f||0]);const r=RECIPE[k]&&Object.keys(RECIPE[k]).length?RECIPE[k]:costOf(k);let v=0;for(const i in r)v+=r[i]*(VAL[i]??(deep<3&&(RECIPE[i]||COOK[i])?worth(i,0,deep+1):4));return Math.max(1,v/(YIELD[k]||1))*(1+[0,.6,1.5][f||0])};
-const affords=(t,q)=>Object.keys(q).every(k=>STUFF[k]&&(t.res[k]||0)>=q[k]),spendRes=(t,q)=>{for(const k in q)t.res[k]-=q[k]},gains=(t,k,n)=>{t.res[k]=(t.res[k]||0)+n};
-const goodsN=t=>(t.goods||[]).reduce((n,q)=>n+q.n,0),addGood=(t,o,f,by)=>{const L=(t.goods||[]).map(q=>({...q})),q=L.find(q=>q.o===o&&q.f===f);if(q)q.n++;else L.push({o,f,n:1,by});t.goods=L},dropGood=(t,o,f)=>{const L=(t.goods||[]).map(q=>({...q})),q=L.find(q=>q.o===o&&q.f===f);if(!q||q.n<1)return false;q.n--;t.goods=L.filter(q=>q.n>0);return true};
+const affords=(t,q)=>Object.keys(q).every(k=>STUFF[k]?(t.res[k]||0)>=q[k]:goodsOf(t,k)>=q[k]),goodsOf=(t,k)=>(t.goods||[]).reduce((n,q)=>n+(q.o===k?q.n:0),0),spendRes=(t,q)=>{for(const k in q)if(STUFF[k])t.res[k]-=q[k];else for(let i=0;i<q[k];i++){const g_=(t.goods||[]).find(z=>z.o===k);if(g_)dropGood(t,k,g_.f)}},gains=(t,k,n)=>{t.res[k]=(t.res[k]||0)+n};
+const goodsN=t=>(t.goods||[]).reduce((n,q)=>n+(MEDMAT.includes(q.o)?0:q.n),0),addGood=(t,o,f,by)=>{const L=(t.goods||[]).map(q=>({...q})),q=L.find(q=>q.o===o&&q.f===f);if(q)q.n++;else L.push({o,f,n:1,by});t.goods=L},dropGood=(t,o,f)=>{const L=(t.goods||[]).map(q=>({...q})),q=L.find(q=>q.o===o&&q.f===f);if(!q||q.n<1)return false;q.n--;t.goods=L.filter(q=>q.n>0);return true};
 /* ---- who does what ---- */
 function guildTick(n=0){for(const t of towns){const F=folkOf(t).filter(worker),r=realmOf(t);if(!r)continue;for(const c of F)if(c.trade&&!GUILD[c.trade.k])c.trade=null;
     const L=rollOf(t).filter(k=>!GUILD[k].tech||r.know.includes(GUILD[k].tech)).slice(0,Math.max(2,F.length)),have={};for(const c of F)if(c.trade)have[c.trade.k]=(have[c.trade.k]||0)+1;const need={};for(const k of L)need[k]=(need[k]||0)+1;
@@ -6821,8 +6821,8 @@ const learnTrade=(c,n=1)=>{const a=skillOf(c);c.trade={...c.trade,xp:c.trade.xp+
 const shopX=(c,t)=>{const G_=GUILD[c.trade.k],h=G_.shop&&homes.find(h=>h.pub==='workshop'&&h.done&&h.town===t.id)||c.trade.k==='cook'&&homes.find(h=>h.pub==='inn'&&h.done&&h.town===t.id)||c.trade.k==='healer'&&homes.find(h=>/infirm/.test(h.pub||'')&&h.done&&h.town===t.id);return h?h.x-30:depot(t)+G_.at};
 const canMake=(t,k)=>{const r=realmOf(t),L=[];for(const [o,,tech] of GUILD[k].makes)if(!tech||!r||r.know.includes(tech))L.push(o);return L};
 /* what a craftsperson does next: an order first, then what the store lacks */
-function nextJob(c,t){const k=c.trade.k,L=canMake(t,k),q=(t.orders||[]).find(q=>!q.by&&(L.includes(q.o)||time-(q.at??time)>60));if(q)return{o:q.o,id:q.id};if(goodsN(t)>=LIFE_.most)return null;const n=o=>(t.goods||[]).filter(q=>q.o===o).reduce((n,q)=>n+q.n,0),W=L.filter(o=>n(o)<(o==='torch'?1:LIFE_.stock)&&affords(t,costOf(o))&&Object.entries(costOf(o)).every(([i,v])=>t.res[i]-v>=(i==='food'?12:0)));return W.length?{o:pick(W.sort((a,b)=>n(a)-n(b)).slice(0,4))}:null}
-const wearNeed=(c,t)=>{if(c.species==='android')return null;for(const q of t.goods||[]){const S=THINGS[q.o]&&THINGS[q.o].slot;if(S&&S!=='ring'&&!c.gear[S])return q}return null},cureNeed=(c,t)=>(c.sick>0||c.hp<.6)&&c.species!=='android'?(t.goods||[]).find(q=>['medicine','poultice','bandage'].includes(q.o)):null;
+function nextJob(c,t){const k=c.trade.k,L=canMake(t,k),q=(t.orders||[]).find(q=>!q.by&&(L.includes(q.o)||time-(q.at??time)>60));if(q)return{o:q.o,id:q.id};if(goodsN(t)>=LIFE_.most)return null;const n=o=>(t.goods||[]).filter(q=>q.o===o).reduce((n,q)=>n+q.n,0),W=L.filter(o=>n(o)<(o==='torch'?1:LIFE_.stock)&&affords(t,costOf(o))&&Object.entries(costOf(o)).every(([i,v])=>!STUFF[i]||t.res[i]-v>=(i==='food'?12:0)));return W.length?{o:pick(W.sort((a,b)=>n(a)-n(b)).slice(0,4))}:null}
+const wearNeed=(c,t)=>{if(c.species==='android')return null;for(const q of t.goods||[]){const S=THINGS[q.o]&&THINGS[q.o].slot;if(S&&S!=='ring'&&!c.gear[S])return q}return null},cureNeed=(c,t)=>(c.sick>0||c.hp<.6||c.venom>0||c.limb)&&c.species!=='android'?(t.goods||[]).find(q=>aidWanted(c).includes(q.o)):null;
 {const c0=civicThink,v0=civic;
  civicThink=function(c,add,mine_,job){const t=townOf(c),add_=(s,k,...a)=>{if(k==='craft'&&t&&t.goods)return;if(k==='mine'&&c.trade&&c.trade.k==='miner')s*=1.7;if(k==='gather'&&c.trade&&c.trade.k==='carpenter')s*=1.7;if(k==='harvest'&&c.trade&&c.trade.k==='farmer')s*=1.6;add(s,k,...a)};c0(c,add_,mine_,job);if(!t||!worker(c)||raids.some(z=>z.town===t.id&&!z.over))return;const dark=night();
   if(t.goods&&Math.abs(c.x-depot(t))<1600){const q=cureNeed(c,t)||wearNeed(c,t);if(q)add(cureNeed(c,t)?2.6:1.1,'fetch',null,{item:q.o,f:q.f})}
@@ -6847,7 +6847,7 @@ function toil(c,a,dt){const t=townOf(c),J=a.job;if(!t||!c.trade)return done(c);
 const an_thing=k=>(SOME.includes(k)||/s$/.test(called(k))?'some ':/^[aeiou]/.test(called(k))?'an ':'a ')+called(k);
 {const d0=release;release=function(c){const a=c&&c.act;if(a&&a.type==='toil'&&a.paid&&a.job.id){const t=townOf(c);if(t&&t.orders)t.orders=t.orders.map(q=>q.id===a.job.id&&q.by===c.id?{...q,by:0}:q)}return d0(c)}}
 /* villagers take what they need themselves, so nothing has to lie about */
-function fetchGood(c,a,dt){const t=townOf(c);if(!t)return done(c);if(!go(c,depot(t)+(c.id%5-2)*16,20,1.1))return;c.walk=0;const cure=['medicine','poultice','bandage'].includes(a.item);if(!dropGood(t,a.item,a.f))return done(c);if(cure){c.hp=Math.min(1,c.hp+(a.item==='medicine'?1:.4));if(a.item==='medicine')c.sick=0;say(c,'That helps.')}else{const S=THINGS[a.item].slot;if(!c.gear[S]){c.gear[S]=a.item;if(a.f)(c.fineW=c.fineW||{})[S]=[a.item,a.f]}say(c,'This fits me well.')}feel(c,.08);done(c)}
+function fetchGood(c,a,dt){const t=townOf(c);if(!t)return done(c);if(!go(c,depot(t)+(c.id%5-2)*16,20,1.1))return;c.walk=0;const cure=!!AID[a.item];if(!dropGood(t,a.item,a.f))return done(c);if(cure){aidDo(a.item,c,null)}else{const S=THINGS[a.item].slot;if(!c.gear[S]){c.gear[S]=a.item;if(a.f)(c.fineW=c.fineW||{})[S]=[a.item,a.f]}say(c,'This fits me well.')}feel(c,.08);done(c)}
 /* ---- lights in the street ---- */
 const lightNear=(x,y)=>objs.some(o=>(o.type==='torch'||o.type==='electric lamp'||o.type==='power pole')&&!o.holder&&Math.abs(o.x-x)<LIFE_.torchGap&&Math.abs(o.y-y)<260);
 function torchSpot(t){if(objs.length>930||objs.filter(o=>o.type==='torch'&&!o.holder&&o.x>t.a&&o.x<t.b).length>=LIFE_.torches)return null;for(const h of homes){if(!h.done||h.ruin||h.base||h.x<t.a-50||h.x>t.b+50||h.st==='field'||h.pub==='farm')continue;for(const x of[h.x0-16,h.x1+16]){const y=surfaceY(x);if(Math.abs(y-h.y)>50||BODY[at_(x,y-6)]==='water'||lightNear(x,y-20))continue;return{x,y:y-11}}}return null}
@@ -7261,8 +7261,8 @@ const stacksOk=k=>!THINGS[k].slot&&!THINGS[k].box&&!WEP[k];
 /* something worth the trip on every island */
 function hoard(q){const at=(d)=>{const X=q.c+Math.round(q.w*d);return[X,surf[X]/CS]},box=(d,L_,deep=0)=>{const [X,Y]=at(d);if(deep){for(let y=0;y<4;y++)for(let a=-2;a<3;a++)T[(Y+deep-y)*CW+X+a]=0}return filled('chest',X*CS,(Y+(deep?deep+1:0))*CS-16,L_)};
   if(q.k===9)box(.35,[['bread',4],['silver',60],['throwing knife',12],['bandage',4]].filter(k=>LAY[k[0]]||THINGS[k[0]]),9);
-  if(q.k===10)box(-.55,[['starmetal',30],['titanium',60],['fire staff',1],['potion',3]].filter(k=>LAY[k[0]]||THINGS[k[0]]),12);
-  if(q.k===11)box(.3,[['wool coat',1],['frost staff',1],['silver',90],['crystal',4]].filter(k=>LAY[k[0]]||THINGS[k[0]]),12);
+  if(q.k===10)box(-.55,[['starmetal',30],['titanium',60],['staff',1],['potion',3]].filter(k=>LAY[k[0]]||THINGS[k[0]]),12);
+  if(q.k===11)box(.3,[['wool coat',1],['spellbook',1],['silver',90],['crystal',4]].filter(k=>LAY[k[0]]||THINGS[k[0]]),12);
   if(q.k===12){/* an old temple of the people who once lived here */const X=q.c-Math.round(q.w*.12);let lo=0,hi=1e9;for(let a=-17;a<=17;a++){lo=Math.max(lo,surf[X+a]/CS);hi=Math.min(hi,surf[X+a]/CS)}const F_=Math.round((lo+hi)/2),br=M['stone bricks'];
     for(let a=-17;a<=17;a++){for(let y=F_-26;y<F_;y++)T[y*CW+X+a]=0;for(let y=F_;y<Math.max(F_+3,surf[X+a]/CS+1);y++)T[y*CW+X+a]=br;surf[X+a]=F_*CS}
     for(let s=0;s<4;s++)for(let a=-17+s*4;a<=17-s*4;a++)for(let y=0;y<3;y++)T[(F_-14-s*3-y)*CW+X+a]=br;for(const a of[-15,-14,-8,-7,7,8,14,15])for(let y=1;y<=13;y++)if(R()>.06)T[(F_-y)*CW+X+a]=br;
@@ -7853,6 +7853,125 @@ const wildPrey=t=>objs.filter(o=>o.beast&&JOBSET.meat[o.type]&&!o.holder&&!o.own
 </script>
 <script>
 'use strict';
+/* ================= where things come from (N.V 31) =================
+   Nothing that takes research, and nothing magic, lies about in the open. What exists is hidden: in dens, caves, chests and with monsters. */
+const MAGICAL=['staff','spellbook','potion','crystal','crown',...Object.keys(STUDYBOOK)],keptBack=k=>MAGICAL.includes(k)||!!LOCKOF[k]||k==='boots';
+RECIPE.staff={wood:10,silver:4,crystal:3};WEP.staff.tip=(WEP.staff.tip||'')+(WEP.staff.tip?'. ':'')+'Made after research, or found deep underground';
+BRANCH.splice(3,0,'Magic');STEPS.staffs={n:'Magic staff',b:'Magic',at:3,t:120,req:['fine'],cost:{wood:20,silver:14,gold:8},opens:['staff']};LOCKOF.staff='staffs';
+/* iron tools and jewelry that could be made without knowing iron or jewelry */
+for(const [k,L] of[['iron',['hammer','kitchen knife','shears','wrench','tool belt']],['jewel',['pearl necklace','coral ring']]])for(const i of L){STEPS[k].opens.push(i);LOCKOF[i]=k}
+/* older worlds: what still lies in the open since the first day goes. Never something a player held, put down or built near, and never what somebody carries */
+let openTidy=false;KEEPS.openTidy=[()=>openTidy,v=>{openTidy=!!v},()=>false];FRESH.push(()=>{openTidy=true});
+function tidyOpen(){openTidy=true;const firsts=objs.filter(o=>FORBID[o.type]).map(o=>o.id),top=firsts.length?Math.min(...firsts)+40:0;if(!top)return 0;const mine_=objs.filter(o=>o.mine||o.items&&o.items.length||o.pl),P=chars.filter(c=>isPl(c)||c.inv);
+  const gone=objs.filter(o=>keptBack(o.type)&&o.id<=top&&!o.holder&&!o.fixed&&!o.furn&&!o.mine&&!o.vil&&!o.who&&!o.name&&!(o.thrower&&(o.thrower.inv||isPl(o.thrower)))&&Math.abs(o.y-surfaceY(o.x))<260&&!mine_.some(q=>Math.abs(q.x-o.x)<320&&Math.abs(q.y-o.y)<320)&&!P.some(c=>Math.abs(c.x-o.x)<320&&Math.abs(c.fl-o.y)<320));
+  const S=new Set(gone),D=dens.slice();for(const o of gone)if(STUDYBOOK[o.type]&&D.length){const q=D.splice(Math.floor(R()*D.length),1)[0];o.x=q.x+rnd(-.4,.4)*q.w;o.y=q.y-40;o.vx=o.vy=0;S.delete(o)}
+  objs=objs.filter(o=>!S.has(o));for(const c of chars)if(c.act&&S.has(c.act.o))release(c);return gone.length}
+AFTERLOAD.push(()=>{if(!openTidy&&!NET.client)tidyOpen()});
+/* whoever steps into a villager's body gets the weapon they carried */
+const ownArms=c=>{if(c&&c.inv&&c.arms&&!onGuest()){const i=c.inv.indexOf(null);if(i>=0){c.inv[i]={o:newItem(c.arms),n:1};c.arms=null;c.kit=null}}};
+{const a0=openKit;openKit=function(c){const r=a0(c);ownArms(c);return r};const b0=enterHost;enterHost=function(c){const r=b0(c);ownArms(c);return r}}
+</script>
+<script>
+'use strict';
+/* ================= medicine =================
+   Real materials: cloth from grass or wool, thread from wool, alcohol from apples, herbs. Every item treats something the body can suffer.
+   Bandages and poultices are free to make; the rest is learned step by step. */
+const MED={clean:200,cleanHeal:4,splintHeal:4,splintTo:.5,numb:150,numbTo:.85,early:25,draw:.3,drawMin:.6,give:.45,stitch:.2,tend:1000,tendTime:2.6,pick:1500,mats:10},
+  MEDMAT=['cloth','thread','alcohol','herbs','grass','spices','wool','apple','leather'],BODYCRIP=(o,re)=>PARTK.filter(k=>re.test(k)&&!gone(o,k)&&cond(o,k)<FLESH.hurt),LIMBS_=/^(arm|leg|hand|foot)/;
+{const med=(k,cost,tip,n)=>{newThing(k,{r:9,bounce:.1},cost,'Items',tip);if(n)YIELD[k]=n};
+med('cloth',{grass:3},'for bandages and other medical things, woven from grass or wool');
+med('wool cloth',{wool:1},'two pieces of cloth from wool',2);
+med('thread',{wool:1},'for stitches',3);
+med('alcohol',{apple:2,sand:2},'from fermented apples. For cleaning wounds and making medicine',2);
+med('antiseptic',{alcohol:1,herbs:1},'click to clean a wound: hurt parts heal four times as fast for a while. Washes out a fresh zombie bite',2);
+med('splint',{wood:4,cloth:1},'click to set a broken arm or leg: it can be used again at once and heals much faster');
+med('antidote',{herbs:2,spices:1},'click to stop poison');
+med('fever tonic',{herbs:3,alcohol:1},'click to cure the sickness from a bite, and poison');
+med('painkiller',{herbs:2,spices:1,alcohol:1},'click to walk and fight with crippled limbs almost as if they were whole, for two and a half minutes',2);
+med('suture kit',{thread:2,alcohol:1,iron:1},'click to stitch wounds: stops the worst bleeding and mends the head and body');
+med('transfusion kit',{'glass jar':1,iron:1,cloth:1},'click to fill it with your own blood, or point at someone who agrees');
+med('blood bottle',null,'click to give the blood to yourself or to someone near')}
+RECIPE.bandage={cloth:1};YIELD.bandage=2;RECIPE.poultice={herbs:3,cloth:1};RECIPE.medicine={bandage:2,splint:1,antiseptic:1,leather:1};PLAIN.medicine='medkit';RECIPE.mask={iron:2,cloth:2,coal:3};
+RECIPE['wooden foot']={wood:6,leather:1};RECIPE['peg leg']={wood:10,leather:1};RECIPE.hook={iron:3,leather:1};
+BYHAND.push('cloth','wool cloth');SOME.push('cloth','thread','alcohol','antiseptic','fever tonic');SOME.splice(SOME.indexOf('medicine'),1);
+Object.assign(TOMETIP,{bandage:': click to stop bleeding, also on someone else'});
+/* the steps: one row of their own */
+BRANCH.splice(BRANCH.indexOf('Body'),0,'Medicine');
+Object.assign(STEPS,{firstaid:{n:'First aid',b:'Medicine',at:0,t:25,tech:'medicine',cost:{wood:10,herbs:3,cloth:2},opens:['splint','antidote']},
+  clean:{n:'Clean wounds',b:'Medicine',at:1,t:45,req:['firstaid'],tech:'medicine',cost:{sand:10,coal:6,herbs:4},opens:['alcohol','antiseptic']},
+  surgery:{n:'Surgery',b:'Medicine',at:3,t:85,req:['medicine','iron'],cost:{iron:14,cloth:6,alcohol:2},opens:['thread','suture kit']},
+  blood:{n:'Blood transfusion',b:'Medicine',at:4,t:110,req:['surgery'],cost:{sand:16,silver:6,alcohol:3},opens:['transfusion kit']}});
+Object.assign(STEPS.medicine,{b:'Medicine',at:2,req:['clean'],cost:{copper:6,herbs:6,alcohol:2},opens:['medicine','fever tonic','painkiller','mask']});
+STEPS.limbs.at=3;
+for(const k of['firstaid','clean','medicine','surgery','blood'])for(const i of STEPS[k].opens)LOCKOF[i]=k;
+
+/* ---- what each thing does. can: why not, or nothing; does: the treatment ---- */
+const POISONED=o=>o.venom>0,FRESHBITE=o=>o.sick>0&&time-(o.bittenT??-99)<MED.early;
+const AID={
+  bandage:{can:o=>o.bleed>0||BODYCRIP(o,/./).some(k=>cond(o,k)<FLESH.crippled)?'':'not bleeding',does(o){o.bleed=0;o.bandaged=time;if(o.limb)for(const k in o.limb)if(o.limb[k]<FLESH.crippled)o.limb[k]=Math.min(FLESH.crippled+.02,o.limb[k]+.12)},say:'That should hold.'},
+  poultice:{can:o=>o.bleed>0||o.hp<=.97||wounded(o)?'':'not hurt',does(o){o.bleed=0;o.bandaged=time;o.hp=cl(o.hp+FARM.heal);if(o.limb)for(const k in o.limb)if(!gone(o,k))o.limb[k]=Math.min(1,o.limb[k]+.2)},say:'That stings. Then it helps.'},
+  splint:{can:o=>BODYCRIP(o,LIMBS_).some(k=>!(o.splints&&o.splints[k]))?'':'not in need of a splint',does(o){const k=BODYCRIP(o,LIMBS_).filter(k=>!(o.splints&&o.splints[k])).sort((a,b)=>cond(o,a)-cond(o,b))[0];if(!k)return;o.splints={...o.splints,[k]:1};o.limb={...o.limb,[k]:Math.max(MED.splintTo,cond(o,k))}},say:'It is set. I can use it again.'},
+  antiseptic:{can:o=>FRESHBITE(o)||!(o.cleanT>time)&&wounded(o)?'':'not in need of cleaning',does(o){if(FRESHBITE(o)){o.sick=0;o.bitten=null}o.cleanT=Math.round(time+MED.clean)},say:'Ah! That burns. It is clean now.'},
+  antidote:{can:o=>POISONED(o)?'':'not poisoned',does(o){o.venom=0},say:'My head clears.'},
+  'fever tonic':{can:o=>o.sick>0||POISONED(o)?'':'not sick',does(o){o.sick=0;o.venom=0;o.bitten=null},say:'The fever is breaking.'},
+  painkiller:{can:o=>o.painT>time?'already numb':BODYCRIP(o,/./).length?'':'not in pain',does(o){o.painT=Math.round(time+MED.numb)},say:'I can hardly feel it now.'},
+  'suture kit':{can:o=>o.bleed>0||['head','torso'].some(k=>cond(o,k)<.9)?'':'not in need of stitches',does(o){o.bleed=0;o.bandaged=time;o.hp=cl(o.hp+MED.stitch);if(o.limb){const L={...o.limb};for(const k of['head','torso'])if(L[k]!=null)L[k]=Math.min(1,L[k]+.5);for(const k in L)if(LIMBS_.test(k)&&!gone(o,k))L[k]=Math.min(1,L[k]+.15);o.limb=L}},say:'Stitched. That will hold.'},
+  'blood bottle':{can:o=>o.hp<.95?'':'not short of blood',does(o){o.hp=cl(o.hp+MED.give);o.hpL=o.hp},say:'I feel warm again.'},
+  medicine:{can:o=>o.hp<.98||o.sick>0||POISONED(o)||wounded(o)?'':'not hurt',does(o){o.hp=1;o.sick=0;o.venom=0;treat(o);o.hpL=1;o.cleanT=Math.round(time+MED.clean)},say:'Much better.'}};
+const aidFor=(k,o)=>!o||o.dead||!alive(o)||o.foe?'beyond help':o.species==='android'?'a machine':AID[k].can(o);
+/* the treatment itself, on the PC that runs the body */
+function aidDo(k,o,by){if(!AID[k]||!o||o.dead||aidFor(k,o))return false;AID[k].does(o);o.hpL=o.hp;if(o===hero)hudSig='';if(o.sayT<=0||o===hero)say(o,by&&by!==o?'Thank you, '+by.name+'.':AID[k].say);if(by&&by!==o){bond(o,by,.3);bond(by,o,.1);remember(o,by.name+' treated me with '+an_thing(k))}return true}
+/* someone treats somebody: their own body here, any other wherever it lives */
+function aidGive(k,o,by){if(o===hero&&!onGuest()||o===by&&by===hero)return aidDo(k,o,by);if(onGuest())return NET.aid(k,o);if(o.net>0&&NET.aidTell)return NET.aidTell(k,o,by);return aidDo(k,o,by)}
+{const u0=useItem;useItem=function(c,s){const t=s&&s.o&&s.o.type,no=q=>{if(c.sayT<=0)say(c,q);c.hcd=.35};if(!t)return u0(c,s);
+  if(t==='alcohol'||t==='cloth'||t==='thread')return no(t==='alcohol'?'Better in medicine than in me.':'I could make something from this.');
+  const w=marked(c),o=w&&Math.abs(w.x-c.x)<95&&Math.abs(w.fl-c.fl)<70?w:c;
+  if(t==='transfusion kit'){if(o.species==='android')return no('There is no blood in there.');if(o!==c&&(o.net>0||(o.bond[c.id]||0)<.1||young(o)))return no(o.name+' does not want to give blood.');if(o.hp<MED.drawMin)return no(o===c?'I have no blood to spare.':o.name+' has no blood to spare.');spend(c);if(o===c){c.hp-=MED.draw;c.hpL=c.hp}else if(onGuest())NET.aid('draw',o);else drawBlood(o,c);give_(c,'blood bottle',c.x+c.face*30,c.fl-30);say(c,o===c?'A little dizzy. It is for a good cause.':'Thank you. This may save a life.');c.hcd=1;hudSig='';return}
+  if(!AID[t])return u0(c,s);
+  const why=aidFor(t,o);if(why)return no(why==='a machine'?'That does nothing for a machine.':why==='already numb'?'One is enough for now.':o===c?'I am '+why+'.':o.name+' is '+why+'.');
+  spend(c);aidGive(t,o,c);c.hcd=.8;c.reach={x:o.p.hip.x,y:o.p.hip.y-10};if(o!==c)say(c,'Hold still.',1.5);hudSig=''}}
+function drawBlood(o,by){if(!o||o.dead||o.hp<MED.drawMin)return;o.hp-=MED.draw;o.hpL=o.hp;say(o,'Take it, if it helps.');remember(o,'Gave blood for '+by.name);bond(by,o,.2)}
+
+/* ---- the body heals by it ---- */
+const healWith=(c,k)=>(c.cleanT>time?MED.cleanHeal:1)*(c.splints&&c.splints[k]?MED.splintHeal:1),numbed=(c,v,whole)=>c&&c.painT>time&&v<whole*MED.numbTo&&v>0?whole*MED.numbTo:v;
+{const b0=bodyStep;bodyStep=function(c){b0(c);if(c.splints&&!((gridT+c.id)%30)){const L={};let n=0;for(const k in c.splints)if(!gone(c,k)&&cond(c,k)<.98){L[k]=1;n++}if(!n)c.splints=null;else if(n<Object.keys(c.splints).length)c.splints=L}}}
+/* boards and cloth around a set limb */
+function splintArt(c,k,x,y,ex,ey,w,lod){if(!c.splints||!c.splints[k]||lod<1)return;const a=Math.atan2(ey-y,ex-x),l=Math.max(8,Math.hypot(ex-x,ey-y));g.save();g.translate((x+ex)/2,(y+ey)/2);g.rotate(a);const L=l*.95;for(const s of[-1,1])rect_('#b98a4c',-L/2,s*w*.62-1.6,L,3.2,1);for(const u of[-.3,.3]){rect_('#efe7d2',u*L-2.4,-w*.75,4.8,w*1.5,1.4)}g.restore()}
+{const f0=chrFront;chrFront=function(c,K,p){f0(c,K,p);if(c.splints)for(const [k,a,b,w] of[['armA','elA','haA','aw'],['armB','elB','haB','aw'],['legA','knA','ftA','lw'],['legB','knB','ftB','lw'],['handA','elA','haA','aw'],['handB','elB','haB','aw'],['footA','knA','ftA','lw'],['footB','knB','ftB','lw']])if(p[a]&&p[b])splintArt(c,k,p[a].x,p[a].y,p[b].x,p[b].y,(K[w]||7),2)}}
+
+/* ---- healers: they gather herbs and grass, make what the village lacks and treat whoever is hurt, players too ---- */
+const goodOf=(t,k)=>(t.goods||[]).find(q=>q.o===k&&q.n>0),
+  aidWanted=o=>o.species==='android'||o.dead||!alive(o)||o.limp>0&&o.hp<=0?[]:[...(FRESHBITE(o)?['antiseptic']:[]),...(o.sick>0?['fever tonic','medicine']:[]),...(POISONED(o)?['antidote','fever tonic']:[]),...(BODYCRIP(o,LIMBS_).some(k=>cond(o,k)<FLESH.crippled)?['splint','medicine']:[]),...(o.bleed>.004||cond(o,'torso')<.5||cond(o,'head')<.5?['suture kit','bandage']:[]),...(o.hp<.5?['medicine','poultice']:[]),...(o.hp<.8||wounded(o)?['poultice','antiseptic']:[])].filter(k=>!aidFor(k,o)),
+  aidPick=(t,o)=>aidWanted(o).find(k=>goodOf(t,k));
+function healersNeed(t){const n=k=>(t.goods||[]).filter(q=>q.o===k).reduce((n,q)=>n+q.n,0);const h=n('herbs'),g_=n('grass');return g_<MED.mats&&g_<=h*1.5?'grass':h<MED.mats?'herbs':g_<MED.mats?'grass':n('spices')<3?'spices':null}
+{const c0=civicThink,v0=civic;civicThink=function(c,add,mine_,job){c0(c,add,mine_,job);const t=townOf(c);if(!t||!hired(c)||c.trade.k!=='healer'||c.trek||c.shaft)return;
+  const w=near(c,chars.filter(o=>!o.dead&&alive(o)&&Math.abs(o.x-t.x)<MED.tend+400&&Math.abs(o.fl-c.fl)<200&&(isPl(o)?(o.bond&&c.bond[o.id]||0)>-.2:o.town===t.id)&&!enemy(c,o)&&aidPick(t,o)&&!chars.some(q=>q!==c&&q.act&&q.act.type==='tend'&&q.act.who===o)),MED.tend);
+  if(w)add(6,'tend',null,{who:w});if(night()>.45||time<(c.pickT||0))return;const k=healersNeed(t);if(!k)return;let b=null,bd=MED.pick;for(const q of flora)if(q.k===k&&!(q.t>time)){const d=Math.abs(q.x-c.x);if(d<bd&&Math.abs(q.x-t.x)<MED.pick){bd=d;b=q}}if(b)add(1.5,'forage',null,{q:b,k})};
+ civic=function(c,a,o,dt){const t=townOf(c);
+  if(a.type==='tend'){const w=a.who;a.age=(a.age||0)+dt;a.t=0;const k=t&&w&&chars.includes(w)?aidPick(t,w):null;if(!k||a.age>30)return done(c,.4);if(Math.abs(w.x-c.x)>34&&w!==c){if(!go(c,w.x,30,1.6)&&c.stuck>1)return done(c,1);return}
+    c.walk=0;c.pose=w.pose==='lie'?'sit':'stand';c.face=Math.sign(w.x-c.x)||c.face;c.reach={x:w.p.hip.x,y:w.p.hip.y-14+Math.sin(time*9)*4};a.s=(a.s||0)+dt;if(!isPl(w))w.wait=Math.max(w.wait||0,.4);if(a.s>MED.tendTime){const q=goodOf(t,k);dropGood(t,q.o,q.f);aidGive(k,w,c);say(c,pick(['Hold still. There.','You will live.','That should help.']),2.4);remember(c,'Treated '+w.name);learnTrade(c,1);done(c,.5)}return}
+  if(a.type==='forage'){const q=a.q,i=flora.indexOf(q);a.age=(a.age||0)+dt;a.t=0;if(!t||i<0||q.t>time||a.age>25){c.pickT=Math.round(time+6);return done(c,.3)}if(!go(c,q.x,16))return;c.walk=0;c.pose='sit';c.reach={x:q.x,y:c.fl-6};a.s=(a.s||0)+dt;if(a.s>1.4){plantGone(i,rnd(...FARM.regrow));for(let n=0;n<(q.k==='grass'?3:2);n++)addGood(t,q.k,0,c.name);c.pickT=Math.round(time+rnd(3,9));if(R()<.15)say(c,pick(['These will do nicely.','Good for a fever.','Nature provides.']));done(c,.2)}return}
+  return v0(c,a,o,dt)}}
+LABEL.tend='Treating a patient';LABEL.forage='Gathering plants for medicine';
+GUILD.healer.makes=[['bandage'],['poultice'],['cloth'],['splint'],['alcohol',{food:5,sand:1}],['antiseptic'],['antidote'],['fever tonic'],['medicine',{bandage:2,splint:1,antiseptic:1},'medicine']];
+GUILD.tailor.makes.push(['cloth']);
+for(const q of[['medicine|medicine',{silver:4}],['fever tonic',{silver:2}],['antidote',{silver:1}],['alcohol',{copper:4}],['suture kit',{silver:3}]])WARES.push(q);WANTS.push(['cloth',4,{copper:3}],['bandage',3,{silver:1}]);
+/* ---- pictures ---- */
+{const bottle=(col,lab,cork='#8a5c33')=>()=>{rect_('rgba(200,226,232,.75)',-6,-7,12,17,3);rect_(col,-5,-2,10,11,2);rect_('rgba(200,226,232,.75)',-3,-12,6,6,1);rect_(cork,-3.4,-14,6.8,3.4,1);if(lab)rect_(lab,-5,0,10,5,.5)},cross=(x,y,s,q)=>{rect_(q,x-s*.33,y-s,s*.66,s*2,.4);rect_(q,x-s,y-s*.33,s*2,s*.66,.4)};
+Object.assign(ITEMART,{cloth(){rect_('#cfc3a2',-10,-7,20,14,2);rect_('#e6dcc0',-10,-7,20,4.4,2);g.strokeStyle='#b5a883';g.lineWidth=1;for(const y of[-1,3]){g.beginPath();g.moveTo(-9,y);g.lineTo(9,y);g.stroke()}},
+  thread(){rect_('#8a5c33',-8,-9,16,4,1);rect_('#8a5c33',-8,5,16,4,1);rect_('#e8e2d2',-6,-5,12,10,1);g.strokeStyle='#b9b09a';g.lineWidth=1;for(const y of[-3,0,3]){g.beginPath();g.moveTo(-6,y);g.lineTo(6,y+1);g.stroke()}},
+  alcohol:bottle('#e2c98a'),
+  antiseptic(){bottle('#a8582c','#f3ead6')();cross(0,2.5,2,'#c8453d')},
+  antidote(){bottle('#5fae6a','#f3ead6')();leaf_(0,2.4,3,.4,'#3f7f49')},
+  'fever tonic':bottle('#c45a7c','#f3ead6'),
+  painkiller(){rect_('#e8e2d2',-7,-6,14,14,3);rect_('#5f86b5',-7,-9,14,5,2);for(const [x,y] of[[-3,1],[2,3],[1,-1]])spot_(x,y,1.8,'#c8453d')},
+  splint(){rect_('#b98a4c',-6,-14,4,28,1);rect_('#a5783d',2,-14,4,28,1);for(const y of[-8,5])rect_('#efe7d2',-8,y,16,4.4,1.4)},
+  'suture kit'(){rect_('#7a4a34',-11,-8,22,16,3);rect_('#efe7d2',-8.5,-5.5,17,11,1.5);g.strokeStyle='#8d989e';g.lineWidth=1.8;g.beginPath();g.arc(-1,-2,5,.3,2.7);g.stroke();g.strokeStyle='#c8453d';g.lineWidth=1;g.beginPath();g.moveTo(4,0);g.quadraticCurveTo(8,4,1,4);g.stroke()},
+  'transfusion kit'(){rect_('rgba(200,226,232,.85)',-6,-11,12,16,3);g.strokeStyle='#c98a8a';g.lineWidth=1.8;g.beginPath();g.moveTo(0,5);g.quadraticCurveTo(0,12,8,10);g.stroke();rect_('#8d989e',8,9,5,1.6,.4)},
+  'blood bottle'(){rect_('rgba(200,226,232,.85)',-6,-11,12,18,3);rect_('#b3271f',-5,-6,10,12,2);rect_('#8d989e',-3,-14,6,4,1);cross(0,0,2.4,'#fff')}});ITEMART['wool cloth']=ITEMART.cloth}
+</script>
+<script>
+'use strict';
 /* Giving up the ghost: instead of looking for a host, a ghost can let go and wake in a new body in its home village.
    If that village is in ruins, it wakes in the nearest village that still stands; with none left, it has to stay a ghost.
    me.home = {id,name,x} is the village the player's own person last belonged to. */
@@ -8393,7 +8512,7 @@ const LAN={port:8321,every:3,      /* send every 3rd step, 20 times a second */
   ease:.34,snap:260,               /* how others glide to where they are, and when they jump instead */
   lag:40};                         /* wait for a slow computer after this many unanswered messages */
 {
-const N=NET;N.V=30;N.me=null;N.port=LAN.port;N.stats={out:0,in:0,ms:0,n:0,patch:{}};
+const N=NET;N.V=32;N.me=null;N.port=LAN.port;N.stats={out:0,in:0,ms:0,n:0,patch:{}};
 const te=new TextEncoder(),td=new TextDecoder();
 let ws=null,peers=new Map(),reg_=new Map(),ids=new WeakMap(),nextId=1,SEQ=1,tickNo=0,stepNo=0,SH=null,slabY=0,joinNo=0,fxSeen=new WeakSet(),turn=0,who=[],myNid=0,myM=null,mail=[],hostNews='',addresses=[],uidStep=1e6;
 /* every kind of thing that is shared: how to get the list and put it back */
@@ -8552,6 +8671,7 @@ RUN.set('pet',(p,o,w,x)=>{if(p.c&&typeof w==='string'&&(w==='whistle'||isThing(o
 RUN.set('boat',(p,o,w)=>{if(p.c&&isThing(o)&&(w==='pack'||w==='fuel'))boatAsk(p.c,o,w)});N.boat=(o,w)=>call('boat',o,w);
 RUN.set('rule',(p,w,a,b)=>{if(p.c&&typeof w==='string')ruleAsk(p.c,w,a,b)});N.rule=(w,a,b)=>call('rule',w,a,b);
 RUN.set('mem',(p,c,s)=>{if(c&&c.memory)remember(c,s)});
+RUN.set('aid',(p,k,o)=>{if(!p.c||!isThing(o)||!o.p||Math.hypot(o.x-p.c.x,o.fl-p.c.fl)>200)return;if(k==='draw'){if(!o.net&&o!==hero)drawBlood(o,p.c)}else if(typeof k==='string'&&AID[k]){if(o.net>0)N.aidTell(k,o,p.c);else aidDo(k,o,p.c)}});N.aid=(k,o)=>call('aid',k,o);N.aidTell=(k,o,by)=>{const p=owner(o);if(p)tell_(p,'aid',k,by.id);return true};
 RUN.set('let',(p,c)=>{if(c&&c.p&&!c.net)release(c)});
 RUN.set('log',(p,s,col,loud)=>log(s,col,loud));
 RUN.set('rung',(p,X,Y,v)=>{rung0(X,Y,v);for(const q of peers.values())if(q!==p)tell_(q,'rung',X,Y,v)});
@@ -8599,7 +8719,7 @@ function fromHost(j){if(j.no){farewell(j.no);return}if(j.ids){N.pre_=j;return}N.
   for(const a of j.r||[]){const f=TOLD[a[0]];if(f)try{f(...(a[0]==='yours'?a.slice(1):a.slice(1).map(dec)))}catch(x){console.error('lan',a[0],x)}}}
 /* colored flames and flashes are worked out by the host only, so the guests who can see the place are told, a few at a time */
 {let got=[],last=0;N.puffs=(i,col,n)=>{if(N.host&&peers.size&&got.length<60)got.push([i,col,n]);if(performance.now()-last>120&&got.length){last=performance.now();const L=got;got=[];for(const p of peers.values()){const c=p.c;if(!c)continue;const m=L.filter(([i])=>Math.abs(i%CW*CS-c.x)<1700&&Math.abs(Math.floor(i/CW)*CS-c.fl)<1100);if(m.length)tell_(p,'puffs',m.flat())}}}}
-const TOLD={puffs(L){if(Array.isArray(L))for(let k=0;k+2<L.length;k+=3)puffAt(L[k],String(L[k+1]),Math.min(8,+L[k+2]||1))},given(o,f){if(hero&&hero.inv&&THINGS[o])handTo(hero,o,f)},repay(q){if(hero&&q)giveBack_(hero,q)},haul(got){if(hero&&got)haulIn(hero,got)},wood(n){if(hero)gotWood(hero,n)},tree(id,L){if(L&&L[id]){lineage=L;drawTree(id)}},
+const TOLD={aid(k,id){if(hero&&typeof k==='string'&&AID[k])aidDo(k,hero,chars.find(c=>c.id===id)||null)},puffs(L){if(Array.isArray(L))for(let k=0;k+2<L.length;k+=3)puffAt(L[k],String(L[k+1]),Math.min(8,+L[k+2]||1))},given(o,f){if(hero&&hero.inv&&THINGS[o])handTo(hero,o,f)},repay(q){if(hero&&q)giveBack_(hero,q)},haul(got){if(hero&&got)haulIn(hero,got)},wood(n){if(hero)gotWood(hero,n)},tree(id,L){if(L&&L[id]){lineage=L;drawTree(id)}},
   yours(id,f){const m=reg_.get(id);if(!m)return;const c=m.e;for(const k of Object.keys(f)){if(k==='p'){m.tp=f.p;continue}setField(c,k,f[k])}m.tx=f.x;m.tf=f.fl;snapTo(m);m.k=Object.create(null);myM=m;myNid=id;if(c.hold){const h=metaOf(c.hold);if(h)h.own=1}delete c.net;if(!c.memory)c.memory=[];
     if(survival()){if(!seenT)seenT=new Uint8Array(N_);const G=hero&&hero.ghost;if(me&&N.host_){Object.assign(me,{own:!!N.baby||!!N.home_,host:c.id,since:time,strain:0,slip:0});if(N.baby||N.home_)me.name=c.name}else me={name:c.name,own:true,host:c.id,since:time,strain:0,slip:0,bodies:[],deaths:0};if(G)hero=null}
     wearSoul(c,true);if(N.home_)wokeCard(c,me&&me.home);else if(N.baby)showCard('A new life','Your ghost faded away, and somewhere far off a child opened their eyes. You are '+c.name+' now.',[['Begin again',null,1]]);else if(N.host_)note('You are '+c.name+' now. The body remembers its own friends.');N.host_=N.baby=N.home_=false;asking=-1e9;joinBox.hidden=true;for(const k in keys)keys[k]=false},

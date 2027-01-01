@@ -174,7 +174,7 @@ function hideTomes(){const r=seeded(worldSeed+' tomes'),rr_=(a,b)=>a+r()*(b-a);t
       const mid=X+(w>>1);for(let b=0;b<h;b++)for(let a=0;a<w;a++){const cut=(b===0&&(a<2||a>w-3))||(b===1&&(a<1||a>w-2));if(!cut)put((Y+b)*CW+X+a,0)}for(let b=0;b<3;b++)for(let a=-1-(b===2?1:0);a<=1+(b===2?1:0);a++)put((Y+h-3+b)*CW+mid+a,M.obsidian);
       for(const [a,b] of[[-1,3],[w,3],[-1,4],[w,4],[3,-1],[w-4,-1]])put((Y+b)*CW+X+a,M['crystal ore']);const x=mid*CS+5,y=(Y+h-3)*CS-11;addThing(name,x,y).pop=0;tomesAt.push({k:FORBID[name],x,y});break}});
   /* and the ordinary ones: one of each near a village, two of each in the caves */
-  const D=dens.slice();for(const k in STUDYBOOK){const x=pickBy(r,xs);if(x!=null){const X=x+rr_(-260,260);addThing(k,X,surfaceY(X)-30)}for(let i=0;i<2&&D.length;i++){const q=D.splice(Math.floor(r()*D.length),1)[0];addThing(k,q.x+rr_(-.4,.4)*q.w,q.y-40)}}mats=1}
+  const D=dens.slice();for(const k in STUDYBOOK){for(let i=0;i<3&&D.length;i++){const q=D.splice(Math.floor(r()*D.length),1)[0];addThing(k,q.x+rr_(-.4,.4)*q.w,q.y-40)}}mats=1}
 const pickBy=(r,L)=>L[Math.floor(r()*L.length)];
 FRESH.push(()=>{blackShots=[];pulled=[];hideTomes()});AFTERLOAD.push(()=>{blackShots=[];pulled=[];studying.on=0;if(!tomesAt)hideTomes()});
 let hearT=0;

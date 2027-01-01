@@ -65,7 +65,7 @@ const freeBuild=()=>!survival(),builderOn=()=>!!builder&&(hero?!hero.ghost&&!her
 const shapesFor=p=>p.kind==='block'?p===BPARTS.floor?['one','side']:Object.keys(SHAPES):p.kind==='rung'?p.v===3?['brace','one','up','side']:['one','up']:['one'];
 const have_=(c,q)=>freeBuild()||!!c&&Object.keys(q).every(k=>ownHas(c,k)>=q[k]);
 const payFor=(c,q)=>freeBuild()||!!c&&ownPay(c,q);
-const giveBack_=(c,q)=>{if(!c||freeBuild())return;for(const k in q)c.bag[k]=(c.bag[k]||0)+q[k];hudSig=''};
+const giveBack_=(c,q)=>{if(!c||freeBuild())return;for(const k in q)if(STUFF[k])c.bag[k]=(c.bag[k]||0)+q[k];else for(let i=0;i<q[k];i++)give_(c,k,c.x,c.fl-30);hudSig=''};
 const inReach=(x,y)=>{const c=hero;if(!c)return freeBuild();return Math.hypot(x-c.p.neck.x,y-c.p.neck.y-12)<=(freeBuild()?BUILDER.far:BUILDER.reach)};
 const RIPE=new Set(['stone bricks','wood','brick','metal','window','wallpaper','platform','glass'].map(n=>M[n]));
 const partFrom=t=>Object.values(BPARTS).find(p=>p.kind==='block'&&p.cell()===t);
